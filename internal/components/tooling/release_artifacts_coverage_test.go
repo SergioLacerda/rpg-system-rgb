@@ -263,6 +263,9 @@ func TestCheckReleaseArtifactsWithFakePDFTools(t *testing.T) {
 	runExternalCommand = func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
+			if len(args) > 0 && args[0] == "-url" {
+				return []byte("Page  Type  URL\n"), nil
+			}
 			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
@@ -319,9 +322,12 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 	}
 	originalRunner := runExternalCommand
 	t.Cleanup(func() { runExternalCommand = originalRunner })
-	runExternalCommand = func(name string, _ ...string) ([]byte, error) {
+	runExternalCommand = func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
+			if len(args) > 0 && args[0] == "-url" {
+				return []byte("Page  Type  URL\n"), nil
+			}
 			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil

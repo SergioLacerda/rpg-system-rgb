@@ -225,6 +225,9 @@ func validateLocaleEditorialPages(paths ReleaseArtifactPaths, tmpDir, locale str
 	if err := validatePDFLinks(pdf, filepath.Join(tmpDir, locale+"-links")); err != nil {
 		return err
 	}
+	if err := CheckPDFLinkTargets(pdf); err != nil {
+		return err
+	}
 	return rasterizePDF(pdf, filepath.Join(tmpDir, locale+"-page"), min(pages, 8))
 }
 
@@ -536,9 +539,10 @@ func validateBookIndexEntryPageNumbers(pdf, line string, pageCount int) error {
 }
 
 func extractBookIndexPage(text string) (string, bool) {
-	for _, page := range strings.Split(text, "\f") {
-		if pageHasBookIndexHeading(page) {
-			return page, true
+	pages := strings.Split(text, "\f")
+	for i := len(pages) - 1; i >= 0; i-- {
+		if pageHasBookIndexHeading(pages[i]) {
+			return pages[i], true
 		}
 	}
 	return "", false

@@ -57,7 +57,7 @@ cp -R "${repo_root}/docs/core" "${work_dir}/kit/docs/core"
 cp "${repo_root}/docs/styles/rgb-pdf.css" "${work_dir}/styles/rgb-pdf.css"
 cp -R "${script_dir}/fonts" "${work_dir}/fonts"
 
-if [ -x "$(command -v weasyprint 2>/dev/null || true)" ] && [ -z "${PDFBUILD_USE_VENV:-}" ]; then
+if [ -z "${PDFBUILD_USE_VENV:-}" ] && command -v weasyprint >/dev/null 2>&1 && weasyprint --version >/dev/null 2>&1; then
   weasyprint_bin="$(command -v weasyprint)"
 else
   if [ ! -x "${venv_dir}/bin/weasyprint" ]; then
@@ -93,5 +93,5 @@ pdf="${out_dir}/rgb-system-core-${version}-${lang_code}.pdf"
   "${pdf}"
 
 pdfinfo "${pdf}"
-pdftotext -f 1 -l 3 -layout "${pdf}" - | head -40
+pdftotext -f 1 -l 3 -layout "${pdf}" - | sed -n '1,40p'
 echo "generated: ${pdf}"

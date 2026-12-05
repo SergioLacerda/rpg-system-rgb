@@ -28,7 +28,11 @@ print_manifest_sha=""
 if [[ -f "tools/pdfbuild/out/print.json" ]]; then
   print_manifest_sha="$(sha256sum "tools/pdfbuild/out/print.json" | awk '{print $1}')"
 fi
-weasyprint_ver="$(weasyprint --version 2>/dev/null | head -n 1 || printf 'unavailable')"
+if [[ -x "tools/pdfbuild/.venv/bin/weasyprint" ]]; then
+  weasyprint_ver="$(tools/pdfbuild/.venv/bin/weasyprint --version 2>/dev/null | head -n 1 || printf 'unavailable')"
+else
+  weasyprint_ver="$(weasyprint --version 2>/dev/null | head -n 1 || printf 'unavailable')"
+fi
 pango_ver="$(pkg-config --modversion pango 2>/dev/null || printf 'unavailable')"
 harfbuzz_ver="$(pkg-config --modversion harfbuzz 2>/dev/null || printf 'unavailable')"
 fontconfig_ver="$(pkg-config --modversion fontconfig 2>/dev/null || printf 'unavailable')"
