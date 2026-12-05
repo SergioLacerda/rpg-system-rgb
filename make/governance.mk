@@ -47,7 +47,7 @@ lint-yaml: actionlint-install FORCE ## Lint GitHub Actions workflows with action
 	"$(ACTIONLINT)"
 
 lint-shell: shellcheck-install FORCE ## Lint shell scripts with shellcheck
-	"$(SHELLCHECK)" scripts/*.sh scripts/ci/*.sh tools/pdfbuild/build-pdf.sh
+	"$(SHELLCHECK)" -x scripts/*.sh scripts/ci/*.sh tools/pdfbuild/build-pdf.sh
 
 # --- Namespaced aliases (additive, non-breaking) ---
 .PHONY: governance.tools-install governance.actionlint-install \

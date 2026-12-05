@@ -22,8 +22,10 @@ if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
 fi
 generated_at="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
-kit_version="$(sed -n 's/^version=//p' scripts/ci/build-illusionist-site.sh | tr -d '"' | head -n 1)"
-kit_digest="$(sed -n 's/^digest=//p' scripts/ci/build-illusionist-site.sh | tr -d '"' | head -n 1)"
+# shellcheck source=tools/illusionist-kit.env
+source "tools/illusionist-kit.env"
+kit_version="${ILLUSIONIST_KIT_VERSION}"
+kit_digest="${ILLUSIONIST_KIT_DIGEST}"
 print_manifest_sha=""
 if [[ -f "tools/pdfbuild/out/print.json" ]]; then
   print_manifest_sha="$(sha256sum "tools/pdfbuild/out/print.json" | awk '{print $1}')"

@@ -23,12 +23,6 @@ case "${lang_code}" in
     ;;
 esac
 
-# Kit pin must match scripts/ci/build-illusionist-site.sh (ADR-022 section 5).
-archive="illusionist-rgb-site-v1.1.0.tar.gz"
-digest="52e83229d7dfb35f6dfac1dc20c0d835d44ed11bae68662890d9dbdb9fca05bb"
-repo="SergioLacerda/illusionist-web"
-kit_version="rgb-site-v1.1.0"
-
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/../.." && pwd)"
 work_dir="${repo_root}/.pdfbuild/${lang_code}/${version}"
@@ -40,24 +34,13 @@ commit_sha="$(git -C "${repo_root}" rev-parse --short HEAD)"
 rm -rf "${work_dir}"
 mkdir -p "${work_dir}/kit" "${work_dir}/styles" "${out_dir}"
 
-if [ -n "${ILLUSIONIST_KIT_DIR:-}" ]; then
-  cp "${ILLUSIONIST_KIT_DIR}/${archive}" "${ILLUSIONIST_KIT_DIR}/${archive}.sha256" "${work_dir}/"
-else
-  [ -n "${GH_TOKEN:-}" ] || { echo 'GH_TOKEN or ILLUSIONIST_KIT_DIR is required to obtain the Illusionist kit' >&2; exit 1; }
-  gh release download "${kit_version}" --repo "${repo}" \
-    --pattern "${archive}" --pattern "${archive}.sha256" --dir "${work_dir}"
-fi
-
-(cd "${work_dir}" && sha256sum -c "${archive}.sha256")
-printf '%s  %s\n' "${digest}" "${work_dir}/${archive}" | sha256sum -c -
-tar -xzf "${work_dir}/${archive}" -C "${work_dir}/kit"
-
-mkdir -p "${work_dir}/kit/docs"
-cp -R "${repo_root}/docs/core" "${work_dir}/kit/docs/core"
+bash "${repo_root}/scripts/ci/fetch-illusionist-kit.sh" "${work_dir}/kit"
 cp "${repo_root}/docs/styles/rgb-pdf.css" "${work_dir}/styles/rgb-pdf.css"
 cp -R "${script_dir}/fonts" "${work_dir}/fonts"
 
-if [ -z "${PDFBUILD_USE_VENV:-}" ] && command -v weasyprint >/dev/null 2>&1 && weasyprint --version >/dev/null 2>&1; then
+# Default to the hash-verified local .venv; only use system weasyprint when
+# explicitly opted in (e.g. inside the digest-pinned Containerfile).
+if [ "${PDFBUILD_USE_SYSTEM_WEASYPRINT:-0}" = "1" ] && command -v weasyprint >/dev/null 2>&1 && weasyprint --version >/dev/null 2>&1; then
   weasyprint_bin="$(command -v weasyprint)"
 else
   if [ ! -x "${venv_dir}/bin/weasyprint" ]; then
