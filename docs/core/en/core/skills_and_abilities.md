@@ -153,14 +153,12 @@ to represent the cost or fatigue caused by these abilities.
 
 If callback exceeds **100%**, the character faints.
 
-```text
 | Intensity | Recovery |
-|-----------|----------|
-| Light     | hours |
-| Moderate  | days |
-| Severe    | weeks |
-| Extreme   | months |
-```
+| --- | --- |
+| Light | hours |
+| Moderate | days |
+| Severe | weeks |
+| Extreme | months |
 
 The Game Master may also apply permanent consequences depending on the situation.
 

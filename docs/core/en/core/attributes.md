@@ -82,13 +82,11 @@ Players naturally emphasize different strategies depending on their vector distr
 
 Examples:
 
-```text
 | Character Style | Vector Focus |
-|-----------------|-------------|
-Heavy attacker | High R |
-Mobile skirmisher | High G |
-Defensive guardian | High B |
-```
+| --- | --- |
+| Heavy attacker | High R |
+| Mobile skirmisher | High G |
+| Defensive guardian | High B |
 
 Hybrid builds are also possible by combining vectors.
 
@@ -96,16 +94,14 @@ Hybrid builds are also possible by combining vectors.
 
 The following scale provides a general interpretation of vector values.
 
-```text
 | Value | Interpretation |
-|------|-----------------|
-1 | weak |
-3 | trained human |
-5 | professional |
-7 | elite |
-9 | exceptional |
-10 | extraordinary |
-```
+| --- | --- |
+| 1 | weak |
+| 3 | trained human |
+| 5 | professional |
+| 7 | elite |
+| 9 | exceptional |
+| 10 | extraordinary |
 
 Vectors may exceed **10** through abilities, equipment, or special powers depending on the campaign setting.
 

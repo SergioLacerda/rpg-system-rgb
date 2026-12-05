@@ -183,33 +183,6 @@ body {
   string-set: version-label attr(data-version), running-title attr(data-running-title);
 }
 
-.navbar,
-.bs-sidebar,
-.rgb-library-sidebar,
-.rgb-sidebar-home,
-.rgb-sidebar-label,
-footer,
-.modal,
-.btn,
-.rgb-icon-action,
-.rgb-lang-switch {
-  display: none !important;
-}
-
-body > .container,
-body > .container > .row,
-body > .container .col-md-9,
-body > .container .col-md-3 {
-  background: transparent !important;
-  border: 0 !important;
-  color: var(--rgb-pdf-text) !important;
-  display: block !important;
-  margin: 0 !important;
-  max-width: none !important;
-  padding: 0 !important;
-  width: auto !important;
-}
-
 h1,
 h2,
 h3,
@@ -304,21 +277,6 @@ blockquote {
   padding: 3mm 4mm;
 }
 
-.table-caption {
-  break-after: avoid;
-  color: var(--rgb-pdf-muted) !important;
-  font-family: var(--rgb-pdf-sans);
-  font-size: 8pt;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  margin-bottom: 1.5mm;
-  text-transform: uppercase;
-}
-
-.table-caption + table {
-  margin-top: 0;
-}
-
 table {
   border-collapse: collapse;
   break-inside: avoid;
@@ -372,14 +330,6 @@ th[style*="text-align: right"] {
 .book-table--promoted th:first-child {
   font-family: var(--rgb-pdf-mono);
   font-weight: 700;
-}
-
-.book-table__key {
-  color: var(--rgb-pdf-text) !important;
-  font-family: var(--rgb-pdf-mono);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
 }
 
 thead {
@@ -955,56 +905,6 @@ hr {
 .book-callout pre,
 .book-callout table {
   margin-bottom: 0;
-}
-
-.reference-sheets {
-  break-before: page;
-}
-
-.reference-sheets h1 {
-  break-before: auto;
-  font-size: 28pt;
-  margin-top: 12mm;
-}
-
-.reference-sheets h2 {
-  font-size: 14pt;
-  margin-top: 7mm;
-}
-
-.reference-sheets__version {
-  color: #8a8780 !important;
-  font-family: var(--rgb-pdf-mono);
-  font-size: 8pt;
-  letter-spacing: 0.14em;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.reference-flow {
-  counter-reset: reference-flow;
-  list-style: none;
-  margin: 0 0 6mm;
-  padding: 0;
-}
-
-.reference-flow li {
-  border-bottom: 0.5pt solid var(--rgb-rule-soft);
-  counter-increment: reference-flow;
-  font-family: var(--rgb-pdf-sans);
-  padding: 1.8mm 0 1.8mm 9mm;
-  position: relative;
-  text-align: left;
-}
-
-.reference-flow li::before {
-  color: var(--rgb-r);
-  content: counter(reference-flow, decimal-leading-zero);
-  font-family: var(--rgb-pdf-mono);
-  font-size: 8pt;
-  left: 0;
-  position: absolute;
-  top: 2mm;
 }
 
 .book-index {

@@ -28,14 +28,13 @@ Fonte de Impacto = 6
 
 ## Tabela de Armas Corpo a Corpo
 
-```text
-Arma            Bônus de Dano
---------------  -----------Faca            +1
-Adaga           +1
-Espada Curta    +2
-Espada Longa    +3
-Machado         +3
-```
+| Arma | Bônus de Dano |
+| --- | ---: |
+| Faca | +1 |
+| Adaga | +1 |
+| Espada Curta | +2 |
+| Espada Longa | +3 |
+| Machado | +3 |
 
 ## Interação com o Sistema RGB
 

@@ -36,13 +36,11 @@ procedimento. Ela não substitui a pipeline de dano.
 
 Cada vetor influencia o combate de maneira diferente.
 
-```text
 | Vetor | Função |
-|------|--------|
-R | pressão, impacto e interrupção |
-G | relação, mobilidade, evasão e posicionamento |
-B | preservação, escudos, estabilização e proteção |
-```
+| --- | --- |
+| R | pressão, impacto e interrupção |
+| G | relação, mobilidade, evasão e posicionamento |
+| B | preservação, escudos, estabilização e proteção |
 
 ## 3. Escala de Resistência
 
@@ -97,13 +95,11 @@ contato com a pressão.
 
 ## 6. Multiplicadores e Funções dos Vetores
 
-```text
 | Vetor | Expressão principal |
-|------|----------------------|
-R | margem de ataque e pressão |
-G | movimento ×2 e relação com pressão |
-B | Vida compartilhada e Escudo ×3 |
-```
+| --- | --- |
+| R | margem de ataque e pressão |
+| G | movimento ×2 e relação com pressão |
+| B | Vida compartilhada e Escudo ×3 |
 
 Isso cria três formas distintas de defesa:
 
@@ -117,13 +113,11 @@ G → evitar ou reposicionar a relação com a pressão
 
 Sem criar classes formais, o sistema gera estilos naturais de personagem.
 
-```text
 | Estilo | Vetor dominante |
-|------|------------------|
-Atacante de pressão | R alto |
-Evasivo | G alto |
-Guardião de preservação | B alto |
-```
+| --- | --- |
+| Atacante de pressão | R alto |
+| Evasivo | G alto |
+| Guardião de preservação | B alto |
 
 ## 8. Builds Híbridas
 

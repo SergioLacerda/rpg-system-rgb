@@ -24,13 +24,11 @@ impor penalidades de mobilidade.
 Escudos físicos podem ser **destruídos, derrubados ou perdidos** dependendo da
 decisão do Mestre.
 
-```text
-Tipo de Escudo   Proteção   Penalidade de Mobilidade
----------------  ---------- ------------------------
-Escudo Leve      +1         0
-Escudo Médio     +2         −1 G
-Escudo Pesado    +3         −2 G
-```
+| Tipo de Escudo | Proteção | Penalidade de Mobilidade |
+| --- | ---: | ---: |
+| Escudo Leve | +1 | 0 |
+| Escudo Médio | +2 | −1 G |
+| Escudo Pesado | +3 | −2 G |
 
 ### Características
 

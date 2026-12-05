@@ -191,13 +191,11 @@ Uma referência mínima para começar a jogar o **Sistema de RPG RGB** imediatam
 
 Os personagens são definidos por três vetores:
 
-```text
 | Vetor | Nome | Função |
-|------|------|--------|
+| --- | --- | --- |
 | R | Vermelho | pressão, impacto, disrupção |
 | G | Verde | relação, mobilidade, reação |
 | B | Azul | preservação, escudos, estabilização |
-```
 
 Os jogadores distribuem **7 pontos iniciais** entre R, G e B.
 
@@ -255,13 +253,11 @@ Sustentar    → B
 
 Isso cria três estratégias principais de combate:
 
-```text
 | Estratégia | Vetor |
-|------------|------|
-Atacante | R |
-Escaramuçador | G |
-Guardião | B |
-```
+| --- | --- |
+| Atacante | R |
+| Escaramuçador | G |
+| Guardião | B |
 
 Construções híbridas também são possíveis.
 
@@ -581,16 +577,15 @@ The rest of the system remains stable.
 
 Each layer answers a specific question.
 
-```text
-Layer             Question
----------------------------------------------Vectors           What defines a character?
-Equipment         What numbers exist?
-Damage Engine     How damage works?
-Combat System     How characters interact?
-Gameplay          How players interact?
-Abilities         What special powers exist?
-Setting           What world the story happens in?
-```
+| Layer | Question |
+| --- | --- |
+| Vectors | What defines a character? |
+| Equipment | What numbers exist? |
+| Damage Engine | How damage works? |
+| Combat System | How characters interact? |
+| Gameplay | How players interact? |
+| Abilities | What special powers exist? |
+| Setting | What world the story happens in? |
 
 ## Final Observation
 
@@ -838,16 +833,15 @@ O restante do sistema permanece estável.
 
 Cada camada responde a uma pergunta específica.
 
-```text
-Camada            Pergunta
---------------------------------------------Vetores           O que define um personagem?
-Equipamentos      Quais números existem?
-Motor de Dano     Como o dano funciona?
-Combate           Como personagens interagem?
-Gameplay          Como jogadores interagem?
-Habilidades       Quais poderes existem?
-Cenário           Em que mundo a história ocorre?
-```
+| Camada | Pergunta |
+| --- | --- |
+| Vetores | O que define um personagem? |
+| Equipamentos | Quais números existem? |
+| Motor de Dano | Como o dano funciona? |
+| Combate | Como personagens interagem? |
+| Gameplay | Como jogadores interagem? |
+| Habilidades | Quais poderes existem? |
+| Cenário | Em que mundo a história ocorre? |
 
 ## Observação Final
 
@@ -1032,12 +1026,10 @@ Shield = B × 3
 
 This creates two defensive layers:
 
-```text
 | Defense Type | Function |
-|--|-|
-Armor | Reduces damage per attack |
-Shield | Absorbs accumulated damage |
-```
+| --- | --- |
+| Armor | Reduces damage per attack |
+| Shield | Absorbs accumulated damage |
 
 This separation simplifies combat resolution.
 
@@ -1077,13 +1069,11 @@ Shields absorb **total accumulated damage**, acting as a buffer against multiple
 
 This creates a stable combat dynamic.
 
-```text
 | Enemy Type | Result |
-||--|
-Many weak enemies | Armor reduces most attacks |
-Few strong enemies | Penetration becomes important |
-Energy-heavy enemies | Shields become critical |
-```
+| --- | --- |
+| Many weak enemies | Armor reduces most attacks |
+| Few strong enemies | Penetration becomes important |
+| Energy-heavy enemies | Shields become critical |
 
 Because armor works per hit and shields work cumulatively,
 the system remains stable even with many attackers.
@@ -1149,13 +1139,11 @@ pressão          preservação
 
 Cada vetor influencia um aspecto diferente do jogo:
 
-```text
 | Vetor | Papel no Jogo |
-|------|----------------|
-R | muda a fonte de pressão |
-G | muda a relação com a pressão |
-B | preserva continuidade sob pressão |
-```
+| --- | --- |
+| R | muda a fonte de pressão |
+| G | muda a relação com a pressão |
+| B | preserva continuidade sob pressão |
 
 ## Fluxo de Interação do Sistema
 
@@ -1236,13 +1224,11 @@ Isso mantém os cálculos simples e previsíveis.
 
 Se utilizarmos os seguintes intervalos:
 
-```text
 | Elemento | Escala Típica |
-|----------|---------------|
-Fontes de Impacto | 3–10 |
-Armadura | 1–6 |
-Penetração | 0–4 |
-```
+| --- | --- |
+| Fontes de Impacto | 3–10 |
+| Armadura | 1–6 |
+| Penetração | 0–4 |
 
 Surge uma relação natural de equilíbrio:
 
@@ -1296,12 +1282,10 @@ Escudo = B × 3
 
 Isso cria duas camadas defensivas:
 
-```text
 | Tipo de Defesa | Função |
-|----------------|--------|
-Armadura | reduz dano por acerto |
-Escudo | absorve dano acumulado restante |
-```
+| --- | --- |
+| Armadura | reduz dano por acerto |
+| Escudo | absorve dano acumulado restante |
 
 Essa separação simplifica a resolução do combate.
 
@@ -1345,13 +1329,11 @@ amortecedor contra vários ataques menores.
 
 Isso cria uma dinâmica de combate estável.
 
-```text
 | Tipo de Inimigo | Resultado |
-|-----------------|-----------|
-Muitos inimigos fracos | Armadura reduz a maioria dos ataques |
-Poucos inimigos fortes | Penetração torna-se mais importante |
-Inimigos com energia | Escudos tornam-se críticos |
-```
+| --- | --- |
+| Muitos inimigos fracos | Armadura reduz a maioria dos ataques |
+| Poucos inimigos fortes | Penetração torna-se mais importante |
+| Inimigos com energia | Escudos tornam-se críticos |
 
 Como a armadura funciona por golpe e os escudos funcionam cumulativamente, o
 sistema permanece estável mesmo com muitos atacantes.
@@ -1616,15 +1598,13 @@ The rest of the system remains stable.
 
 Each layer answers a different question:
 
-```text
 | Layer | Question |
-||-|
-System | How the system is structured |
-Gameplay | How players interact with the game |
-Combat | How characters interact |
-Damage | How damage is calculated |
-Equipment | Which numerical values exist |
-```
+| --- | --- |
+| System | How the system is structured |
+| Gameplay | How players interact with the game |
+| Combat | How characters interact |
+| Damage | How damage is calculated |
+| Equipment | Which numerical values exist |
 
 # Final Observation
 
@@ -1885,15 +1865,13 @@ O restante do sistema permanece estável.
 
 Cada camada responde a uma pergunta diferente:
 
-```text
 | Camada | Pergunta |
-|--------|----------|
-Sistema | Como o sistema é estruturado |
-Gameplay | Como os jogadores interagem com o jogo |
-Combate | Como os personagens interagem |
-Dano | Como o dano é calculado |
-Equipamentos | Quais valores numéricos existem |
-```
+| --- | --- |
+| Sistema | Como o sistema é estruturado |
+| Gameplay | Como os jogadores interagem com o jogo |
+| Combate | Como os personagens interagem |
+| Dano | Como o dano é calculado |
+| Equipamentos | Quais valores numéricos existem |
 
 ## Observação Final
 

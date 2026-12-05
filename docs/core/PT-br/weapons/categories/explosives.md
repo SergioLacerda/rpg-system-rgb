@@ -11,12 +11,11 @@ Diferente de armas convencionais, explosivos geralmente **afetam múltiplos alvo
 
 Granadas podem detonar em diferentes tempos de ativação.
 
-```text
-Tipo de Detonação   Tempo
-------------------  -------------Imediata            mesma rodada
-Curta               1 rodada
-Atrasada            até 2 rodadas
-```
+| Tipo de Detonação | Tempo |
+| --- | --- |
+| Imediata | mesma rodada |
+| Curta | 1 rodada |
+| Atrasada | até 2 rodadas |
 
 O tempo de detonação pode ser escolhido pelo personagem ao arremessar a granada, dependendo do equipamento utilizado.
 
@@ -24,13 +23,12 @@ O tempo de detonação pode ser escolhido pelo personagem ao arremessar a granad
 
 O Sistema RGB permite diferentes tipos de explosivos com efeitos distintos.
 
-```text
-Tipo           Efeito
--------------- -----------------------------Explosiva      dano 8 em área
-Elétrica       dano 2 + possível interferência
-Sonora         1d5 rodadas atordoado
-Imobilizante   1d5 rodadas imobilizado
-```
+| Tipo | Efeito |
+| --- | --- |
+| Explosiva | dano 8 em área |
+| Elétrica | dano 2 + possível interferência |
+| Sonora | 1d5 rodadas atordoado |
+| Imobilizante | 1d5 rodadas imobilizado |
 
 ### Granada Explosiva
 

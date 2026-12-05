@@ -10,12 +10,11 @@ Unlike conventional weapons, explosives usually **affect multiple targets within
 
 Grenades may detonate with different activation delays.
 
-```text
-Detonation Type   Timing
----------------   -------------Immediate         same turn
-Short Delay       1 turn
-Delayed           up to 2 turns
-```
+| Detonation Type | Timing |
+| --- | --- |
+| Immediate | same turn |
+| Short Delay | 1 turn |
+| Delayed | up to 2 turns |
 
 The detonation delay may be chosen by the character when throwing the grenade, depending on the device used.
 
@@ -23,13 +22,12 @@ The detonation delay may be chosen by the character when throwing the grenade, d
 
 The RGB System supports multiple types of explosives with different tactical effects.
 
-```text
-Type           Effect
--------------- -----------------------------Explosive      8 area damage
-Electrical     2 damage + possible disruption
-Sonic          1d5 rounds stunned
-Immobilizing   1d5 rounds immobilized
-```
+| Type | Effect |
+| --- | --- |
+| Explosive | 8 area damage |
+| Electrical | 2 damage + possible disruption |
+| Sonic | 1d5 rounds stunned |
+| Immobilizing | 1d5 rounds immobilized |
 
 ### Explosive Grenade
 

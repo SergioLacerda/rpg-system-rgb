@@ -160,14 +160,12 @@ de callback** para representar custo ou fadiga causada por essas habilidades.
 
 Se callback ultrapassar **100%**, o personagem desmaia.
 
-```text
 | Intensidade | Recuperação |
-|-------------|-------------|
-| leve        | horas |
-| moderada    | dias |
-| grave       | semanas |
-| extrema     | meses |
-```
+| --- | --- |
+| leve | horas |
+| moderada | dias |
+| grave | semanas |
+| extrema | meses |
 
 O Mestre também pode aplicar consequências permanentes dependendo da situação.
 

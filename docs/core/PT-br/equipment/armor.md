@@ -32,13 +32,11 @@ A absorção por escudo, se existir, acontece depois dessa etapa.
 
 ## Tipos de Armadura
 
-```text
-Tipo      Proteção   Penalidade de Mobilidade
---------  ---------- ------------------------
-Leve      2          −1 G
-Média     4          −2 G
-Pesada    6          −3 G
-```
+| Tipo | Proteção | Penalidade de Mobilidade |
+| --- | ---: | ---: |
+| Leve | 2 | −1 G |
+| Média | 4 | −2 G |
+| Pesada | 6 | −3 G |
 
 ### Armadura Leve
 

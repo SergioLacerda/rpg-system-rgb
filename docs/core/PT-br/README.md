@@ -10,13 +10,11 @@ Sistema de RPG mantendo regras simples e combate tático.
 
 O **Sistema RGB** utiliza três vetores:
 
-```text
-Vetor   Nome       Função
-------  ---------  -----------------------------------------------------------
-R       Vermelho   pressão, impacto, disrupção e transformação da fonte de perigo
-G       Verde      relação, mobilidade, timing, esquiva e posicionamento
-B       Azul       preservação, escudos, estabilização, proteção e resistência
-```
+| Vetor | Nome | Função |
+| --- | --- | --- |
+| R | Vermelho | pressão, impacto, disrupção e transformação da fonte de perigo |
+| G | Verde | relação, mobilidade, timing, esquiva e posicionamento |
+| B | Azul | preservação, escudos, estabilização, proteção e resistência |
 
 Foi projetado com quatro princípios:
 

@@ -223,16 +223,15 @@ The rest of the system remains stable.
 
 Each layer answers a specific question.
 
-```text
-Layer             Question
----------------------------------------------Vectors           What defines a character?
-Equipment         What numbers exist?
-Damage Engine     How damage works?
-Combat System     How characters interact?
-Gameplay          How players interact?
-Abilities         What special powers exist?
-Setting           What world the story happens in?
-```
+| Layer | Question |
+| --- | --- |
+| Vectors | What defines a character? |
+| Equipment | What numbers exist? |
+| Damage Engine | How damage works? |
+| Combat System | How characters interact? |
+| Gameplay | How players interact? |
+| Abilities | What special powers exist? |
+| Setting | What world the story happens in? |
 
 ## Final Observation
 

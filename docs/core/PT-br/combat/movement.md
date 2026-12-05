@@ -93,13 +93,11 @@ Exemplos de **Ações Menores**:
 
 O terreno pode reduzir o movimento.
 
-```text
-Terreno     Efeito
-----------  -------------
-Leve        −1 movimento
-Moderado    movimento ÷2
-Difícil     movimento ÷3
-```
+| Terreno | Efeito |
+| --- | --- |
+| Leve | −1 movimento |
+| Moderado | movimento ÷2 |
+| Difícil | movimento ÷3 |
 
 Penalidades de terreno são aplicadas **após o cálculo do movimento base**.
 
@@ -139,13 +137,11 @@ Defender → B
 
 Isso cria três estratégias distintas de combate:
 
-```text
-Estratégia           Vetor
--------------------  ------
-Atacante pesado      R
-Combatente móvel     G
-Guardião defensivo   B
-```
+| Estratégia | Vetor |
+| --- | --- |
+| Atacante pesado | R |
+| Combatente móvel | G |
+| Guardião defensivo | B |
 
 O movimento representa, portanto, o **controle tático do espaço** no sistema de combate RGB.
 

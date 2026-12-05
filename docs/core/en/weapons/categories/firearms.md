@@ -20,17 +20,16 @@ Type        → category of weapon
 
 ## Firearms Table
 
-```text
-Type                Damage   Capacity   Reload
-------------------  -------  ---------  -------------Compact Pistol      4        12         minor action
-Pistol              4        15         minor action
-Revolver            5        6          action
-SMG                 5        30         action
-Assault Rifle       7        30         action
-Heavy Rifle / DMR   8        20         action
-Sniper Rifle        9        10         action
-Machine Gun         7        100        2 actions
-```
+| Type | Damage | Capacity | Reload |
+| --- | ---: | ---: | --- |
+| Compact Pistol | 4 | 12 | minor action |
+| Pistol | 4 | 15 | minor action |
+| Revolver | 5 | 6 | action |
+| SMG | 5 | 30 | action |
+| Assault Rifle | 7 | 30 | action |
+| Heavy Rifle / DMR | 8 | 20 | action |
+| Sniper Rifle | 9 | 10 | action |
+| Machine Gun | 7 | 100 | 2 actions |
 
 ## Weapon Roles
 

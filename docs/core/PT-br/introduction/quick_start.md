@@ -6,13 +6,11 @@ Este guia de início rápido explica as ideias centrais do **Sistema RGB** e com
 
 Os personagens no Sistema RGB são definidos por três vetores:
 
-```text
 | Vetor | Nome | Função |
-|------|------|--------|
+| --- | --- | --- |
 | R | Vermelho | pressão, impacto, disrupção |
 | G | Verde | relação, movimento, reação |
 | B | Azul | preservação, escudos, estabilização |
-```
 
 Esses três valores definem como um personagem atua em combate e interação.
 

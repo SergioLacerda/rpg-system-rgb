@@ -10,28 +10,26 @@ Ataques com armas de fogo recebem modificadores dependendo da distância ao alvo
 
 Tabela de modificadores por distância.
 
-```text
-Distância   Modificador
----------   --------Curto       0
-Médio       −1 R
-Longo       −2 R
-```
+| Distância | Modificador |
+| --- | ---: |
+| Curto | 0 |
+| Médio | −1 R |
+| Longo | −2 R |
 
 Esses modificadores representam a dificuldade crescente de acertar alvos distantes.
 
 ## Tabela de Alcance (metros)
 
-```text
-Arma               Curto   Médio   Longo
------------------  -----   -----   --Pistola Compacta   10      20      35
-Pistola            15      30      50
-Revólver           20      40      60
-SMG                20      50      80
-Rifle de Assalto   40      120     250
-Rifle Pesado       60      200     400
-Rifle de Precisão  150     500     1000
-Metralhadora       60      200     400
-```
+| Arma | Curto | Médio | Longo |
+| --- | ---: | ---: | ---: |
+| Pistola Compacta | 10 | 20 | 35 |
+| Pistola | 15 | 30 | 50 |
+| Revólver | 20 | 40 | 60 |
+| SMG | 20 | 50 | 80 |
+| Rifle de Assalto | 40 | 120 | 250 |
+| Rifle Pesado | 60 | 200 | 400 |
+| Rifle de Precisão | 150 | 500 | 1000 |
+| Metralhadora | 60 | 200 | 400 |
 
 ## Alcance Extremo (Opcional)
 
