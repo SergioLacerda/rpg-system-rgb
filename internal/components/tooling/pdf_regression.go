@@ -4,11 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -141,17 +139,6 @@ func checkPDFRegressionText(baseline, candidate, tmpDir string, fullReport bool)
 	return nil
 }
 
-func extractPDFText(pdf, outPath string) (string, error) {
-	if _, err := runCommand("pdftotext", "-layout", pdf, outPath); err != nil {
-		return "", err
-	}
-	content, err := os.ReadFile(outPath) //nolint:gosec // G304: temporary path created by this process.
-	if err != nil {
-		return "", err
-	}
-	return string(content), nil
-}
-
 func normalizePDFRegressionText(content string) []string {
 	rawLines := strings.Split(content, "\n")
 	lines := make([]string, 0, len(rawLines))
@@ -228,17 +215,6 @@ func checkPDFRegressionLinks(baseline, candidate, tmpDir string, checkTargets bo
 	return nil
 }
 
-func countPDFLinks(pdf, outputPrefix string) (int, error) {
-	if _, err := runCommand("pdftohtml", "-xml", "-i", "-f", "1", "-l", "3", pdf, outputPrefix); err != nil {
-		return 0, err
-	}
-	content, err := os.ReadFile(outputPrefix + ".xml") //nolint:gosec // G304: temporary path created by this process.
-	if err != nil {
-		return 0, err
-	}
-	return strings.Count(string(content), "<a href="), nil
-}
-
 func checkPDFRegressionRaster(baseline, candidate, tmpDir string, allPages bool) error {
 	basePages, err := pdfPageCount(baseline)
 	if err != nil {
@@ -264,8 +240,6 @@ func checkPDFRegressionRaster(baseline, candidate, tmpDir string, allPages bool)
 	return compareRasterizedPagePairs(tmpDir, pages)
 }
 
-var pdfRegressionPageNumber = regexp.MustCompile(`-(\d+)\.png$`)
-
 func rasterizedPagesByNumber(dir, prefix string) (map[int]string, error) {
 	paths, err := filepath.Glob(filepath.Join(dir, prefix+"-*.png"))
 	if err != nil {
@@ -273,12 +247,8 @@ func rasterizedPagesByNumber(dir, prefix string) (map[int]string, error) {
 	}
 	pages := make(map[int]string, len(paths))
 	for _, path := range paths {
-		match := pdfRegressionPageNumber.FindStringSubmatch(path)
-		if match == nil {
-			continue
-		}
-		number, err := strconv.Atoi(match[1])
-		if err != nil {
+		number, ok := rasterPageNumber(path)
+		if !ok {
 			continue
 		}
 		pages[number] = path
@@ -367,15 +337,4 @@ func channelDiff(a, b uint32) int {
 		return av - bv
 	}
 	return bv - av
-}
-
-func decodePNG(path string) (image.Image, error) {
-	file, err := os.Open(path) //nolint:gosec // G304: temporary raster path created by this process.
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		_ = file.Close()
-	}()
-	return png.Decode(file)
 }
