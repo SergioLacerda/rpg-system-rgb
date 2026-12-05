@@ -174,11 +174,14 @@ func TestParsePDFRegressionFlagsAcceptsAllFieldsAndRejectsInvalidFlags(t *testin
 		"--candidate-dir", "candidate",
 		"--basename", "rgb",
 		"--version", "v1",
+		"--all-pages",
+		"--full-report",
+		"--check-link-targets",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if paths.BaselineDir != "baseline" || paths.CandidateDir != "candidate" || paths.Basename != "rgb" || paths.Version != "v1" {
+	if paths.BaselineDir != "baseline" || paths.CandidateDir != "candidate" || paths.Basename != "rgb" || paths.Version != "v1" || !paths.AllPages || !paths.FullReport || !paths.CheckLinkTargets {
 		t.Fatalf("unexpected pdf regression paths: %+v", paths)
 	}
 	if _, err := parsePDFRegressionFlags([]string{"--bad"}); err == nil {

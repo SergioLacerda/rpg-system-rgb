@@ -22,6 +22,17 @@ if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
 fi
 generated_at="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
+kit_version="$(sed -n 's/^version=//p' scripts/ci/build-illusionist-site.sh | tr -d '"' | head -n 1)"
+kit_digest="$(sed -n 's/^digest=//p' scripts/ci/build-illusionist-site.sh | tr -d '"' | head -n 1)"
+print_manifest_sha=""
+if [[ -f "tools/pdfbuild/out/print.json" ]]; then
+  print_manifest_sha="$(sha256sum "tools/pdfbuild/out/print.json" | awk '{print $1}')"
+fi
+weasyprint_ver="$(weasyprint --version 2>/dev/null | head -n 1 || printf 'unavailable')"
+pango_ver="$(pkg-config --modversion pango 2>/dev/null || printf 'unavailable')"
+harfbuzz_ver="$(pkg-config --modversion harfbuzz 2>/dev/null || printf 'unavailable')"
+fontconfig_ver="$(pkg-config --modversion fontconfig 2>/dev/null || printf 'unavailable')"
+
 artifact_files=(
   "${basename}-latest-en.pdf"
   "${basename}-${version}-en.pdf"
@@ -43,6 +54,15 @@ artifact_files=(
   printf '  "git_tag_present": %s,\n' "${tag_present}"
   printf '  "worktree_dirty": %s,\n' "${dirty}"
   printf '  "generated_at": "%s",\n' "${generated_at}"
+  printf '  "illusionist_kit_version": "%s",\n' "${kit_version}"
+  printf '  "illusionist_kit_digest": "%s",\n' "${kit_digest}"
+  printf '  "print_manifest_sha256": "%s",\n' "${print_manifest_sha}"
+  printf '  "renderer": {\n'
+  printf '    "weasyprint": "%s",\n' "${weasyprint_ver}"
+  printf '    "pango": "%s",\n' "${pango_ver}"
+  printf '    "harfbuzz": "%s",\n' "${harfbuzz_ver}"
+  printf '    "fontconfig": "%s"\n' "${fontconfig_ver}"
+  printf '  },\n'
   printf '  "sbom": "%s",\n' "$(basename "${sbom}")"
   printf '  "manifest": "%s",\n' "$(basename "${manifest}")"
   printf '  "checksums": "%s"\n' "$(basename "${checksums}")"

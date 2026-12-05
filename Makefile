@@ -105,7 +105,7 @@ include make/governance.mk
 review-structure: vet lint test test-arch validate cover-check FORCE ## Run the full base-structure review gate
 	@echo "review-structure: all gates passed"
 
-public-artifact-check: pdf-author-unit-test docs-check pdf-editorial-check release-skill-check FORCE ## Validate generated public HTML, PDF, and skill artifacts
+public-artifact-check: docs-check pdf-editorial-check release-skill-check FORCE ## Validate generated public HTML, PDF, and skill artifacts
 	@echo "public-artifact-check: all gates passed"
 
 # Gate groups, split by affinity. Each group is self-sufficient and runnable in

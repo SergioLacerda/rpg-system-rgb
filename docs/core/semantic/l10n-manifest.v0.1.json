@@ -250,6 +250,15 @@
       "notes": []
     },
     {
+      "source": "docs/core/en/reference/reference_sheets.md",
+      "locale": "PT-br",
+      "localized": "docs/core/PT-br/reference/reference_sheets.md",
+      "authority_type": "rule",
+      "translation_status": "current",
+      "source_revision": "manual",
+      "notes": []
+    },
+    {
       "source": "docs/core/en/reference/rgb_damage_interaction_model.md",
       "locale": "PT-br",
       "localized": "docs/core/PT-br/reference/rgb_damage_interaction_model.md",

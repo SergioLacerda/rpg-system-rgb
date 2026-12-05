@@ -1,6 +1,6 @@
 ##@ Docs & Publication
 
-.PHONY: docs-build docs-check docs-pdf docs-preview pdf-author pdf-author-unit-test skill-package skills-install
+.PHONY: docs-build docs-check docs-pdf docs-preview pdf-author skill-package skills-install
 
 docs-build: FORCE ## Build the site with the pinned Illusionist kit into an empty directory
 	bash scripts/ci/build-illusionist-site.sh "$(LIBRARY_DIR)"
@@ -15,11 +15,8 @@ docs-pdf: FORCE ## Build and publish latest PDF downloads locally
 	"$(MAKE)" release-artifact-manifest
 	"$(MAKE)" release-supply-chain
 
-pdf-author: FORCE ## Manually author a reviewed PDF candidate with ADR-016 tooling
+pdf-author: FORCE ## Manually author a reviewed PDF candidate with Illusionist print + WeasyPrint (ADR-022)
 	tools/pdfbuild/build-pdf.sh "$(PDF_LOCALE)" "$(PDF_VERSION)"
-
-pdf-author-unit-test: FORCE ## Run manual PDF authoring unit checks
-	tools/pdfbuild/test-combine-html
 
 skill-package: FORCE ## Build and publish RGB Specialist and RGB Maker skill .zip archives (ADR-013)
 	$(GOENV) $(GO) run ./cmd/rgb docs skill --source "$(SKILL_SOURCE_DIR)" --out "$(PDF_PUBLIC_DIR)" --name "$(SKILL_NAME)" --version "$(SKILL_VERSION)"
@@ -34,12 +31,11 @@ docs-preview: FORCE ## Serve documentation locally
 	@printf '%s\n' "Site built at $(LIBRARY_DIR)/index.html"
 
 # --- Namespaced aliases (additive, non-breaking) ---
-.PHONY: docs.build docs.check docs.pdf docs.preview docs.pdf-author docs.pdf-author-unit-test docs.skill-package docs.skills-install
+.PHONY: docs.build docs.check docs.pdf docs.preview docs.pdf-author docs.skill-package docs.skills-install
 docs.build: docs-build
 docs.check: docs-check
 docs.pdf: docs-pdf
 docs.preview: docs-preview
 docs.pdf-author: pdf-author
-docs.pdf-author-unit-test: pdf-author-unit-test
 docs.skill-package: skill-package
 docs.skills-install: skills-install

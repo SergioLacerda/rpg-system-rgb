@@ -79,7 +79,6 @@ func TestPublicArtifactCheckIncludesConcreteGates(t *testing.T) {
 	}
 	deps := makeTargetDependencies(t, string(body), "public-artifact-check")
 	for _, required := range []string{
-		"pdf-author-unit-test",
 		"docs-check",
 		"pdf-editorial-check",
 		"release-skill-check",

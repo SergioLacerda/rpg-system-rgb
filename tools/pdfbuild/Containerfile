@@ -1,0 +1,32 @@
+# Pinned linux/amd64 authoring environment for manual RGB System PDF rendering (ADR-022).
+# Build:
+#   docker build --platform=linux/amd64 -f tools/pdfbuild/Containerfile -t rgb-pdfbuild:v1 tools/pdfbuild
+# Run:
+#   docker run --rm --platform=linux/amd64 -e GH_TOKEN -v "$PWD:/work" -w /work rgb-pdfbuild:v1 \
+#     tools/pdfbuild/build-pdf.sh en v2.0
+FROM --platform=linux/amd64 python:3.13-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      fontconfig \
+      gh \
+      git \
+      libffi8 \
+      libgdk-pixbuf-2.0-0 \
+      libharfbuzz0b \
+      libpango-1.0-0 \
+      libpangoft2-1.0-0 \
+      poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /tmp/requirements.txt
+RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
+
+WORKDIR /work

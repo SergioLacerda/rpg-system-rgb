@@ -3,10 +3,10 @@
 set -euo pipefail
 
 out="${1:?usage: build-illusionist-site.sh <empty-output-directory>}"
-archive=illusionist-rgb-site-v1.0.0.tar.gz
-digest=acbdb7175b8b7da15918f4ad6884d9aba90bab880bced96e48a69a91a1c80eb1
+archive=illusionist-rgb-site-v1.1.0.tar.gz
+digest=52e83229d7dfb35f6dfac1dc20c0d835d44ed11bae68662890d9dbdb9fca05bb
 repo=SergioLacerda/illusionist-web
-version=rgb-site-v1.0.0
+version=rgb-site-v1.1.0
 
 if [ -e "$out" ] && [ -n "$(ls -A "$out")" ]; then
   echo "output directory is not empty: $out" >&2

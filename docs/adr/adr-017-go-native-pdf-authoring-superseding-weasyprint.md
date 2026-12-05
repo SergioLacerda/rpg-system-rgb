@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted.
+Renderer direction withdrawn by
+[ADR-022](adr-022-illusionist-print-book-weasyprint-only-rendering.md); the PDF
+regression harness introduced by this ADR remains the active quality gate.
 
 ## Context
 

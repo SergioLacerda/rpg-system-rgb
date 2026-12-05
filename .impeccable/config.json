@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tools/pdfbuild/cover.html"
+        ],
+        "createdAt": "2026-12-05T20:04:43.792Z",
+        "reason": "False positive: cover.html is a bare HTML template without embedded CSS; typography scale is applied externally by WeasyPrint via docs/styles/rgb-pdf.css"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "docs/styles/rgb-pdf.css"
+        ],
+        "createdAt": "2026-12-05T20:31:11.478Z",
+        "reason": "Sanctioned exception (ADR-022 Stage 1.4): vendored RGB PDF display font kept untouched to preserve visual parity with shipped PDFs"
+      }
+    ]
+  }
+}

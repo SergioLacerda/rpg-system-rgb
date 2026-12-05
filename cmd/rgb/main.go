@@ -202,6 +202,9 @@ func parsePDFRegressionFlags(args []string) (app.PDFRegressionPaths, error) {
 	flags.StringVar(&paths.CandidateDir, "candidate-dir", "", "directory containing candidate release PDFs (may equal baseline-dir)")
 	flags.StringVar(&paths.Basename, "basename", "", "release artifact basename")
 	flags.StringVar(&paths.Version, "version", "", "release version")
+	flags.BoolVar(&paths.AllPages, "all-pages", false, "rasterize and compare every page instead of capping at 12")
+	flags.BoolVar(&paths.FullReport, "full-report", false, "report every differing text line instead of stopping at the first")
+	flags.BoolVar(&paths.CheckLinkTargets, "check-link-targets", false, "verify candidate PDF contains no file:// or relative link targets")
 	if err := flags.Parse(args); err != nil {
 		return app.PDFRegressionPaths{}, err
 	}

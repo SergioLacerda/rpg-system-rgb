@@ -83,10 +83,7 @@ Supporting material and gameplay examples.
 - [Gameplay Example](reference/gameplay_example.md)
 - [Gameplay Loop](reference/gameplay_loop.md)
 - [RGB System Engine](reference/rgb_system_engine.md)
-
-## Architecture Decisions
-
-Project-wide ADRs are maintained separately from the public rules Library.
+- [Reference Sheets](reference/reference_sheets.md)
 
 ## Documentation Structure
 
