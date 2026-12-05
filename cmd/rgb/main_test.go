@@ -158,6 +158,8 @@ func TestRunReleaseSubcommandsSurfaceComponentErrors(t *testing.T) {
 		{"release", "manifest", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "pdf-regression-check", "--baseline-dir", root + "/downloads", "--candidate-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
+		{"release", "supply-chain", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
+		{"release", "supply-chain-check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "skill-manifest", "--public-dir", root + "/downloads", "--name", "rgb-specialist", "--version", "v1"},
 		{"release", "skill-check", "--public-dir", root + "/downloads", "--name", "rgb-specialist", "--version", "v1"},
 	}

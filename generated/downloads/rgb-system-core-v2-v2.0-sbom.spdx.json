@@ -5,17 +5,91 @@
   "name": "rgb-system-core-v2-v2.0-release-artifacts",
   "documentNamespace": "https://github.com/SergioLacerda/rpg-system-rgb/releases/v2.0/sbom",
   "creationInfo": {
-    "created": "2026-12-05T21:00:37Z",
-    "creators": ["Tool: scripts/ci/write-release-supply-chain.sh"]
+    "created": "2026-12-05T21:28:04Z",
+    "creators": [
+      "Tool: cmd/rgb release supply-chain"
+    ]
   },
   "files": [
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-latest-en-pdf", "fileName": "rgb-system-core-v2-latest-en.pdf", "checksums": [{"algorithm": "SHA256", "checksumValue": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-en-pdf", "fileName": "rgb-system-core-v2-v2.0-en.pdf", "checksums": [{"algorithm": "SHA256", "checksumValue": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-latest-pt-br-pdf", "fileName": "rgb-system-core-v2-latest-pt-br.pdf", "checksums": [{"algorithm": "SHA256", "checksumValue": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-pt-br-pdf", "fileName": "rgb-system-core-v2-v2.0-pt-br.pdf", "checksums": [{"algorithm": "SHA256", "checksumValue": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-release-manifest-json", "fileName": "rgb-system-core-v2-release-manifest.json", "checksums": [{"algorithm": "SHA256", "checksumValue": "390f39a0f1d9d18d1a88aa4203876fe366bda7df428affc67eaa3dd96e28463a"}]},
-    {"SPDXID": "SPDXRef-File-SHA256SUMS", "fileName": "SHA256SUMS", "checksums": [{"algorithm": "SHA256", "checksumValue": "969c47f292d358321203246a0c610c0fb0d5ada37bc8534f3ce3531bdad77492"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-en-pdf-sha256", "fileName": "rgb-system-core-v2-v2.0-en.pdf.sha256", "checksums": [{"algorithm": "SHA256", "checksumValue": "fdbb2708b033ab9e8895c17f651969f7cb4dad5bfd2fdd3a3358ff8b1f1bd3f1"}]},
-    {"SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-pt-br-pdf-sha256", "fileName": "rgb-system-core-v2-v2.0-pt-br.pdf.sha256", "checksums": [{"algorithm": "SHA256", "checksumValue": "0cdce8ad77adb1ecb8e50fe51c7903b1dcf4089a160c2933d55b71a37d101d24"}]}
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-latest-en-pdf",
+      "fileName": "rgb-system-core-v2-latest-en.pdf",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-en-pdf",
+      "fileName": "rgb-system-core-v2-v2.0-en.pdf",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-latest-pt-br-pdf",
+      "fileName": "rgb-system-core-v2-latest-pt-br.pdf",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-pt-br-pdf",
+      "fileName": "rgb-system-core-v2-v2.0-pt-br.pdf",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-release-manifest-json",
+      "fileName": "rgb-system-core-v2-release-manifest.json",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "390f39a0f1d9d18d1a88aa4203876fe366bda7df428affc67eaa3dd96e28463a"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-SHA256SUMS",
+      "fileName": "SHA256SUMS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "969c47f292d358321203246a0c610c0fb0d5ada37bc8534f3ce3531bdad77492"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-en-pdf-sha256",
+      "fileName": "rgb-system-core-v2-v2.0-en.pdf.sha256",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fdbb2708b033ab9e8895c17f651969f7cb4dad5bfd2fdd3a3358ff8b1f1bd3f1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-rgb-system-core-v2-v2-0-pt-br-pdf-sha256",
+      "fileName": "rgb-system-core-v2-v2.0-pt-br.pdf.sha256",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0cdce8ad77adb1ecb8e50fe51c7903b1dcf4089a160c2933d55b71a37d101d24"
+        }
+      ]
+    }
   ]
 }

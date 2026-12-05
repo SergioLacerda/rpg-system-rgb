@@ -22,10 +22,10 @@ pdf-regression-check: FORCE ## Validate a candidate PDF renderer's output agains
 	$(GOENV) $(GO) run ./cmd/rgb release pdf-regression-check --baseline-dir "$(PDF_PUBLIC_DIR)" --candidate-dir "$(PDF_REGRESSION_CANDIDATE_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" $(PDF_REGRESSION_FLAGS)
 
 release-supply-chain: FORCE ## Write release SBOM and provenance metadata
-	scripts/ci/write-release-supply-chain.sh "$(PDF_PUBLIC_DIR)" "$(PDF_BASENAME)" "$(PDF_VERSION)" "$(RELEASE_MANIFEST)" "$(RELEASE_CHECKSUMS)" "$(RELEASE_SBOM)" "$(RELEASE_PROVENANCE)"
+	$(GOENV) $(GO) run ./cmd/rgb release supply-chain --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" --manifest "$(RELEASE_MANIFEST)" --checksums "$(RELEASE_CHECKSUMS)" --sbom "$(RELEASE_SBOM)" --provenance "$(RELEASE_PROVENANCE)"
 
 release-supply-chain-check: FORCE ## Validate release SBOM and provenance metadata
-	scripts/ci/check-release-supply-chain.sh "$(PDF_PUBLIC_DIR)" "$(PDF_BASENAME)" "$(PDF_VERSION)" "$(RELEASE_MANIFEST)" "$(RELEASE_CHECKSUMS)" "$(RELEASE_SBOM)" "$(RELEASE_PROVENANCE)"
+	$(GOENV) $(GO) run ./cmd/rgb release supply-chain-check --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" --manifest "$(RELEASE_MANIFEST)" --checksums "$(RELEASE_CHECKSUMS)" --sbom "$(RELEASE_SBOM)" --provenance "$(RELEASE_PROVENANCE)"
 
 pdf-editorial-check: release-artifact-check release-supply-chain-check FORCE ## Validate PDF editorial smoke, raster, and supply-chain checks
 	@echo "pdf-editorial-check: all gates passed"

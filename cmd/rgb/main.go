@@ -138,7 +138,7 @@ func parseDocsCheckFlags(args []string) (app.PublicationCheckOptions, error) {
 //nolint:gocyclo // Mirrors the top-level CLI dispatch shape for release subcommands.
 func runRelease(args []string) error {
 	if len(args) < 1 {
-		return fmt.Errorf("missing release subcommand (want manifest|check|pdf-regression-check|skill-manifest|skill-check)")
+		return fmt.Errorf("missing release subcommand (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)")
 	}
 	switch args[0] {
 	case "manifest":
@@ -159,6 +159,18 @@ func runRelease(args []string) error {
 			return err
 		}
 		return app.CheckPDFRegression(paths)
+	case "supply-chain":
+		paths, err := parseSupplyChainFlags("release supply-chain", args[1:])
+		if err != nil {
+			return err
+		}
+		return app.WriteReleaseSupplyChain(paths)
+	case "supply-chain-check":
+		paths, err := parseSupplyChainFlags("release supply-chain-check", args[1:])
+		if err != nil {
+			return err
+		}
+		return app.CheckReleaseSupplyChain(paths)
 	case "skill-manifest":
 		paths, err := parseSkillReleaseFlags("release skill-manifest", args[1:])
 		if err != nil {
@@ -172,7 +184,7 @@ func runRelease(args []string) error {
 		}
 		return app.CheckSkillManifest(paths)
 	default:
-		return fmt.Errorf("unknown release subcommand %q (want manifest|check|pdf-regression-check|skill-manifest|skill-check)", args[0])
+		return fmt.Errorf("unknown release subcommand %q (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)", args[0])
 	}
 }
 
@@ -210,6 +222,28 @@ func parsePDFRegressionFlags(args []string) (app.PDFRegressionPaths, error) {
 	}
 	if flags.NArg() != 0 {
 		return app.PDFRegressionPaths{}, fmt.Errorf("unexpected release arguments: %v", flags.Args())
+	}
+	return paths, nil
+}
+
+func parseSupplyChainFlags(name string, args []string) (app.SupplyChainPaths, error) {
+	var paths app.SupplyChainPaths
+	flags := flag.NewFlagSet(name, flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&paths.PublicDir, "public-dir", "", "public downloads directory")
+	flags.StringVar(&paths.Basename, "basename", "", "release artifact basename")
+	flags.StringVar(&paths.Version, "version", "", "release version")
+	flags.StringVar(&paths.Manifest, "manifest", "", "release manifest path")
+	flags.StringVar(&paths.Checksums, "checksums", "", "SHA256SUMS path")
+	flags.StringVar(&paths.SBOM, "sbom", "", "SPDX SBOM JSON output path")
+	flags.StringVar(&paths.Provenance, "provenance", "", "release provenance JSON path")
+	flags.StringVar(&paths.KitPinFile, "kit-pin", "tools/illusionist-kit.env", "Illusionist kit pin file path")
+	flags.StringVar(&paths.PrintManifest, "print-manifest", "tools/pdfbuild/out/print.json", "Illusionist print.json manifest path")
+	if err := flags.Parse(args); err != nil {
+		return app.SupplyChainPaths{}, err
+	}
+	if flags.NArg() != 0 {
+		return app.SupplyChainPaths{}, fmt.Errorf("unexpected release arguments: %v", flags.Args())
 	}
 	return paths, nil
 }
