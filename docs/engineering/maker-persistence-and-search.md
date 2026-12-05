@@ -95,7 +95,7 @@ Gerado deterministicamente por `AggregateMakerReport`:
 
 ## 3. Estrutura de Persistência em Disco (Layout do Workspace)
 
-Um workspace gerenciado pelo `rgb-maker` (ex.: `.analysis/aurora/`) segue esta árvore:
+Um workspace gerenciado pelo `rgb-maker` (ex.: `<workspace>/`) segue esta árvore:
 
 ```text
 <workspace>/

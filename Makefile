@@ -1,16 +1,46 @@
+SHELL := bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DELETE_ON_ERROR:
+MAKEFLAGS += --no-print-directory
+export MSYS_NO_PATHCONV := 1
+export MSYS2_ARG_CONV_EXCL := *
+
 GO ?= go
-GOCACHE ?= /tmp/go-cache
+GO_VERSION ?= 1.27.4
+export GOTOOLCHAIN ?= go$(GO_VERSION)
+
+ifeq ($(OS),Windows_NT)
+BIN_EXT := .exe
+else
+BIN_EXT :=
+endif
+export BIN_EXT
+
+ifeq ($(origin GOCACHE), undefined)
+GOCACHE := /tmp/go-cache
+export GOCACHE
+endif
 GOENV := GOCACHE=$(GOCACHE)
+
+ifeq ($(origin GOPATH_BIN), undefined)
+GOPATH_BIN := $(subst \,/,$(shell GOTOOLCHAIN=local $(GO) env GOPATH 2>/dev/null))/bin
+export GOPATH_BIN
+endif
+
 GOLANGCI_VERSION ?= v2.14.0
 GO_FILE_SIZE_LIMIT ?= 200
-GOLANGCI ?= $(shell command -v golangci-lint 2>/dev/null || echo $(HOME)/go/bin/golangci-lint)
+ifeq ($(origin GOLANGCI), undefined)
+GOLANGCI := $(shell command -v golangci-lint 2>/dev/null || printf '%s' "$(GOPATH_BIN)/golangci-lint$(BIN_EXT)")
+export GOLANGCI
+endif
+
 GOVULNCHECK_VERSION ?= v1.9.0
 ACTIONLINT_VERSION ?= 1.7.12
 SHELLCHECK_VERSION ?= 0.11.0
 TOOLS_DIR ?= /tmp/rgb-system-tools
 TOOLS_BIN_DIR := $(TOOLS_DIR)/bin
-ACTIONLINT ?= $(TOOLS_BIN_DIR)/actionlint
-SHELLCHECK ?= $(TOOLS_BIN_DIR)/shellcheck
+ACTIONLINT ?= $(TOOLS_BIN_DIR)/actionlint$(BIN_EXT)
+SHELLCHECK ?= $(TOOLS_BIN_DIR)/shellcheck$(BIN_EXT)
 BUILD_DIR ?= build
 GENERATED_DIR ?= generated
 LIBRARY_DIR ?= $(BUILD_DIR)/site
@@ -80,7 +110,7 @@ public-artifact-check: pdf-author-unit-test docs-check pdf-editorial-check relea
 
 # Gate groups, split by affinity. Each group is self-sufficient and runnable in
 # isolation (CI runs one job per group, with no overlap). check-fast is their union.
-check-go: fmt-check vet lint test test-arch validate cover-check mutation-core coverage-inventory FORCE ## Run Go gates: format, vet, lint, tests, architecture, coverage
+check-go: fmt-check vet lint mod-verify test test-arch validate cover-check mutation-core coverage-inventory FORCE ## Run Go gates: format, vet, lint, mod-verify, race tests, architecture, coverage
 	@echo "check-go: all gates passed"
 
 check-hygiene: check-publication-runtime check-governance-files FORCE ## Run repository hygiene gates
