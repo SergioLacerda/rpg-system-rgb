@@ -56,12 +56,12 @@ func TestRunGoldenErrorText(t *testing.T) {
 		{
 			name: "missing release subcommand",
 			args: []string{"release"},
-			want: "missing release subcommand (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)",
+			want: "missing release subcommand (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)",
 		},
 		{
 			name: "unknown release subcommand",
 			args: []string{"release", "bogus"},
-			want: `unknown release subcommand "bogus" (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)`,
+			want: `unknown release subcommand "bogus" (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)`,
 		},
 		{
 			name: "unknown flag on docs pdf",

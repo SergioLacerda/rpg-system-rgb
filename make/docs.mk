@@ -10,10 +10,8 @@ docs-check: FORCE ## Build and validate Illusionist site and RGB downloads
 	  bash scripts/ci/build-illusionist-site.sh "$$tmp/site" && \
 	  $(GOENV) $(GO) run ./cmd/rgb docs check --library "$$tmp/site" --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)"
 
-docs-pdf: FORCE ## Build and publish latest PDF downloads locally
-	$(GOENV) $(GO) run ./cmd/rgb docs pdf --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" --source-en "$(PDF_SRC_EN)" --source-pt-br "$(PDF_SRC_PT_BR)"
-	"$(MAKE)" release-artifact-manifest
-	"$(MAKE)" release-supply-chain
+docs-pdf: FORCE ## Build and publish latest PDF downloads, manifest, SBOM, and provenance locally
+	$(GOENV) $(GO) run ./cmd/rgb release publish --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" --source-en "$(PDF_SRC_EN)" --source-pt-br "$(PDF_SRC_PT_BR)"
 
 pdf-author: FORCE ## Manually author a reviewed PDF candidate with Illusionist print + WeasyPrint (ADR-022)
 	tools/pdfbuild/build-pdf.sh "$(PDF_LOCALE)" "$(PDF_VERSION)"

@@ -157,6 +157,8 @@ func TestRunReleaseSubcommandsSurfaceComponentErrors(t *testing.T) {
 	cases := [][]string{
 		{"release", "manifest", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
+		{"release", "publish", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
+		{"release", "verify", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "pdf-regression-check", "--baseline-dir", root + "/downloads", "--candidate-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "supply-chain", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "supply-chain-check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},

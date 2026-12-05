@@ -138,7 +138,7 @@ func parseDocsCheckFlags(args []string) (app.PublicationCheckOptions, error) {
 //nolint:gocyclo // Mirrors the top-level CLI dispatch shape for release subcommands.
 func runRelease(args []string) error {
 	if len(args) < 1 {
-		return fmt.Errorf("missing release subcommand (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)")
+		return fmt.Errorf("missing release subcommand (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)")
 	}
 	switch args[0] {
 	case "manifest":
@@ -153,6 +153,18 @@ func runRelease(args []string) error {
 			return err
 		}
 		return app.CheckReleaseArtifacts(paths)
+	case "publish":
+		cfg, err := parsePDFReleaseConfigFlags("release publish", args[1:])
+		if err != nil {
+			return err
+		}
+		return app.PublishPDFRelease(cfg)
+	case "verify":
+		cfg, err := parsePDFReleaseConfigFlags("release verify", args[1:])
+		if err != nil {
+			return err
+		}
+		return app.VerifyPDFRelease(cfg)
 	case "pdf-regression-check":
 		paths, err := parsePDFRegressionFlags(args[1:])
 		if err != nil {
@@ -184,7 +196,7 @@ func runRelease(args []string) error {
 		}
 		return app.CheckSkillManifest(paths)
 	default:
-		return fmt.Errorf("unknown release subcommand %q (want manifest|check|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)", args[0])
+		return fmt.Errorf("unknown release subcommand %q (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)", args[0])
 	}
 }
 
@@ -216,7 +228,7 @@ func parsePDFRegressionFlags(args []string) (app.PDFRegressionPaths, error) {
 	flags.StringVar(&paths.Version, "version", "", "release version")
 	flags.BoolVar(&paths.AllPages, "all-pages", false, "rasterize and compare every page instead of capping at 12")
 	flags.BoolVar(&paths.FullReport, "full-report", false, "report every differing text line instead of stopping at the first")
-	flags.BoolVar(&paths.CheckLinkTargets, "check-link-targets", false, "verify candidate PDF contains no file:// or relative link targets")
+	flags.BoolVar(&paths.CheckLinkTargets, "check-link-targets", true, "verify candidate PDF contains no file:// or relative link targets")
 	if err := flags.Parse(args); err != nil {
 		return app.PDFRegressionPaths{}, err
 	}
@@ -224,6 +236,26 @@ func parsePDFRegressionFlags(args []string) (app.PDFRegressionPaths, error) {
 		return app.PDFRegressionPaths{}, fmt.Errorf("unexpected release arguments: %v", flags.Args())
 	}
 	return paths, nil
+}
+
+func parsePDFReleaseConfigFlags(name string, args []string) (app.PDFReleaseConfig, error) {
+	cfg := app.DefaultPDFReleaseConfig()
+	flags := flag.NewFlagSet(name, flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&cfg.PublicDir, "public-dir", cfg.PublicDir, "public downloads directory")
+	flags.StringVar(&cfg.Basename, "basename", cfg.Basename, "release artifact basename")
+	flags.StringVar(&cfg.Version, "version", cfg.Version, "release version")
+	flags.StringVar(&cfg.SourceEN, "source-en", "", "curated English PDF path")
+	flags.StringVar(&cfg.SourcePT, "source-pt-br", "", "curated PT-br PDF path")
+	flags.StringVar(&cfg.KitPinFile, "kit-pin", cfg.KitPinFile, "Illusionist kit pin file path")
+	flags.StringVar(&cfg.PrintManifest, "print-manifest", cfg.PrintManifest, "Illusionist print.json manifest path")
+	if err := flags.Parse(args); err != nil {
+		return app.PDFReleaseConfig{}, err
+	}
+	if flags.NArg() != 0 {
+		return app.PDFReleaseConfig{}, fmt.Errorf("unexpected release arguments: %v", flags.Args())
+	}
+	return cfg, nil
 }
 
 func parseSupplyChainFlags(name string, args []string) (app.SupplyChainPaths, error) {

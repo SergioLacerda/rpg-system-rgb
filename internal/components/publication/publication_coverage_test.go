@@ -86,8 +86,12 @@ func TestRequireFileRejectsDirectories(t *testing.T) {
 }
 
 func TestCopyFileReadErrors(t *testing.T) {
-	if err := copyFile(filepath.Join(t.TempDir(), "missing.pdf"), filepath.Join(t.TempDir(), "out.pdf")); err == nil {
+	if _, err := readValidatedPDF(filepath.Join(t.TempDir(), "missing.pdf")); err == nil {
 		t.Fatal("expected missing source to fail")
+	}
+	same := filepath.Join(t.TempDir(), "same.pdf")
+	if err := writePDFIfChanged(same, same, []byte("%PDF-1.7")); err != nil {
+		t.Fatalf("expected same-path write to be a no-op, got %v", err)
 	}
 }
 
