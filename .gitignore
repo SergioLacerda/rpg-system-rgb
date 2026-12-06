@@ -15,6 +15,7 @@ __pycache__/
 .sdd
 .providence
 .agents
+.impeccable/
 
 #Seeds
 .claude
