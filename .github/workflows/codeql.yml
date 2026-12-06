@@ -26,8 +26,6 @@ jobs:
         include:
           - language: go
             build-mode: autobuild
-          - language: python
-            build-mode: none
           - language: actions
             build-mode: none
     steps:
