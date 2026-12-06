@@ -1,4 +1,4 @@
-# Attack And Defense
+# Attack and Defense
 
 ## Initiative
 

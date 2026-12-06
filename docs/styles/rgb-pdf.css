@@ -105,7 +105,7 @@
   --rgb-paper: #fdfcfa;
   --rgb-paper-alt: #f7f5f1;
   --rgb-rule-soft: #e6e2d9;
-  --rgb-col-main: 118mm;
+  --rgb-col-main: 148mm;
   --rgb-col-margin: 46mm;
 }
 
@@ -214,6 +214,13 @@
   @top-right { content: none; }
 }
 
+@page :blank {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
 html,
 body {
   background: var(--rgb-pdf-bg) !important;
@@ -225,7 +232,7 @@ body {
   padding: 0;
   hyphens: auto;
   hyphenate-character: "-";
-  hyphenate-limit-chars: 6 3 3;
+  hyphenate-limit-chars: 8 4 4;
   orphans: 3;
   widows: 3;
 }
@@ -251,6 +258,7 @@ h6 {
   color: var(--rgb-pdf-text);
   font-family: var(--rgb-pdf-sans);
   font-weight: 700;
+  hyphens: none;
   letter-spacing: -0.01em;
   line-height: 1.16;
   page-break-after: avoid;
@@ -332,17 +340,21 @@ li {
 
 a,
 a:visited {
-  border-bottom: 0.5pt dotted #8a9bb5;
+  border-bottom: 0;
   color: var(--rgb-pdf-accent) !important;
-  text-decoration: none;
+  hyphens: none;
+  text-decoration: underline dotted #8a9bb5;
 }
 
 .book-page a[href^="#"]::after {
   color: var(--rgb-pdf-muted);
-  content: " (p.\00a0" target-counter(attr(href), page) ")";
+  content: "(p.\00a0" target-counter(attr(href), page) ")";
+  display: inline-block;
   font-family: var(--rgb-pdf-mono);
   font-size: 7.6pt;
   font-weight: 400;
+  margin-left: 0.35em;
+  text-decoration: none;
 }
 
 strong,
@@ -382,6 +394,7 @@ th {
   border-bottom: 1.2pt solid var(--rgb-pdf-text);
   font-family: var(--rgb-pdf-sans);
   font-size: 7.8pt;
+  hyphens: none;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -423,6 +436,7 @@ code {
   background: var(--rgb-pdf-code-bg) !important;
   color: var(--rgb-pdf-text);
   font-family: var(--rgb-pdf-mono);
+  hyphens: none;
 }
 
 code {
@@ -515,16 +529,16 @@ hr {
 }
 
 .book-cover__facet--r {
-  background: linear-gradient(180deg, rgba(212, 50, 44, 0.08), var(--rgb-r));
+  background: linear-gradient(180deg, rgba(212, 50, 44, 0), var(--rgb-r));
   transform: rotate(-32deg);
 }
 
 .book-cover__facet--g {
-  background: linear-gradient(180deg, rgba(31, 138, 76, 0.08), var(--rgb-g));
+  background: linear-gradient(180deg, rgba(31, 138, 76, 0), var(--rgb-g));
 }
 
 .book-cover__facet--b {
-  background: linear-gradient(180deg, rgba(43, 95, 217, 0.08), var(--rgb-b));
+  background: linear-gradient(180deg, rgba(43, 95, 217, 0), var(--rgb-b));
   transform: rotate(32deg);
 }
 
@@ -784,37 +798,81 @@ hr {
 }
 
 .book-page[id*="reference_sheets"] h1 {
-  font-size: 18pt;
-  margin-bottom: 3mm;
+  font-size: 17pt;
+  margin-bottom: 2mm;
+}
+
+.book-page[id*="reference_sheets"] p {
+  margin-bottom: 2mm;
 }
 
 .book-page[id*="reference_sheets"] h2 {
-  font-size: 12pt;
-  margin: 4mm 0 1.8mm;
+  font-size: 11pt;
+  margin: 3mm 0 1.4mm;
+}
+
+.book-page[id*="reference_sheets"] pre {
+  font-size: 8.2pt;
+  margin-bottom: 2mm;
+  padding: 1.8mm 3mm;
+}
+
+.book-page[id*="reference_sheets"] ol {
+  column-count: 2;
+  column-gap: 8mm;
+  margin-bottom: 2mm;
 }
 
 .book-page[id*="reference_sheets"] table {
-  font-size: 8.6pt;
-  margin-bottom: 2.5mm;
+  font-size: 8.4pt;
+  margin-bottom: 2mm;
 }
 
 .book-page[id*="reference_sheets"] th,
 .book-page[id*="reference_sheets"] td {
-  padding: 1.2mm 2.4mm 1.2mm 1.6mm;
+  padding: 1mm 2.2mm 1mm 1.5mm;
 }
 
 .book-page[id*="reference_sheets"] .book-callout {
+  background: var(--rgb-paper-alt);
+  border-left-color: var(--rgb-pdf-text);
   margin: 2.5mm 0 0;
-  padding: 2.4mm 3.6mm;
+  padding: 2mm 3.4mm;
 }
 
-/* Asymmetric editorial grid: 118mm main prose column + 46mm outer margin track */
+.book-page[id*="reference_sheets"] .book-callout__label {
+  color: var(--rgb-pdf-text);
+}
+
+.book-page[id*="glossary"] {
+  column-count: 2;
+  column-gap: 9mm;
+}
+
+.book-page[id*="glossary"] > h1,
+.book-page[id*="glossary"] > h1 + p {
+  column-span: all;
+}
+
+.book-page[id*="glossary"] > h2 {
+  font-size: 11.5pt;
+  margin: 4.5mm 0 1.4mm;
+}
+
+.book-page[id*="glossary"] > p,
+.book-page[id*="glossary"] > ul,
+.book-page[id*="glossary"] > ol {
+  font-size: 9.4pt;
+  line-height: 13.8pt;
+  max-width: none;
+}
+
+/* Comfortable 148mm reading measure; tables and <pre> formulas span full 170mm width */
 .book-page > p,
 .book-page > ul,
 .book-page > ol,
 .book-page > dl,
 .book-page > blockquote,
-.book-page > pre,
 .book-page > h2,
 .book-page > h3,
 .book-page > h4,
