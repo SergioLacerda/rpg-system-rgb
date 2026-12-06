@@ -9,30 +9,27 @@ These rules represent the loss of precision and effectiveness as the target move
 Attacks with ranged weapons receive modifiers depending on the distance to the target.
 
 Distance-modifier table.
-{: .table-caption}
 
-```text
-Distance   Modifier
----------  --------Short      0
-Medium     −1 R
-Long       −2 R
-```
+| Distance | Modifier |
+| --- | ---: |
+| Short | 0 |
+| Medium | −1 R |
+| Long | −2 R |
 
 These modifiers represent the increasing difficulty of hitting distant targets.
 
 ## Range Table (meters)
 
-```text
-Weapon             Short   Medium   Long
------------------  -----   ------   --Compact Pistol     10      20       35
-Pistol             15      30       50
-Revolver           20      40       60
-SMG                20      50       80
-Assault Rifle      40      120      250
-Heavy Rifle        60      200      400
-Sniper Rifle       150     500      1000
-Machine Gun        60      200      400
-```
+| Weapon | Short | Medium | Long |
+| --- | ---: | ---: | ---: |
+| Compact Pistol | 10 | 20 | 35 |
+| Pistol | 15 | 30 | 50 |
+| Revolver | 20 | 40 | 60 |
+| SMG | 20 | 50 | 80 |
+| Assault Rifle | 40 | 120 | 250 |
+| Heavy Rifle | 60 | 200 | 400 |
+| Sniper Rifle | 150 | 500 | 1000 |
+| Machine Gun | 60 | 200 | 400 |
 
 ## Extreme Range (Optional)
 

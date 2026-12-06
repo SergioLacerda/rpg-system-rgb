@@ -6,13 +6,11 @@ Uma referência mínima para começar a jogar o **Sistema de RPG RGB** imediatam
 
 Os personagens são definidos por três vetores:
 
-```text
 | Vetor | Nome | Função |
-|------|------|--------|
+| --- | --- | --- |
 | R | Vermelho | pressão, impacto, disrupção |
 | G | Verde | relação, mobilidade, reação |
 | B | Azul | preservação, escudos, estabilização |
-```
 
 Os jogadores distribuem **7 pontos iniciais** entre R, G e B.
 
@@ -70,13 +68,11 @@ Sustentar    → B
 
 Isso cria três estratégias principais de combate:
 
-```text
 | Estratégia | Vetor |
-|------------|------|
-Atacante | R |
-Escaramuçador | G |
-Guardião | B |
-```
+| --- | --- |
+| Atacante | R |
+| Escaramuçador | G |
+| Guardião | B |
 
 Construções híbridas também são possíveis.
 

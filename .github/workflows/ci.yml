@@ -48,13 +48,13 @@ jobs:
         with:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: make docs-pdf
       - run: make pdf-editorial-check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-pdfs
           path: |
             generated/downloads/*.pdf
+            generated/downloads/*.pdf.sha256
             generated/downloads/*.json
             generated/downloads/SHA256SUMS
           retention-days: 7

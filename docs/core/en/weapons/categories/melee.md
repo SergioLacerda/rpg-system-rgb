@@ -25,14 +25,13 @@ Total Damage = 6
 
 ## Melee Weapons Table
 
-```text
-Weapon          Damage Bonus
---------------  ----------Knife           +1
-Dagger          +1
-Short Sword     +2
-Long Sword      +3
-Axe             +3
-```
+| Weapon | Damage Bonus |
+| --- | ---: |
+| Knife | +1 |
+| Dagger | +1 |
+| Short Sword | +2 |
+| Long Sword | +3 |
+| Axe | +3 |
 
 ## Interaction with the RGB System
 

@@ -231,16 +231,15 @@ O restante do sistema permanece estável.
 
 Cada camada responde a uma pergunta específica.
 
-```text
-Camada            Pergunta
---------------------------------------------Vetores           O que define um personagem?
-Equipamentos      Quais números existem?
-Motor de Dano     Como o dano funciona?
-Combate           Como personagens interagem?
-Gameplay          Como jogadores interagem?
-Habilidades       Quais poderes existem?
-Cenário           Em que mundo a história ocorre?
-```
+| Camada | Pergunta |
+| --- | --- |
+| Vetores | O que define um personagem? |
+| Equipamentos | Quais números existem? |
+| Motor de Dano | Como o dano funciona? |
+| Combate | Como personagens interagem? |
+| Gameplay | Como jogadores interagem? |
+| Habilidades | Quais poderes existem? |
+| Cenário | Em que mundo a história ocorre? |
 
 ## Observação Final
 

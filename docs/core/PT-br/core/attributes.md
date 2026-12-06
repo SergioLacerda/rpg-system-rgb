@@ -84,13 +84,11 @@ enfatizam estratégias diferentes dependendo da distribuição de seus vetores.
 
 Exemplos:
 
-```text
 | Estilo de Personagem | Foco de Vetor |
-|----------------------|---------------|
-Atacante pesado        | R alto |
-Combatente móvel       | G alto |
-Guardião defensivo     | B alto |
-```
+| --- | --- |
+| Atacante pesado | R alto |
+| Combatente móvel | G alto |
+| Guardião defensivo | B alto |
 
 Builds híbridas também são possíveis combinando vetores.
 
@@ -98,16 +96,14 @@ Builds híbridas também são possíveis combinando vetores.
 
 A escala abaixo fornece uma interpretação geral dos valores de vetor.
 
-```text
 | Valor | Interpretação |
-|------|----------------|
-1 | fraco |
-3 | humano treinado |
-5 | profissional |
-7 | elite |
-9 | excepcional |
-10 | extraordinário |
-```
+| --- | --- |
+| 1 | fraco |
+| 3 | humano treinado |
+| 5 | profissional |
+| 7 | elite |
+| 9 | excepcional |
+| 10 | extraordinário |
 
 Vetores podem ultrapassar **10** por habilidades, equipamentos ou poderes
 especiais, dependendo do cenário da campanha.

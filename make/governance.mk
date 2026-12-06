@@ -30,6 +30,7 @@ check-publication-runtime: FORCE ## Reject retired publication runtime terms in 
 		--glob '!.strategist/**' \
 		--glob '!docs/adr/**' \
 		--glob '!docs/plans/**' \
+		--glob '!docs/superpowers/**' \
 		--glob '!tools/pdfbuild/**' || status=$$?; \
 	if [ "$$status" -eq 0 ]; then \
 		echo "retired publication runtime reference found"; \
@@ -45,8 +46,8 @@ check-governance-files: FORCE ## Validate required public OSS governance files e
 lint-yaml: actionlint-install FORCE ## Lint GitHub Actions workflows with actionlint
 	"$(ACTIONLINT)"
 
-lint-shell: shellcheck-install FORCE ## Lint CI shell scripts with shellcheck
-	"$(SHELLCHECK)" scripts/ci/*.sh
+lint-shell: shellcheck-install FORCE ## Lint shell scripts with shellcheck
+	"$(SHELLCHECK)" -x scripts/*.sh scripts/ci/*.sh tools/pdfbuild/build-pdf.sh
 
 # --- Namespaced aliases (additive, non-breaking) ---
 .PHONY: governance.tools-install governance.actionlint-install \

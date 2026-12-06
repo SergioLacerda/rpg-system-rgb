@@ -25,15 +25,14 @@ If the effective armor value reaches **0 or less**, the armor does not reduce da
 
 ## Weapon Penetration Table
 
-```text
-Weapon            Penetration
-----------------  --------Pistol            1
-SMG               2
-Carbine           2
-Assault Rifle     3
-Sniper Rifle      4
-Machine Gun       3
-```
+| Weapon | Penetration |
+| --- | ---: |
+| Pistol | 1 |
+| SMG | 2 |
+| Carbine | 2 |
+| Assault Rifle | 3 |
+| Sniper Rifle | 4 |
+| Machine Gun | 3 |
 
 ## Interaction with the Damage Model
 

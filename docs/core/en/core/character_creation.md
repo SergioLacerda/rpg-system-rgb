@@ -43,13 +43,11 @@ B = 2
 
 Different distributions naturally create different combat roles.
 
-```text
 | Style | Vector Focus |
-|------|--------------|
-Heavy attacker | High R |
-Mobile skirmisher | High G |
-Defensive guardian | High B |
-```
+| --- | --- |
+| Heavy attacker | High R |
+| Mobile skirmisher | High G |
+| Defensive guardian | High B |
 
 Hybrid builds are also possible.
 

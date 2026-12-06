@@ -231,15 +231,13 @@ The rest of the system remains stable.
 
 Each layer answers a different question:
 
-```text
 | Layer | Question |
-||-|
-System | How the system is structured |
-Gameplay | How players interact with the game |
-Combat | How characters interact |
-Damage | How damage is calculated |
-Equipment | Which numerical values exist |
-```
+| --- | --- |
+| System | How the system is structured |
+| Gameplay | How players interact with the game |
+| Combat | How characters interact |
+| Damage | How damage is calculated |
+| Equipment | Which numerical values exist |
 
 # Final Observation
 

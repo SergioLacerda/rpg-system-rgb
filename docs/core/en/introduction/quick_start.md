@@ -6,13 +6,11 @@ This quick start guide explains the core ideas of the RGB System and how to begi
 
 Characters in the RGB System are defined by three vectors:
 
-```text
 | Vector | Name | Function |
-|||--|
+| --- | --- | --- |
 | R | Red | pressure, impact, disruption |
 | G | Green | relation, movement, reaction |
 | B | Blue | preservation, shields, stabilization |
-```
 
 These three values define how a character performs in combat and interaction.
 

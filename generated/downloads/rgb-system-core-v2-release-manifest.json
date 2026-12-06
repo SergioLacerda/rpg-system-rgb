@@ -1,28 +1,28 @@
 {
   "artifacts": [
     {
-      "bytes": 486586,
+      "bytes": 658407,
       "file": "rgb-system-core-v2-latest-en.pdf",
       "path": "/downloads/rgb-system-core-v2-latest-en.pdf",
-      "sha256": "222324fb40cbf89f9ecb5dad6e02f938cde1739c741791e364bf46b4925b954c"
+      "sha256": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"
     },
     {
-      "bytes": 486586,
+      "bytes": 658407,
       "file": "rgb-system-core-v2-v2.0-en.pdf",
       "path": "/downloads/rgb-system-core-v2-v2.0-en.pdf",
-      "sha256": "222324fb40cbf89f9ecb5dad6e02f938cde1739c741791e364bf46b4925b954c"
+      "sha256": "1cfeb759cd1e2aa64187d53d48a80028dfd2ec0f2f895d6a985e588ef2255354"
     },
     {
-      "bytes": 494857,
+      "bytes": 676778,
       "file": "rgb-system-core-v2-latest-pt-br.pdf",
       "path": "/downloads/rgb-system-core-v2-latest-pt-br.pdf",
-      "sha256": "eb3d84c02d03d56b8497bb5ca2ca65365c231048b326e98359f00240d9260e38"
+      "sha256": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"
     },
     {
-      "bytes": 494857,
+      "bytes": 676778,
       "file": "rgb-system-core-v2-v2.0-pt-br.pdf",
       "path": "/downloads/rgb-system-core-v2-v2.0-pt-br.pdf",
-      "sha256": "eb3d84c02d03d56b8497bb5ca2ca65365c231048b326e98359f00240d9260e38"
+      "sha256": "1e1db9e509a81b4d0ed13c4da3bb70c86ab33de3878a016fbbfa538fefc83a07"
     }
   ],
   "basename": "rgb-system-core-v2",

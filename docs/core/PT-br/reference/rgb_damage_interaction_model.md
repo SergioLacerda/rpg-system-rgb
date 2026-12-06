@@ -27,13 +27,11 @@ pressão          preservação
 
 Cada vetor influencia um aspecto diferente do jogo:
 
-```text
 | Vetor | Papel no Jogo |
-|------|----------------|
-R | muda a fonte de pressão |
-G | muda a relação com a pressão |
-B | preserva continuidade sob pressão |
-```
+| --- | --- |
+| R | muda a fonte de pressão |
+| G | muda a relação com a pressão |
+| B | preserva continuidade sob pressão |
 
 ## Fluxo de Interação do Sistema
 
@@ -114,13 +112,11 @@ Isso mantém os cálculos simples e previsíveis.
 
 Se utilizarmos os seguintes intervalos:
 
-```text
 | Elemento | Escala Típica |
-|----------|---------------|
-Fontes de Impacto | 3–10 |
-Armadura | 1–6 |
-Penetração | 0–4 |
-```
+| --- | --- |
+| Fontes de Impacto | 3–10 |
+| Armadura | 1–6 |
+| Penetração | 0–4 |
 
 Surge uma relação natural de equilíbrio:
 
@@ -174,12 +170,10 @@ Escudo = B × 3
 
 Isso cria duas camadas defensivas:
 
-```text
 | Tipo de Defesa | Função |
-|----------------|--------|
-Armadura | reduz dano por acerto |
-Escudo | absorve dano acumulado restante |
-```
+| --- | --- |
+| Armadura | reduz dano por acerto |
+| Escudo | absorve dano acumulado restante |
 
 Essa separação simplifica a resolução do combate.
 
@@ -223,13 +217,11 @@ amortecedor contra vários ataques menores.
 
 Isso cria uma dinâmica de combate estável.
 
-```text
 | Tipo de Inimigo | Resultado |
-|-----------------|-----------|
-Muitos inimigos fracos | Armadura reduz a maioria dos ataques |
-Poucos inimigos fortes | Penetração torna-se mais importante |
-Inimigos com energia | Escudos tornam-se críticos |
-```
+| --- | --- |
+| Muitos inimigos fracos | Armadura reduz a maioria dos ataques |
+| Poucos inimigos fortes | Penetração torna-se mais importante |
+| Inimigos com energia | Escudos tornam-se críticos |
 
 Como a armadura funciona por golpe e os escudos funcionam cumulativamente, o
 sistema permanece estável mesmo com muitos atacantes.

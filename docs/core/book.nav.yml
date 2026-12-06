@@ -1,0 +1,54 @@
+- id: foundations
+  label: { en: Foundations, pt-br: Fundamentos }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: README.md }
+    - { label: { en: Quick Start, pt-br: Início rápido }, page: introduction/quick_start.md }
+    - { label: { en: System Overview, pt-br: Visão geral do sistema }, page: introduction/system_overview.md }
+    - { label: { en: One Page Rules, pt-br: Regras em uma página }, page: introduction/rgb_one_page_rules.md }
+- id: core
+  label: { en: Core, pt-br: Sistema base }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: core/README.md }
+    - { label: { en: Attributes, pt-br: Atributos }, page: core/attributes.md }
+    - { label: { en: Character Creation, pt-br: Criação de personagem }, page: core/character_creation.md }
+    - { label: { en: Progression, pt-br: Progressão }, page: core/progression.md }
+    - { label: { en: Skills and Abilities, pt-br: Habilidades }, page: core/skills_and_abilities.md }
+- id: combat
+  label: { en: Combat, pt-br: Combate }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: combat/README.md }
+    - { label: { en: Attack and Defense, pt-br: Ataque e defesa }, page: combat/attack_and_defense.md }
+    - { label: { en: Combat Decision Model, pt-br: Modelo de decisão de combate }, page: combat/combat_decision_model.md }
+    - { label: { en: Damage Model, pt-br: Modelo de dano }, page: combat/damage_model.md }
+    - { label: { en: Movement, pt-br: Movimento }, page: combat/movement.md }
+- id: equipment
+  label: { en: Equipment, pt-br: Equipamentos }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: equipment/README.md }
+    - { label: { en: Armor, pt-br: Armaduras }, page: equipment/armor.md }
+    - { label: { en: Gear, pt-br: Equipamentos gerais }, page: equipment/gear.md }
+    - { label: { en: Shields, pt-br: Escudos }, page: equipment/shields.md }
+- id: weapons
+  label: { en: Weapons, pt-br: Armas }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: weapons/README.md }
+    - { label: { en: Explosives, pt-br: Explosivos }, page: weapons/categories/explosives.md }
+    - { label: { en: Firearms, pt-br: Armas de fogo }, page: weapons/categories/firearms.md }
+    - { label: { en: Melee, pt-br: Corpo a corpo }, page: weapons/categories/melee.md }
+    - { label: { en: Penetration, pt-br: Penetração }, page: weapons/mechanics/penetration.md }
+    - { label: { en: Weapon Ranges, pt-br: Alcance de armas }, page: weapons/mechanics/weapon_ranges.md }
+- id: reference
+  label: { en: Reference, pt-br: Referência }
+  children:
+    - { label: { en: Overview, pt-br: Visão geral }, page: reference/README.md }
+    - { label: { en: Character Sheet, pt-br: Ficha de personagem }, page: reference/character_sheet.md }
+    - { label: { en: Combat Example, pt-br: Exemplo de combate }, page: reference/combat_example.md }
+    - { label: { en: Combat Walkthrough, pt-br: Passo a passo de combate }, page: reference/combat_walkthrough.md }
+    - { label: { en: Extra, pt-br: Extra }, page: reference/extra.md }
+    - { label: { en: Gameplay Example, pt-br: Exemplo de jogo }, page: reference/gameplay_example.md }
+    - { label: { en: Gameplay Loop, pt-br: Loop de jogo }, page: reference/gameplay_loop.md }
+    - { label: { en: Damage Interaction Model, pt-br: Modelo de interação de dano }, page: reference/rgb_damage_interaction_model.md }
+    - { label: { en: Architecture Notes, pt-br: Notas de arquitetura }, page: reference/rgb_system_architecture_notes.md }
+    - { label: { en: System Engine, pt-br: Engine do sistema }, page: reference/rgb_system_engine.md }
+    - { label: { en: Reference Sheets, pt-br: Folhas de referência }, page: reference/reference_sheets.md }
+- { label: { en: Glossary, pt-br: Glossário }, page: glossary.md }

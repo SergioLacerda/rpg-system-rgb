@@ -20,18 +20,16 @@ Tipo        → categoria da arma
 
 ## Tabela de Armas de Fogo
 
-```text
-Tipo                Impacto   Capacidade   Recarga
-------------------  --------  -----------  -------------
-Pistola Compacta    4         12           ação menor
-Pistola             4         15           ação menor
-Revólver            5         6            ação
-SMG                 5         30           ação
-Rifle de Assalto    7         30           ação
-Rifle Pesado / DMR  8         20           ação
-Rifle de Precisão   9         10           ação
-Metralhadora        7         100          2 ações
-```
+| Tipo | Impacto | Capacidade | Recarga |
+| --- | ---: | ---: | --- |
+| Pistola Compacta | 4 | 12 | ação menor |
+| Pistola | 4 | 15 | ação menor |
+| Revólver | 5 | 6 | ação |
+| SMG | 5 | 30 | ação |
+| Rifle de Assalto | 7 | 30 | ação |
+| Rifle Pesado / DMR | 8 | 20 | ação |
+| Rifle de Precisão | 9 | 10 | ação |
+| Metralhadora | 7 | 100 | 2 ações |
 
 ## Papéis das Armas
 

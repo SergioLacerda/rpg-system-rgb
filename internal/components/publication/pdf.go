@@ -32,37 +32,52 @@ func PublishPDFs(options PDFOptions) error {
 func publishLocalePDF(options PDFOptions, locale, source string) error {
 	latest := filepath.Join(options.PublicDir, fmt.Sprintf("%s-latest-%s.pdf", options.Basename, locale))
 	versioned := filepath.Join(options.PublicDir, fmt.Sprintf("%s-%s-%s.pdf", options.Basename, options.Version, locale))
-	if source == "" {
-		if fileExists(versioned) {
-			source = versioned
-		} else {
-			source = latest
-		}
-	}
+	source = resolveLocalePDFSource(source, versioned, latest)
 	if !fileExists(source) {
 		return fmt.Errorf("missing %s PDF source: %s", locale, source)
 	}
-	if err := copyFile(source, latest); err != nil {
-		return err
-	}
-	return copyFile(latest, versioned)
-}
-
-func fileExists(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && !info.IsDir()
-}
-
-func copyFile(source, dest string) error {
-	content, err := os.ReadFile(source) //nolint:gosec // G304: publication source path is provided by the Make target.
+	content, err := readValidatedPDF(source)
 	if err != nil {
 		return err
 	}
+	if err := writePDFIfChanged(source, latest, content); err != nil {
+		return err
+	}
+	return writePDFIfChanged(source, versioned, content)
+}
+
+func resolveLocalePDFSource(source, versioned, latest string) string {
+	if source != "" {
+		return source
+	}
+	if fileExists(versioned) {
+		return versioned
+	}
+	return latest
+}
+
+func readValidatedPDF(source string) ([]byte, error) {
+	content, err := os.ReadFile(source) //nolint:gosec // G304: publication source path is provided by the Make target.
+	if err != nil {
+		return nil, err
+	}
 	if len(content) < 5 || string(content[:5]) != "%PDF-" {
-		return fmt.Errorf("%s is not a PDF", source)
+		return nil, fmt.Errorf("%s is not a PDF", source)
+	}
+	return content, nil
+}
+
+func writePDFIfChanged(source, dest string, content []byte) error {
+	if filepath.Clean(source) == filepath.Clean(dest) {
+		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(dest), 0o750); err != nil {
 		return err
 	}
 	return os.WriteFile(dest, content, 0o644) //nolint:gosec // G306: public release artifact.
+}
+
+func fileExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
 }

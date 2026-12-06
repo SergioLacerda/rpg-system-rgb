@@ -10,13 +10,11 @@ Sistema de RPG mantendo regras simples e combate tático.
 
 O **Sistema RGB** utiliza três vetores:
 
-```text
-Vetor   Nome       Função
-------  ---------  -----------------------------------------------------------
-R       Vermelho   pressão, impacto, disrupção e transformação da fonte de perigo
-G       Verde      relação, mobilidade, timing, esquiva e posicionamento
-B       Azul       preservação, escudos, estabilização, proteção e resistência
-```
+| Vetor | Nome | Função |
+| --- | --- | --- |
+| R | Vermelho | pressão, impacto, disrupção e transformação da fonte de perigo |
+| G | Verde | relação, mobilidade, timing, esquiva e posicionamento |
+| B | Azul | preservação, escudos, estabilização, proteção e resistência |
 
 Foi projetado com quatro princípios:
 
@@ -84,13 +82,7 @@ Materiais auxiliares e exemplos práticos.
 - [Exemplo de Jogo](reference/gameplay_example.md)
 - [Loop de Jogo](reference/gameplay_loop.md)
 - [Engine do Sistema RGB](reference/rgb_system_engine.md)
-
-## Decisões de Arquitetura
-
-ADRs do projeto são mantidos separadamente das regras do sistema.
-
-- [ADR-001: Autoridade da Documentação AI-First](https://github.com/SergioLacerda/rpg-system-rgb/blob/main/docs/adr/adr-001-ai-first-documentation-authority.md)
-- [ADR-002: Controle de Design do RGB Core V2](https://github.com/SergioLacerda/rpg-system-rgb/blob/main/docs/adr/adr-002-rgb-core-v2-design-control.md)
+- [Folhas de referência](reference/reference_sheets.md)
 
 ## Estrutura da Documentação
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Author a reviewed RGB System PDF candidate using the pinned Illusionist kit
+# (print output, illusionist.print/v1) and WeasyPrint (ADR-022).
 set -euo pipefail
 
 usage() {
@@ -13,22 +15,7 @@ if [ -z "${lang_code}" ] || [ -z "${version}" ]; then
 fi
 
 case "${lang_code}" in
-  en)
-    source_lang="en"
-    html_lang="en"
-    lang_name="English"
-    subtitle="Core Rules"
-    kicker="Tabletop Roleplaying System"
-    colophon_title="Colophon"
-    ;;
-  pt-br)
-    source_lang="PT-br"
-    html_lang="pt-BR"
-    lang_name="Portuguese (Brazil)"
-    subtitle="Regras Centrais"
-    kicker="Sistema de RPG de Mesa"
-    colophon_title="Ficha tecnica"
-    ;;
+  en|pt-br) ;;
   *)
     usage
     echo "unsupported language: ${lang_code}" >&2
@@ -44,46 +31,42 @@ venv_dir="${script_dir}/.venv"
 stamp="$(date -u +%Y-%m-%d)"
 commit_sha="$(git -C "${repo_root}" rev-parse --short HEAD)"
 
-mkdir -p "${work_dir}/docs" "${work_dir}/styles" "${work_dir}/fonts" "${out_dir}"
-rm -rf "${work_dir}/docs" "${work_dir}/site"
-mkdir -p "${work_dir}/docs" "${work_dir}/styles"
+rm -rf "${work_dir}"
+mkdir -p "${work_dir}/kit" "${work_dir}/styles" "${out_dir}"
 
-cp -R "${repo_root}/docs/core/${source_lang}/." "${work_dir}/docs/"
-python3 "${script_dir}/strip-public-engineering-markdown.py" "${work_dir}/docs"
+bash "${repo_root}/scripts/ci/fetch-illusionist-kit.sh" "${work_dir}/kit"
 cp "${repo_root}/docs/styles/rgb-pdf.css" "${work_dir}/styles/rgb-pdf.css"
-rm -rf "${work_dir}/fonts"
 cp -R "${script_dir}/fonts" "${work_dir}/fonts"
-cp "${script_dir}/mkdocs.pdf.yml" "${work_dir}/mkdocs.yml"
 
-python3 -m venv "${venv_dir}"
-# shellcheck disable=SC1091
-source "${venv_dir}/bin/activate"
-python -m pip install --quiet --require-hashes -r "${script_dir}/requirements.txt"
+# Default to the hash-verified local .venv; only use system weasyprint when
+# explicitly opted in (e.g. inside the digest-pinned Containerfile).
+if [ "${PDFBUILD_USE_SYSTEM_WEASYPRINT:-0}" = "1" ] && command -v weasyprint >/dev/null 2>&1 && weasyprint --version >/dev/null 2>&1; then
+  weasyprint_bin="$(command -v weasyprint)"
+else
+  if [ ! -x "${venv_dir}/bin/weasyprint" ]; then
+    python3 -m venv "${venv_dir}"
+    "${venv_dir}/bin/python" -m pip install --quiet --require-hashes -r "${script_dir}/requirements.txt"
+  fi
+  weasyprint_bin="${venv_dir}/bin/weasyprint"
+fi
 
-mkdocs build --strict --config-file "${work_dir}/mkdocs.yml"
+weasyprint_version="$("${weasyprint_bin}" --version | head -n 1)"
 
-cover_html="${work_dir}/cover.html"
-sed \
-  -e "s|{{ lang_code }}|${html_lang}|g" \
-  -e "s|{{ lang_name }}|${lang_name}|g" \
-  -e "s|{{ title }}|RGB System|g" \
-  -e "s|{{ subtitle }}|${subtitle}|g" \
-  -e "s|{{ author }}|RGB System contributors|g" \
-  -e "s|{{ version }}|${version}|g" \
-  -e "s|{{ date }}|${stamp}|g" \
-  -e "s|{{ license }}|MIT|g" \
-  -e "s|{{ commit_sha }}|${commit_sha}|g" \
-  -e "s|{{ kicker }}|${kicker}|g" \
-  -e "s|{{ colophon_title }}|${colophon_title}|g" \
-  -e "s|{{ repo_url }}|https://github.com/SergioLacerda/rpg-system-rgb|g" \
-  -e "s|{{ generator }}|MkDocs + WeasyPrint|g" \
-  "${script_dir}/cover.html" > "${cover_html}"
+"${work_dir}/kit/illusionist" validate "${work_dir}/kit/illusionist.yaml"
+"${work_dir}/kit/illusionist" build \
+  --out "${work_dir}/dist" \
+  --output print \
+  --print-version "${version}" \
+  --print-date "${stamp}" \
+  --print-revision "${commit_sha}" \
+  --print-renderer "${weasyprint_version}" \
+  "${work_dir}/kit/illusionist.yaml"
 
-book_html="${work_dir}/book.html"
-python3 "${script_dir}/combine-html.py" "${html_lang}" "${version}" "${cover_html}" "${work_dir}/site" "${work_dir}/mkdocs.yml" > "${book_html}"
+book_html="${work_dir}/dist/print/${lang_code}/book.html"
+cp "${work_dir}/dist/print/print.json" "${out_dir}/print.json"
 
 pdf="${out_dir}/rgb-system-core-${version}-${lang_code}.pdf"
-weasyprint \
+"${weasyprint_bin}" \
   --encoding utf-8 \
   --stylesheet "${work_dir}/styles/rgb-pdf.css" \
   --pdf-identifier "rgb-system-core-${version}-${lang_code}" \
@@ -93,5 +76,5 @@ weasyprint \
   "${pdf}"
 
 pdfinfo "${pdf}"
-pdftotext -f 1 -l 3 -layout "${pdf}" - | head -40
+pdftotext -f 1 -l 3 -layout "${pdf}" - | sed -n '1,40p'
 echo "generated: ${pdf}"

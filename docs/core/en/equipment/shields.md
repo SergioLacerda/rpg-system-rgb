@@ -18,12 +18,11 @@ They provide additional protection but may impose mobility penalties.
 
 Physical shields may be **destroyed, dropped, or lost** depending on the Game Master's decision.
 
-```text
-Shield Type     Protection   Mobility Penalty
--------------   ----------   -------------Light Shield    +1           0
-Medium Shield   +2           −1 G
-Heavy Shield    +3           −2 G
-```
+| Shield Type | Protection | Mobility Penalty |
+| --- | ---: | ---: |
+| Light Shield | +1 | 0 |
+| Medium Shield | +2 | −1 G |
+| Heavy Shield | +3 | −2 G |
 
 ### Characteristics
 

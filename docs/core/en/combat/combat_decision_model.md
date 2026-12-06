@@ -82,25 +82,21 @@ Weakness:
 
 The RGB system allows multiple combat styles.
 
-```text
 | Strategy | Vector Focus |
-|----------|--------------|
-Aggressive fighter | High R |
-Mobile skirmisher | High G |
-Defensive guardian | High B |
-```
+| --- | --- |
+| Aggressive fighter | High R |
+| Mobile skirmisher | High G |
+| Defensive guardian | High B |
 
 Hybrid builds are also possible.
 
 Examples:
 
-```text
 | Build | Style |
-|------|------|
-R + G | fast striker |
-R + B | heavy warrior |
-G + B | evasive defender |
-```
+| --- | --- |
+| R + G | fast striker |
+| R + B | heavy warrior |
+| G + B | evasive defender |
 
 ## Combat Decision Flow
 

@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted. Location-specific parts (`web/landing/**` paths) superseded by
+Accepted; narrowed by [ADR-022](adr-022-illusionist-print-book-weasyprint-only-rendering.md)
+(external authoring covers only the WeasyPrint HTML→PDF render, with book
+assembly moved to the pinned Illusionist kit and all in-repo Python source
+removed). Location-specific parts (`web/landing/**` paths) superseded by
 [ADR-018](adr-018-remove-in-repo-landing-and-relocate-publication-staging.md).
 
 ## Context

@@ -1,20 +1,28 @@
 ##@ Go
 
-.PHONY: fmt fmt-check test test-arch cover cover-check vet lint lint-fix vuln-go validate generate bundle go-file-size-report mutation-core coverage-inventory
+.PHONY: fmt fmt-check test test-race test-arch mod-verify cover cover-check vet lint lint-fix vuln-go validate generate bundle go-file-size-report mutation-core coverage-inventory
 
 fmt: FORCE ## Format Go code
 	$(GOENV) $(GO) fmt ./...
 
 fmt-check: FORCE ## Check Go formatting without modifying files
-	@files=$$(git ls-files '*.go' | xargs gofmt -l); \
-	if [ -n "$$files" ]; then \
+	@go_files=$$(git ls-files '*.go' 2>/dev/null || find . -path './.git' -prune -o -type f -name '*.go' -print); \
+	if [ -z "$$go_files" ]; then exit 0; fi; \
+	unformatted=$$(printf '%s\n' "$$go_files" | xargs gofmt -l); \
+	if [ -n "$$unformatted" ]; then \
 		echo "Go files need formatting:"; \
-		printf '%s\n' "$$files"; \
+		printf '%s\n' "$$unformatted"; \
 		exit 1; \
 	fi
 
-test: FORCE ## Run all Go tests
-	$(GOENV) $(GO) test ./...
+test: FORCE ## Run all Go tests with race detector
+	$(GOENV) $(GO) test -race ./...
+
+test-race: test FORCE ## Alias for running all Go tests with race detector
+
+mod-verify: FORCE ## Verify Go module checksums and go.mod tidiness
+	$(GOENV) $(GO) mod verify
+	$(GOENV) $(GO) mod tidy -diff
 
 test-arch: FORCE ## Run architecture tests
 	$(GOENV) $(GO) test ./tests/architecture/ -v
@@ -81,13 +89,15 @@ go-file-size-report: FORCE ## Report non-test Go files over GO_FILE_SIZE_LIMIT l
 	@bash scripts/ci/go-file-size-report.sh "$(GO_FILE_SIZE_LIMIT)"
 
 # --- Namespaced aliases (additive, non-breaking) ---
-.PHONY: go.fmt go.fmt-check go.test go.test-arch go.cover go.cover-check \
+.PHONY: go.fmt go.fmt-check go.test go.test-race go.test-arch go.mod-verify go.cover go.cover-check \
   go.vet go.lint go.lint-fix go.vuln go.validate go.generate go.bundle \
   go.file-size-report go.mutation go.coverage-inventory
 go.fmt: fmt
 go.fmt-check: fmt-check
 go.test: test
+go.test-race: test-race
 go.test-arch: test-arch
+go.mod-verify: mod-verify
 go.cover: cover
 go.cover-check: cover-check
 go.vet: vet

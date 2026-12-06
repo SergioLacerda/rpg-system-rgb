@@ -263,6 +263,9 @@ func TestCheckReleaseArtifactsWithFakePDFTools(t *testing.T) {
 	runExternalCommand = func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
+			if len(args) > 0 && args[0] == "-url" {
+				return []byte("Page  Type  URL\n"), nil
+			}
 			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
@@ -319,9 +322,12 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 	}
 	originalRunner := runExternalCommand
 	t.Cleanup(func() { runExternalCommand = originalRunner })
-	runExternalCommand = func(name string, _ ...string) ([]byte, error) {
+	runExternalCommand = func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
+			if len(args) > 0 && args[0] == "-url" {
+				return []byte("Page  Type  URL\n"), nil
+			}
 			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
@@ -401,7 +407,7 @@ func TestEditorialHelpersRejectBadFakeToolOutput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := validatePDFPublicContent(pdf, filepath.Join(dir, "public.txt"), pageCount); err == nil {
+	if err := validatePDFPublicContent(pdf, filepath.Join(dir, "public.txt"), pageCount, "v2.0"); err == nil {
 		t.Fatal("expected public PDF content with ADR marker to fail")
 	}
 	if err := validatePDFLinks(pdf, filepath.Join(dir, "links")); err == nil {
@@ -445,16 +451,16 @@ func TestPremiumPDFFontsAreRequired(t *testing.T) {
 }
 
 func TestBookIndexRejectsMissingAndOrphanedEntries(t *testing.T) {
-	if err := validateBookIndexReferences("doc.pdf", "Contents\nCombat, 2\n", 3); err == nil {
+	if err := validateBookIndexReferences("doc.pdf", "Contents\nCombat, 2\n", 3, "v2.0"); err == nil {
 		t.Fatal("expected missing generated book index to fail")
 	}
-	if err := validateBookIndexReferences("doc.pdf", "\fIndex\nCombat, 0\n", 3); err == nil {
+	if err := validateBookIndexReferences("doc.pdf", "\fIndex\nCombat, 0\n", 3, "v2.0"); err == nil {
 		t.Fatal("expected page-zero book-index reference to fail")
 	}
-	if err := validateBookIndexReferences("doc.pdf", "\fIndex\nCombat, 4\n", 3); err == nil {
+	if err := validateBookIndexReferences("doc.pdf", "\fIndex\nCombat, 4\n", 3, "v2.0"); err == nil {
 		t.Fatal("expected out-of-range book-index reference to fail")
 	}
-	if err := validateBookIndexReferences("doc.pdf", "\fIndex\nCombat, 2\nDamage, 3\n", 3); err != nil {
+	if err := validateBookIndexReferences("doc.pdf", "Contents\nIndex\nv3.0 0\fIndex\nCombat, 2\nDamage, 3\nv3.0 3 / 3\n", 3, "v3.0"); err != nil {
 		t.Fatal(err)
 	}
 }

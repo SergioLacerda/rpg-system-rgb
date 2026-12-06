@@ -167,12 +167,10 @@ Shield = B × 3
 
 This creates two defensive layers:
 
-```text
 | Defense Type | Function |
-|--|-|
-Armor | Reduces damage per attack |
-Shield | Absorbs accumulated damage |
-```
+| --- | --- |
+| Armor | Reduces damage per attack |
+| Shield | Absorbs accumulated damage |
 
 This separation simplifies combat resolution.
 
@@ -212,13 +210,11 @@ Shields absorb **total accumulated damage**, acting as a buffer against multiple
 
 This creates a stable combat dynamic.
 
-```text
 | Enemy Type | Result |
-||--|
-Many weak enemies | Armor reduces most attacks |
-Few strong enemies | Penetration becomes important |
-Energy-heavy enemies | Shields become critical |
-```
+| --- | --- |
+| Many weak enemies | Armor reduces most attacks |
+| Few strong enemies | Penetration becomes important |
+| Energy-heavy enemies | Shields become critical |
 
 Because armor works per hit and shields work cumulatively,
 the system remains stable even with many attackers.

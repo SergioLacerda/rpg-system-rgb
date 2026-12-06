@@ -2,8 +2,12 @@
 
 ## Status
 
-Accepted. Amends ADR-019's ownership and composition decisions for the site
-and Library, and ADR-010's Go-owned HTML publication decision.
+Accepted; amended by
+[ADR-022](adr-022-illusionist-print-book-weasyprint-only-rendering.md) (book
+assembly moved to the pinned Illusionist kit `print` output; print stylesheet,
+WeasyPrint rendering, gates, and publication remain in RGB). Amends ADR-019's
+ownership and composition decisions for the site and Library, and ADR-010's
+Go-owned HTML publication decision.
 
 ## Decision
 

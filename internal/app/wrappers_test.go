@@ -24,6 +24,20 @@ func TestFacadeMethodsSurfaceComponentErrors(t *testing.T) {
 	if err := CheckReleaseArtifacts(ReleaseArtifactPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
 		t.Fatal("expected CheckReleaseArtifacts to fail without release artifacts")
 	}
+	if err := WriteReleaseSupplyChain(SupplyChainPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
+		t.Fatal("expected WriteReleaseSupplyChain to fail without required paths")
+	}
+	if err := CheckReleaseSupplyChain(SupplyChainPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
+		t.Fatal("expected CheckReleaseSupplyChain to fail without required paths")
+	}
+	cfg := DefaultPDFReleaseConfig()
+	cfg.PublicDir = filepath.Join(root, "downloads")
+	if err := PublishPDFRelease(cfg); err == nil {
+		t.Fatal("expected PublishPDFRelease to fail without PDF sources")
+	}
+	if err := VerifyPDFRelease(cfg); err == nil {
+		t.Fatal("expected VerifyPDFRelease to fail without release PDFs")
+	}
 	if err := CheckPDFRegression(PDFRegressionPaths{BaselineDir: filepath.Join(root, "downloads"), CandidateDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
 		t.Fatal("expected CheckPDFRegression to fail without release PDFs or PDF tools")
 	}

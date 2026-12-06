@@ -2,11 +2,20 @@
   "schema": "rgb-system-release-provenance/0.1",
   "basename": "rgb-system-core-v2",
   "version": "v2.0",
-  "git_commit": "6456fdbf805d5c1256459dd3adcb5fd83a4fe2db",
+  "git_commit": "a8cd6274c571ff39b067866f09555996e6a9a720",
   "git_tag": "v2.0",
   "git_tag_present": false,
   "worktree_dirty": true,
-  "generated_at": "2026-08-29T17:38:29Z",
+  "generated_at": "2026-12-05T21:28:04Z",
+  "illusionist_kit_version": "rgb-site-v1.1.0",
+  "illusionist_kit_digest": "52e83229d7dfb35f6dfac1dc20c0d835d44ed11bae68662890d9dbdb9fca05bb",
+  "print_manifest_sha256": "c48c4590b3ba0c9a3b159ad47eb9653c9785235a51ebf54d93213c3e7ba8aa19",
+  "renderer": {
+    "weasyprint": "WeasyPrint version 62.3",
+    "pango": "1.58.2",
+    "harfbuzz": "15.1.0",
+    "fontconfig": "2.18.3"
+  },
   "sbom": "rgb-system-core-v2-v2.0-sbom.spdx.json",
   "manifest": "rgb-system-core-v2-release-manifest.json",
   "checksums": "SHA256SUMS"

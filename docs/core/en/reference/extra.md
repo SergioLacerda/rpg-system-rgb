@@ -39,13 +39,11 @@ B → energy or magical absorption
 
 Each RGB vector influences combat in a different way.
 
-```text
-Vector   Combat Role
-------   ------------------------
-R        Pressure and physical impact
-G        Mobility, evasion and positioning
-B        Energy shield and special defenses
-```
+| Vector | Combat Role |
+| --- | --- |
+| R | Pressure and physical impact |
+| G | Mobility, evasion and positioning |
+| B | Energy shield and special defenses |
 
 ## Resistance Scaling Example
 
@@ -104,13 +102,11 @@ Avoid damage instead of absorbing it
 
 ## Vector Multipliers
 
-```text
-Vector   Multiplier
-------   ----------
-R        +1 health and pressure
-G        ×2 (movement)
-B        ×3 (shield)
-```
+| Vector | Multiplier |
+| --- | --- |
+| R | +1 health and pressure |
+| G | ×2 (movement) |
+| B | ×3 (shield) |
 
 These multipliers create three defensive approaches:
 
@@ -124,12 +120,11 @@ G → avoidance through mobility
 
 Without defining explicit classes, the system naturally produces character styles.
 
-```text
-Style             Dominant Vector
-----------------  -------------Physical tank     High R
-Evasive fighter   High G
-Energy defender   High B
-```
+| Style | Dominant Vector |
+| --- | --- |
+| Physical tank | High R |
+| Evasive fighter | High G |
+| Energy defender | High B |
 
 ## Hybrid Builds
 

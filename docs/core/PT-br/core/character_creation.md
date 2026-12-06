@@ -44,13 +44,11 @@ B = 2
 
 Diferentes distribuições naturalmente criam diferentes papéis em combate.
 
-```text
 | Estilo | Foco de Vetor |
-|--------|---------------|
-Atacante pesado | R alto |
-Combatente móvel | G alto |
-Guardião defensivo | B alto |
-```
+| --- | --- |
+| Atacante pesado | R alto |
+| Combatente móvel | G alto |
+| Guardião defensivo | B alto |
 
 Builds híbridas também são possíveis.
 

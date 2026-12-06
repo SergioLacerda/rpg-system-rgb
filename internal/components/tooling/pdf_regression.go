@@ -4,11 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -30,6 +28,13 @@ const pdfRegressionMaxComparedPages = 12
 // catch an actual color or layout change.
 const pdfRegressionPixelChannelThreshold = 24
 
+// PDFRegressionOptions controls optional extended checks on CheckPDFRegressionWithOptions.
+type PDFRegressionOptions struct {
+	AllPages         bool
+	FullReport       bool
+	CheckLinkTargets bool
+}
+
 // CheckPDFRegression compares a candidate PDF against a baseline PDF across
 // four checks — page count, extracted text, hyperlink count on the first
 // three pages, and rasterized page diff — and returns an error describing
@@ -38,6 +43,12 @@ const pdfRegressionPixelChannelThreshold = 24
 // correct (all four checks pass with a zero diff) before it is trusted to
 // judge a genuinely different renderer's output.
 func CheckPDFRegression(baseline, candidate string) error {
+	return CheckPDFRegressionWithOptions(baseline, candidate, PDFRegressionOptions{})
+}
+
+// CheckPDFRegressionWithOptions runs the PDF regression suite with configurable
+// all-pages rasterization, full text diff reporting, and link-target checks.
+func CheckPDFRegressionWithOptions(baseline, candidate string, opts PDFRegressionOptions) error {
 	if err := validateRequiredPDFTools(); err != nil {
 		return err
 	}
@@ -49,16 +60,17 @@ func CheckPDFRegression(baseline, candidate string) error {
 		_ = os.RemoveAll(tmpDir)
 	}()
 
-	if err := checkPDFRegressionPageCount(baseline, candidate); err != nil {
+	pages, err := checkPDFRegressionPageCount(baseline, candidate)
+	if err != nil {
 		return err
 	}
-	if err := checkPDFRegressionText(baseline, candidate, tmpDir); err != nil {
+	if err := checkPDFRegressionText(baseline, candidate, tmpDir, opts.FullReport); err != nil {
 		return err
 	}
-	if err := checkPDFRegressionLinks(baseline, candidate, tmpDir); err != nil {
+	if err := checkPDFRegressionLinks(baseline, candidate, tmpDir, opts.CheckLinkTargets); err != nil {
 		return err
 	}
-	return checkPDFRegressionRaster(baseline, candidate, tmpDir)
+	return checkPDFRegressionRaster(baseline, candidate, tmpDir, pages, opts.AllPages)
 }
 
 // CheckPDFRegressionForRelease runs CheckPDFRegression for both release
@@ -66,30 +78,36 @@ func CheckPDFRegression(baseline, candidate string) error {
 // against its counterpart under candidateDir. Passing the same directory
 // for both compares the current release against itself.
 func CheckPDFRegressionForRelease(baselineDir, candidateDir, basename, version string) error {
+	return CheckPDFRegressionForReleaseWithOptions(baselineDir, candidateDir, basename, version, PDFRegressionOptions{})
+}
+
+// CheckPDFRegressionForReleaseWithOptions runs CheckPDFRegressionWithOptions
+// for both release locales (en, pt-br).
+func CheckPDFRegressionForReleaseWithOptions(baselineDir, candidateDir, basename, version string, opts PDFRegressionOptions) error {
 	for _, locale := range []string{"en", "pt-br"} {
 		name := fmt.Sprintf("%s-%s-%s.pdf", basename, version, locale)
 		baseline := filepath.Join(baselineDir, name)
 		candidate := filepath.Join(candidateDir, name)
-		if err := CheckPDFRegression(baseline, candidate); err != nil {
+		if err := CheckPDFRegressionWithOptions(baseline, candidate, opts); err != nil {
 			return fmt.Errorf("pdf regression (%s): %w", locale, err)
 		}
 	}
 	return nil
 }
 
-func checkPDFRegressionPageCount(baseline, candidate string) error {
+func checkPDFRegressionPageCount(baseline, candidate string) (int, error) {
 	basePages, err := pdfPageCount(baseline)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	candPages, err := pdfPageCount(candidate)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if basePages != candPages {
-		return fmt.Errorf("::error::page count regression: baseline=%d candidate=%d (%s vs %s)", basePages, candPages, baseline, candidate)
+		return 0, fmt.Errorf("::error::page count regression: baseline=%d candidate=%d (%s vs %s)", basePages, candPages, baseline, candidate)
 	}
-	return nil
+	return basePages, nil
 }
 
 // pdfRegressionStampedLine matches lines the cover template stamps at build
@@ -98,7 +116,14 @@ func checkPDFRegressionPageCount(baseline, candidate string) error {
 // bare short/long git SHA on its own line, or a line ending in "@ <sha>".
 var pdfRegressionStampedLine = regexp.MustCompile(`(?i)^(\d{4}-\d{2}-\d{2}|[0-9a-f]{7,40})$|@\s*[0-9a-f]{7,40}\s*$`)
 
-func checkPDFRegressionText(baseline, candidate, tmpDir string) error {
+// pdfRegressionInlineDate matches an ISO date in parentheses (e.g. "v2.0 (2026-08-29)").
+var pdfRegressionInlineDate = regexp.MustCompile(`\(\d{4}-\d{2}-\d{2}\)`)
+
+// pdfRegressionInlineSHA matches a trailing 7-40 hex commit SHA on a line that
+// also carries a version marker (e.g. "V2.0 - ENGLISH  6456FDB").
+var pdfRegressionInlineSHA = regexp.MustCompile(`(?i)(\bv\d+\.\d+[^\n]*?\s+)[0-9a-f]{7,40}$`)
+
+func checkPDFRegressionText(baseline, candidate, tmpDir string, fullReport bool) error {
 	baseText, err := extractPDFText(baseline, filepath.Join(tmpDir, "baseline.txt"))
 	if err != nil {
 		return err
@@ -109,21 +134,10 @@ func checkPDFRegressionText(baseline, candidate, tmpDir string) error {
 	}
 	baseLines := normalizePDFRegressionText(baseText)
 	candLines := normalizePDFRegressionText(candText)
-	if diff := firstTextLineDiff(baseLines, candLines); diff != "" {
+	if diff := diffTextLines(baseLines, candLines, fullReport); diff != "" {
 		return fmt.Errorf("::error::extracted text regression: %s (%s vs %s)", diff, baseline, candidate)
 	}
 	return nil
-}
-
-func extractPDFText(pdf, outPath string) (string, error) {
-	if _, err := runCommand("pdftotext", "-layout", pdf, outPath); err != nil {
-		return "", err
-	}
-	content, err := os.ReadFile(outPath) //nolint:gosec // G304: temporary path created by this process.
-	if err != nil {
-		return "", err
-	}
-	return string(content), nil
 }
 
 func normalizePDFRegressionText(content string) []string {
@@ -134,9 +148,39 @@ func normalizePDFRegressionText(content string) []string {
 		if pdfRegressionStampedLine.MatchString(strings.TrimSpace(trimmed)) {
 			continue
 		}
-		lines = append(lines, trimmed)
+		lines = append(lines, normalizePDFRegressionLine(trimmed))
 	}
 	return lines
+}
+
+func normalizePDFRegressionLine(line string) string {
+	out := pdfRegressionInlineDate.ReplaceAllString(line, "(<DATE>)")
+	return pdfRegressionInlineSHA.ReplaceAllString(out, "${1}<SHA>")
+}
+
+func diffTextLines(base, cand []string, fullReport bool) string {
+	if !fullReport {
+		return firstTextLineDiff(base, cand)
+	}
+	diffs := collectAllTextLineDiffs(base, cand)
+	if len(diffs) == 0 {
+		return ""
+	}
+	return strings.Join(diffs, "; ")
+}
+
+func collectAllTextLineDiffs(base, cand []string) []string {
+	var diffs []string
+	limit := min(len(base), len(cand))
+	for i := 0; i < limit; i++ {
+		if base[i] != cand[i] {
+			diffs = append(diffs, fmt.Sprintf("line %d differs: %q vs %q", i+1, base[i], cand[i]))
+		}
+	}
+	if len(base) != len(cand) {
+		diffs = append(diffs, fmt.Sprintf("line count differs: baseline=%d candidate=%d", len(base), len(cand)))
+	}
+	return diffs
 }
 
 func firstTextLineDiff(base, cand []string) string {
@@ -151,7 +195,7 @@ func firstTextLineDiff(base, cand []string) string {
 	return ""
 }
 
-func checkPDFRegressionLinks(baseline, candidate, tmpDir string) error {
+func checkPDFRegressionLinks(baseline, candidate, tmpDir string, checkTargets bool) error {
 	baseLinks, err := countPDFLinks(baseline, filepath.Join(tmpDir, "baseline-links"))
 	if err != nil {
 		return err
@@ -166,30 +210,17 @@ func checkPDFRegressionLinks(baseline, candidate, tmpDir string) error {
 	if candLinks > baseLinks {
 		fmt.Printf("pdf regression: hyperlink count increased on pages 1-3 (baseline=%d candidate=%d) — not a failure, worth a human look\n", baseLinks, candLinks)
 	}
+	if checkTargets {
+		return CheckPDFLinkTargets(candidate)
+	}
 	return nil
 }
 
-func countPDFLinks(pdf, outputPrefix string) (int, error) {
-	if _, err := runCommand("pdftohtml", "-xml", "-i", "-f", "1", "-l", "3", pdf, outputPrefix); err != nil {
-		return 0, err
+func checkPDFRegressionRaster(baseline, candidate, tmpDir string, pageCount int, allPages bool) error {
+	pages := pageCount
+	if !allPages {
+		pages = min(pages, pdfRegressionMaxComparedPages)
 	}
-	content, err := os.ReadFile(outputPrefix + ".xml") //nolint:gosec // G304: temporary path created by this process.
-	if err != nil {
-		return 0, err
-	}
-	return strings.Count(string(content), "<a href="), nil
-}
-
-func checkPDFRegressionRaster(baseline, candidate, tmpDir string) error {
-	basePages, err := pdfPageCount(baseline)
-	if err != nil {
-		return err
-	}
-	candPages, err := pdfPageCount(candidate)
-	if err != nil {
-		return err
-	}
-	pages := min(basePages, candPages, pdfRegressionMaxComparedPages)
 	if pages < 1 {
 		return errors.New("::error::no pages available for rasterized comparison")
 	}
@@ -202,8 +233,6 @@ func checkPDFRegressionRaster(baseline, candidate, tmpDir string) error {
 	return compareRasterizedPagePairs(tmpDir, pages)
 }
 
-var pdfRegressionPageNumber = regexp.MustCompile(`-(\d+)\.png$`)
-
 func rasterizedPagesByNumber(dir, prefix string) (map[int]string, error) {
 	paths, err := filepath.Glob(filepath.Join(dir, prefix+"-*.png"))
 	if err != nil {
@@ -211,12 +240,8 @@ func rasterizedPagesByNumber(dir, prefix string) (map[int]string, error) {
 	}
 	pages := make(map[int]string, len(paths))
 	for _, path := range paths {
-		match := pdfRegressionPageNumber.FindStringSubmatch(path)
-		if match == nil {
-			continue
-		}
-		number, err := strconv.Atoi(match[1])
-		if err != nil {
+		number, ok := rasterPageNumber(path)
+		if !ok {
 			continue
 		}
 		pages[number] = path
@@ -305,15 +330,4 @@ func channelDiff(a, b uint32) int {
 		return av - bv
 	}
 	return bv - av
-}
-
-func decodePNG(path string) (image.Image, error) {
-	file, err := os.Open(path) //nolint:gosec // G304: temporary raster path created by this process.
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		_ = file.Close()
-	}()
-	return png.Decode(file)
 }

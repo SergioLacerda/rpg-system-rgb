@@ -10,12 +10,11 @@ The **RGB System** is a tabletop RPG designed around simple rules and tactical c
 
 The system uses three core vectors:
 
-```text
-Vector   Name     Function
-------   -------  --------------------------------------R        Red      attacks, power, strength checks, accuracy, damage
-G        Green    agility, mobility, evasion, reaction speed
-B        Blue     energy shield, special protection, intellect, energy
-```
+| Vector | Name | Function |
+| --- | --- | --- |
+| R | Red | attacks, power, strength checks, accuracy, damage |
+| G | Green | agility, mobility, evasion, reaction speed |
+| B | Blue | energy shield, special protection, intellect, energy |
 
 The system was designed around four principles:
 
@@ -83,10 +82,7 @@ Supporting material and gameplay examples.
 - [Gameplay Example](reference/gameplay_example.md)
 - [Gameplay Loop](reference/gameplay_loop.md)
 - [RGB System Engine](reference/rgb_system_engine.md)
-
-## Architecture Decisions
-
-Project-wide ADRs are maintained separately from the public rules Library.
+- [Reference Sheets](reference/reference_sheets.md)
 
 ## Documentation Structure
 

@@ -2,6 +2,10 @@
 .strategist/.compiled/
 .strategist
 build/
+coverage/
+*.exe
+*.out
+*.coverprofile
 generated/client/
 .pdfbuild/
 tools/pdfbuild/.venv/

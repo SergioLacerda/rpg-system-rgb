@@ -81,25 +81,21 @@ Fraqueza:
 
 O sistema RGB permite múltiplos estilos de combate.
 
-```text
 | Estratégia | Foco do Vetor |
-|------------|---------------|
-Lutador agressivo | Alto R |
-Escaramuçador móvel | Alto G |
-Guardião defensivo | Alto B |
-```
+| --- | --- |
+| Lutador agressivo | Alto R |
+| Escaramuçador móvel | Alto G |
+| Guardião defensivo | Alto B |
 
 Construções híbridas também são possíveis.
 
 Exemplos:
 
-```text
 | Build | Estilo |
-|------|--------|
-R + G | atacante rápido |
-R + B | guerreiro pesado |
-G + B | defensor evasivo |
-```
+| --- | --- |
+| R + G | atacante rápido |
+| R + B | guerreiro pesado |
+| G + B | defensor evasivo |
 
 ## Fluxo de Decisão de Combate
 

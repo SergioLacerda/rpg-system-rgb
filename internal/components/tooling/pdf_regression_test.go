@@ -298,10 +298,10 @@ func TestCheckPDFRegressionPageCountToolFailure(t *testing.T) {
 		return []byte("Pages: 3\n"), nil
 	})
 
-	if err := checkPDFRegressionPageCount(baseline, candidate); err == nil {
+	if _, err := checkPDFRegressionPageCount(baseline, candidate); err == nil {
 		t.Fatal("expected baseline page-count parse failure to propagate")
 	}
-	if err := checkPDFRegressionPageCount(candidate, baseline); err == nil {
+	if _, err := checkPDFRegressionPageCount(candidate, baseline); err == nil {
 		t.Fatal("expected candidate page-count parse failure to propagate")
 	}
 }
@@ -331,7 +331,7 @@ func TestCheckPDFRegressionTextCandidateExtractFailure(t *testing.T) {
 		return nil, os.WriteFile(args[len(args)-1], []byte("ok\n"), 0o644)
 	})
 
-	if err := checkPDFRegressionText(baseline, candidate, dir); err == nil {
+	if err := checkPDFRegressionText(baseline, candidate, dir, false); err == nil {
 		t.Fatal("expected candidate text extraction failure to propagate")
 	}
 }
@@ -361,7 +361,7 @@ func TestCheckPDFRegressionLinksCandidateFailure(t *testing.T) {
 		return nil, os.WriteFile(args[len(args)-1]+".xml", []byte(`<page><a href="#x">x</a></page>`), 0o644)
 	})
 
-	if err := checkPDFRegressionLinks(baseline, candidate, dir); err == nil {
+	if err := checkPDFRegressionLinks(baseline, candidate, dir, false); err == nil {
 		t.Fatal("expected candidate link extraction failure to propagate")
 	}
 }
@@ -378,7 +378,7 @@ func TestCheckPDFRegressionRasterNoPagesAvailable(t *testing.T) {
 		return []byte("Pages: 0\n"), nil
 	})
 
-	err := checkPDFRegressionRaster(baseline, candidate, dir)
+	err := checkPDFRegressionRaster(baseline, candidate, dir, 0, false)
 	if err == nil || !strings.Contains(err.Error(), "no pages available") {
 		t.Fatalf("expected no-pages-available error, got %v", err)
 	}
@@ -405,7 +405,7 @@ func TestCheckPDFRegressionRasterizeCandidateFailure(t *testing.T) {
 		}
 	})
 
-	if err := checkPDFRegressionRaster(baseline, candidate, dir); err == nil {
+	if err := checkPDFRegressionRaster(baseline, candidate, dir, 1, false); err == nil {
 		t.Fatal("expected candidate rasterization failure to propagate")
 	}
 }
@@ -467,6 +467,139 @@ func TestCheckPDFRegressionForReleaseBothLocalesPass(t *testing.T) {
 
 	if err := CheckPDFRegressionForRelease(baselineDir, candidateDir, basename, version); err != nil {
 		t.Fatalf("expected both locales to pass, got %v", err)
+	}
+}
+
+func TestCheckPDFRegressionTextNormalizesInlineStamps(t *testing.T) {
+	dir := t.TempDir()
+	baseline := filepath.Join(dir, "baseline.pdf")
+	candidate := filepath.Join(dir, "candidate.pdf")
+	writeTestPDF(t, baseline, "x")
+	writeTestPDF(t, candidate, "y")
+
+	withFakePDFTools(t, fakePDFRegressionRunner(t,
+		map[string]int{baseline: 2, candidate: 2},
+		map[string]string{
+			baseline:  "V2.0 - ENGLISH                6456FDB\n v2.0 (2026-08-29)\nBody\n",
+			candidate: "V2.0 - ENGLISH                deadbeef\n v2.0 (2026-12-05)\nBody\n",
+		},
+		map[string]int{baseline: 1, candidate: 1},
+	))
+
+	if err := CheckPDFRegression(baseline, candidate); err != nil {
+		t.Fatalf("expected inline stamped tokens to normalize, got %v", err)
+	}
+}
+
+func TestCheckPDFRegressionFullReportListsAllDiffs(t *testing.T) {
+	dir := t.TempDir()
+	baseline := filepath.Join(dir, "baseline.pdf")
+	candidate := filepath.Join(dir, "candidate.pdf")
+	writeTestPDF(t, baseline, "x")
+	writeTestPDF(t, candidate, "y")
+
+	withFakePDFTools(t, fakePDFRegressionRunner(t,
+		map[string]int{baseline: 2, candidate: 2},
+		map[string]string{
+			baseline:  "A\nB\nC\n",
+			candidate: "A2\nB\nC2\nD\n",
+		},
+		map[string]int{baseline: 1, candidate: 1},
+	))
+
+	err := CheckPDFRegressionWithOptions(baseline, candidate, PDFRegressionOptions{FullReport: true})
+	if err == nil || !strings.Contains(err.Error(), "line 1 differs") || !strings.Contains(err.Error(), "line 3 differs") || !strings.Contains(err.Error(), "line count differs") {
+		t.Fatalf("expected full report with all diffs, got %v", err)
+	}
+}
+
+func TestCheckPDFRegressionAllPagesComparesBeyondDefaultCap(t *testing.T) {
+	dir := t.TempDir()
+	baseline := filepath.Join(dir, "baseline.pdf")
+	candidate := filepath.Join(dir, "candidate.pdf")
+	writeTestPDF(t, baseline, "x")
+	writeTestPDF(t, candidate, "y")
+
+	withFakePDFTools(t, func(name string, args ...string) ([]byte, error) {
+		switch name {
+		case "pdfinfo":
+			return []byte("Pages: 15\n"), nil
+		case "pdftotext":
+			return nil, os.WriteFile(args[len(args)-1], []byte("same\n"), 0o644)
+		case "pdftohtml":
+			return nil, os.WriteFile(args[len(args)-1]+".xml", []byte("<page></page>"), 0o644)
+		case "pdftoppm":
+			pdf := args[len(args)-2]
+			prefix := args[len(args)-1]
+			for i := 1; i <= 15; i++ {
+				out := fmt.Sprintf("%s-%d.png", prefix, i)
+				if pdf == candidate && i == 14 {
+					writeDarkPNG(t, out)
+					continue
+				}
+				writeReadablePNG(t, out)
+			}
+			return nil, nil
+		default:
+			return nil, fmt.Errorf("unexpected command %s", name)
+		}
+	})
+
+	if err := CheckPDFRegressionWithOptions(baseline, candidate, PDFRegressionOptions{AllPages: false}); err != nil {
+		t.Fatalf("expected default cap (12 pages) to pass, got %v", err)
+	}
+	err := CheckPDFRegressionWithOptions(baseline, candidate, PDFRegressionOptions{AllPages: true})
+	if err == nil || !strings.Contains(err.Error(), "page 14 rendered diff") {
+		t.Fatalf("expected --all-pages to catch diff on page 14, got %v", err)
+	}
+}
+
+func TestCheckPDFLinkTargetsValidation(t *testing.T) {
+	withFakePDFTools(t, func(name string, args ...string) ([]byte, error) {
+		if name == "pdfinfo" && len(args) > 0 && args[0] == "-url" {
+			return []byte("Page  Type          URL\n   1  Annotation    #page-core-index\n   2  Annotation    https://github.com/SergioLacerda/rpg-system-rgb\n   3  Annotation    mailto:test@example.com\n"), nil
+		}
+		return nil, fmt.Errorf("unexpected %s %v", name, args)
+	})
+	if err := CheckPDFLinkTargets("ok.pdf"); err != nil {
+		t.Fatalf("expected internal, https, and mailto targets to pass, got %v", err)
+	}
+
+	withFakePDFTools(t, func(name string, args ...string) ([]byte, error) {
+		if name == "pdfinfo" && len(args) > 0 && args[0] == "-url" {
+			return []byte("Page  Type          URL\n   7  Annotation    file:///home/user/book.html\n   8  Annotation    combat/damage.html\n"), nil
+		}
+		return nil, fmt.Errorf("unexpected %s %v", name, args)
+	})
+	err := CheckPDFLinkTargets("bad.pdf")
+	if err == nil || !strings.Contains(err.Error(), "disallowed PDF link target(s)") || !strings.Contains(err.Error(), "file:///home/user/book.html") {
+		t.Fatalf("expected disallowed link target error, got %v", err)
+	}
+
+	withFakePDFTools(t, func(_ string, _ ...string) ([]byte, error) {
+		return nil, fmt.Errorf("pdfinfo failed")
+	})
+	if err := CheckPDFLinkTargets("err.pdf"); err == nil {
+		t.Fatal("expected pdfinfo failure to propagate")
+	}
+}
+
+func TestCheckPDFRegressionWithLinkTargetsGateFailsOnFileURI(t *testing.T) {
+	dir := t.TempDir()
+	doc := filepath.Join(dir, "doc.pdf")
+	writeTestPDF(t, doc, "x")
+
+	baseRunner := fakePDFRegressionRunner(t, map[string]int{doc: 2}, map[string]string{doc: "same\n"}, map[string]int{doc: 1})
+	withFakePDFTools(t, func(name string, args ...string) ([]byte, error) {
+		if name == "pdfinfo" && len(args) > 0 && args[0] == "-url" {
+			return []byte("Page  Type  URL\n  7  Annotation  file:///tmp/bad.html\n"), nil
+		}
+		return baseRunner(name, args...)
+	})
+
+	err := CheckPDFRegressionWithOptions(doc, doc, PDFRegressionOptions{CheckLinkTargets: true})
+	if err == nil || !strings.Contains(err.Error(), "disallowed PDF link target(s)") {
+		t.Fatalf("expected link targets gate to fail on file:// URI, got %v", err)
 	}
 }
 

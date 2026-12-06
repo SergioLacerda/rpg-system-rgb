@@ -231,15 +231,13 @@ O restante do sistema permanece estável.
 
 Cada camada responde a uma pergunta diferente:
 
-```text
 | Camada | Pergunta |
-|--------|----------|
-Sistema | Como o sistema é estruturado |
-Gameplay | Como os jogadores interagem com o jogo |
-Combate | Como os personagens interagem |
-Dano | Como o dano é calculado |
-Equipamentos | Quais valores numéricos existem |
-```
+| --- | --- |
+| Sistema | Como o sistema é estruturado |
+| Gameplay | Como os jogadores interagem com o jogo |
+| Combate | Como os personagens interagem |
+| Dano | Como o dano é calculado |
+| Equipamentos | Quais valores numéricos existem |
 
 ## Observação Final
 

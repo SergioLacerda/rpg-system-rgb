@@ -26,12 +26,11 @@ Armor reduces damage per attack. Shields absorb remaining damage after armor.
 
 ## Armor Types
 
-```text
-Type      Protection   Mobility Penalty
---------  ----------   -------------Light     2            −1 G
-Medium    4            −2 G
-Heavy     6            −3 G
-```
+| Type | Protection | Mobility Penalty |
+| --- | ---: | ---: |
+| Light | 2 | −1 G |
+| Medium | 4 | −2 G |
+| Heavy | 6 | −3 G |
 
 ### Light Armor
 

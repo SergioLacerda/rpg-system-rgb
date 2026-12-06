@@ -93,12 +93,11 @@ Examples of **Minor Actions**:
 
 Terrain may reduce movement.
 
-```text
-Terrain     Effect
-----------  -------------Light       −1 movement
-Moderate    movement ÷2
-Difficult   movement ÷3
-```
+| Terrain | Effect |
+| --- | --- |
+| Light | −1 movement |
+| Moderate | movement ÷2 |
+| Difficult | movement ÷3 |
 
 Terrain penalties apply **after calculating base movement**.
 
@@ -138,13 +137,11 @@ Sustain → B
 
 This creates three distinct combat strategies:
 
-```text
 | Strategy | Vector |
-|---------|--------|
-Heavy attacker | R |
-Mobile skirmisher | G |
-Defensive guardian | B |
-```
+| --- | --- |
+| Heavy attacker | R |
+| Mobile skirmisher | G |
+| Defensive guardian | B |
 
 Movement therefore represents **tactical control of space** in the RGB combat system.
 
