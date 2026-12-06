@@ -60,7 +60,8 @@ func CheckPDFRegressionWithOptions(baseline, candidate string, opts PDFRegressio
 		_ = os.RemoveAll(tmpDir)
 	}()
 
-	if err := checkPDFRegressionPageCount(baseline, candidate); err != nil {
+	pages, err := checkPDFRegressionPageCount(baseline, candidate)
+	if err != nil {
 		return err
 	}
 	if err := checkPDFRegressionText(baseline, candidate, tmpDir, opts.FullReport); err != nil {
@@ -69,7 +70,7 @@ func CheckPDFRegressionWithOptions(baseline, candidate string, opts PDFRegressio
 	if err := checkPDFRegressionLinks(baseline, candidate, tmpDir, opts.CheckLinkTargets); err != nil {
 		return err
 	}
-	return checkPDFRegressionRaster(baseline, candidate, tmpDir, opts.AllPages)
+	return checkPDFRegressionRaster(baseline, candidate, tmpDir, pages, opts.AllPages)
 }
 
 // CheckPDFRegressionForRelease runs CheckPDFRegression for both release
@@ -94,19 +95,19 @@ func CheckPDFRegressionForReleaseWithOptions(baselineDir, candidateDir, basename
 	return nil
 }
 
-func checkPDFRegressionPageCount(baseline, candidate string) error {
+func checkPDFRegressionPageCount(baseline, candidate string) (int, error) {
 	basePages, err := pdfPageCount(baseline)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	candPages, err := pdfPageCount(candidate)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if basePages != candPages {
-		return fmt.Errorf("::error::page count regression: baseline=%d candidate=%d (%s vs %s)", basePages, candPages, baseline, candidate)
+		return 0, fmt.Errorf("::error::page count regression: baseline=%d candidate=%d (%s vs %s)", basePages, candPages, baseline, candidate)
 	}
-	return nil
+	return basePages, nil
 }
 
 // pdfRegressionStampedLine matches lines the cover template stamps at build
@@ -215,16 +216,8 @@ func checkPDFRegressionLinks(baseline, candidate, tmpDir string, checkTargets bo
 	return nil
 }
 
-func checkPDFRegressionRaster(baseline, candidate, tmpDir string, allPages bool) error {
-	basePages, err := pdfPageCount(baseline)
-	if err != nil {
-		return err
-	}
-	candPages, err := pdfPageCount(candidate)
-	if err != nil {
-		return err
-	}
-	pages := min(basePages, candPages)
+func checkPDFRegressionRaster(baseline, candidate, tmpDir string, pageCount int, allPages bool) error {
+	pages := pageCount
 	if !allPages {
 		pages = min(pages, pdfRegressionMaxComparedPages)
 	}

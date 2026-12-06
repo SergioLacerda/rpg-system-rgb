@@ -12,36 +12,11 @@ import (
 	"strings"
 )
 
-// CommandRunner is the seam for executing external PDF/CLI tools.
-// Production uses osCommandRunner; tests can supply an in-memory adapter.
-type CommandRunner interface {
-	LookPath(name string) (string, error)
-	Run(name string, args ...string) ([]byte, error)
-}
-
-type funcCommandRunner struct {
-	lookPath func(string) (string, error)
-	run      func(string, ...string) ([]byte, error)
-}
-
-func (r funcCommandRunner) LookPath(name string) (string, error) {
-	return r.lookPath(name)
-}
-
-func (r funcCommandRunner) Run(name string, args ...string) ([]byte, error) {
-	return r.run(name, args...)
-}
-
-func defaultCommandRunner() CommandRunner {
-	return funcCommandRunner{lookPath: lookPath, run: runExternalCommand}
-}
-
 var rasterPageRE = regexp.MustCompile(`-(\d+)\.png$`)
 
 func validateRequiredPDFTools() error {
-	runner := defaultCommandRunner()
 	for _, tool := range []string{"pdfinfo", "pdffonts", "pdftotext", "pdftohtml", "pdftoppm"} {
-		if _, err := runner.LookPath(tool); err != nil {
+		if _, err := lookPath(tool); err != nil {
 			return fmt.Errorf("::error::%s is required for PDF editorial checks", tool)
 		}
 	}
@@ -118,7 +93,7 @@ func rasterPageNumber(name string) (int, bool) {
 }
 
 func runCommand(name string, args ...string) ([]byte, error) {
-	return defaultCommandRunner().Run(name, args...)
+	return runExternalCommand(name, args...)
 }
 
 var runExternalCommand = func(name string, args ...string) ([]byte, error) {

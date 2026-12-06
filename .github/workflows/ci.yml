@@ -54,6 +54,7 @@ jobs:
           name: release-pdfs
           path: |
             generated/downloads/*.pdf
+            generated/downloads/*.pdf.sha256
             generated/downloads/*.json
             generated/downloads/SHA256SUMS
           retention-days: 7

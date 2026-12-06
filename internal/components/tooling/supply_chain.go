@@ -143,8 +143,12 @@ func buildReleaseProvenance(paths SupplyChainPaths, generatedAt string) (Release
 	if err != nil {
 		return ReleaseProvenance{}, err
 	}
-	printSHA, err := optionalFileSHA256(paths.PrintManifest)
+	printSHA, err := requiredPrintManifestSHA256(paths.PrintManifest)
 	if err != nil {
+		return ReleaseProvenance{}, err
+	}
+	renderer := probeRendererVersions()
+	if err := validateProvenanceRenderer(renderer); err != nil {
 		return ReleaseProvenance{}, err
 	}
 	commit, tagPresent, dirty := probeGitReleaseState(paths.Version)
@@ -160,11 +164,22 @@ func buildReleaseProvenance(paths SupplyChainPaths, generatedAt string) (Release
 		IllusionistKitVer:    kitVer,
 		IllusionistKitDigest: kitDigest,
 		PrintManifestSHA256:  printSHA,
-		Renderer:             probeRendererVersions(),
+		Renderer:             renderer,
 		SBOM:                 filepath.Base(paths.SBOM),
 		Manifest:             filepath.Base(paths.Manifest),
 		Checksums:            filepath.Base(paths.Checksums),
 	}, nil
+}
+
+func requiredPrintManifestSHA256(path string) (string, error) {
+	if strings.TrimSpace(path) == "" {
+		return "", fmt.Errorf("print_manifest path is required to write release provenance")
+	}
+	sum, err := fileSHA256(path)
+	if err != nil {
+		return "", fmt.Errorf("print_manifest unreadable (%s): %w", path, err)
+	}
+	return sum, nil
 }
 
 func buildReleaseSBOM(paths SupplyChainPaths, generatedAt string) (SPDXDocument, error) {
@@ -309,9 +324,6 @@ func validateProvenanceKitAndPrint(paths SupplyChainPaths, prov ReleaseProvenanc
 }
 
 func verifyProvenanceMatchesPinFile(pinFile string, prov ReleaseProvenance) error {
-	if pinFile == "" {
-		return nil
-	}
 	kitVer, kitDigest, err := readKitPin(pinFile)
 	if err != nil {
 		return err
@@ -385,16 +397,23 @@ func probeGitReleaseState(version string) (commit string, tagPresent, dirty bool
 }
 
 func probeRendererVersions() RendererProvenance {
-	weasy := firstLineOrUnavailable("weasyprint", "--version")
-	if _, err := os.Stat("tools/pdfbuild/.venv/bin/weasyprint"); err == nil {
-		weasy = firstLineOrUnavailable("tools/pdfbuild/.venv/bin/weasyprint", "--version")
-	}
+	weasy := probeWeasyPrintVersion()
 	return RendererProvenance{
 		WeasyPrint: weasy,
 		Pango:      firstLineOrUnavailable("pkg-config", "--modversion", "pango"),
 		HarfBuzz:   firstLineOrUnavailable("pkg-config", "--modversion", "harfbuzz"),
 		Fontconfig: firstLineOrUnavailable("pkg-config", "--modversion", "fontconfig"),
 	}
+}
+
+func probeWeasyPrintVersion() string {
+	if os.Getenv("PDFBUILD_USE_SYSTEM_WEASYPRINT") == "1" {
+		return firstLineOrUnavailable("weasyprint", "--version")
+	}
+	if _, err := os.Stat("tools/pdfbuild/.venv/bin/weasyprint"); err == nil {
+		return firstLineOrUnavailable("tools/pdfbuild/.venv/bin/weasyprint", "--version")
+	}
+	return firstLineOrUnavailable("weasyprint", "--version")
 }
 
 func firstLineOrUnavailable(name string, args ...string) string {

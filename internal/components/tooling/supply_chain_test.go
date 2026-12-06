@@ -94,28 +94,37 @@ func TestCheckReleaseSupplyChainRejectsTamperedPDFDigest(t *testing.T) {
 	}
 }
 
-func TestCheckReleaseSupplyChainRejectsClobberedProvenance(t *testing.T) {
+func TestWriteReleaseSupplyChainFailsFastWithoutWeasyPrintOrPrintManifest(t *testing.T) {
 	paths := setupSupplyChainFixture(t)
 	withFakePDFTools(t, fakeSupplyChainRunner(""))
-	if err := WriteReleaseSupplyChain(paths); err != nil {
-		t.Fatal(err)
+	if err := WriteReleaseSupplyChain(paths); err == nil || !strings.Contains(err.Error(), "renderer.weasyprint") {
+		t.Fatalf("expected WriteReleaseSupplyChain to fail fast without weasyprint, got %v", err)
 	}
-	err := CheckReleaseSupplyChain(paths)
-	if err == nil || !strings.Contains(err.Error(), "renderer.weasyprint") {
-		t.Fatalf("expected clobbered renderer.weasyprint failure, got %v", err)
+
+	paths = setupSupplyChainFixture(t)
+	paths.PrintManifest = ""
+	withFakePDFTools(t, fakeSupplyChainRunner("WeasyPrint version 62.3"))
+	if err := WriteReleaseSupplyChain(paths); err == nil || !strings.Contains(err.Error(), "print_manifest") {
+		t.Fatalf("expected WriteReleaseSupplyChain to fail fast without print_manifest, got %v", err)
 	}
 }
 
-func TestCheckReleaseSupplyChainRejectsKitPinDriftAndMissingPrintSHA(t *testing.T) {
+func TestCheckReleaseSupplyChainRejectsKitPinDriftAndClobberedProvenance(t *testing.T) {
 	paths := setupSupplyChainFixture(t)
-	paths.PrintManifest = ""
 	withFakePDFTools(t, fakeSupplyChainRunner("WeasyPrint version 62.3"))
 	if err := WriteReleaseSupplyChain(paths); err != nil {
 		t.Fatal(err)
 	}
-	err := CheckReleaseSupplyChain(paths)
-	if err == nil || !strings.Contains(err.Error(), "print_manifest_sha256") {
-		t.Fatalf("expected missing print_manifest_sha256 failure, got %v", err)
+	raw, err := os.ReadFile(paths.Provenance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clobbered := strings.Replace(string(raw), "WeasyPrint version 62.3", "unavailable", 1)
+	if err := os.WriteFile(paths.Provenance, []byte(clobbered), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckReleaseSupplyChain(paths); err == nil || !strings.Contains(err.Error(), "renderer.weasyprint") {
+		t.Fatalf("expected clobbered renderer.weasyprint failure, got %v", err)
 	}
 
 	paths = setupSupplyChainFixture(t)
@@ -126,8 +135,7 @@ func TestCheckReleaseSupplyChainRejectsKitPinDriftAndMissingPrintSHA(t *testing.
 	if err := os.WriteFile(paths.KitPinFile, []byte(drifted), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err = CheckReleaseSupplyChain(paths)
-	if err == nil || !strings.Contains(err.Error(), "does not match") {
+	if err := CheckReleaseSupplyChain(paths); err == nil || !strings.Contains(err.Error(), "does not match") {
 		t.Fatalf("expected kit pin drift failure, got %v", err)
 	}
 }

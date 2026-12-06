@@ -28,7 +28,8 @@ release-supply-chain: FORCE ## Write release SBOM and provenance metadata
 release-supply-chain-check: FORCE ## Validate release SBOM and provenance metadata
 	$(GOENV) $(GO) run ./cmd/rgb release supply-chain-check --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)" --manifest "$(RELEASE_MANIFEST)" --checksums "$(RELEASE_CHECKSUMS)" --sbom "$(RELEASE_SBOM)" --provenance "$(RELEASE_PROVENANCE)"
 
-pdf-editorial-check: release-artifact-check release-supply-chain-check FORCE ## Validate PDF editorial smoke, raster, and supply-chain checks
+pdf-editorial-check: FORCE ## Validate PDF editorial smoke, raster, and supply-chain checks
+	$(GOENV) $(GO) run ./cmd/rgb release verify --public-dir "$(PDF_PUBLIC_DIR)" --basename "$(PDF_BASENAME)" --version "$(PDF_VERSION)"
 	@echo "pdf-editorial-check: all gates passed"
 
 release-skill-manifest: FORCE ## Write release skill .zip manifests and checksums

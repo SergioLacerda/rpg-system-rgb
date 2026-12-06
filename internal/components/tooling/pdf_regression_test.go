@@ -298,10 +298,10 @@ func TestCheckPDFRegressionPageCountToolFailure(t *testing.T) {
 		return []byte("Pages: 3\n"), nil
 	})
 
-	if err := checkPDFRegressionPageCount(baseline, candidate); err == nil {
+	if _, err := checkPDFRegressionPageCount(baseline, candidate); err == nil {
 		t.Fatal("expected baseline page-count parse failure to propagate")
 	}
-	if err := checkPDFRegressionPageCount(candidate, baseline); err == nil {
+	if _, err := checkPDFRegressionPageCount(candidate, baseline); err == nil {
 		t.Fatal("expected candidate page-count parse failure to propagate")
 	}
 }
@@ -378,7 +378,7 @@ func TestCheckPDFRegressionRasterNoPagesAvailable(t *testing.T) {
 		return []byte("Pages: 0\n"), nil
 	})
 
-	err := checkPDFRegressionRaster(baseline, candidate, dir, false)
+	err := checkPDFRegressionRaster(baseline, candidate, dir, 0, false)
 	if err == nil || !strings.Contains(err.Error(), "no pages available") {
 		t.Fatalf("expected no-pages-available error, got %v", err)
 	}
@@ -405,7 +405,7 @@ func TestCheckPDFRegressionRasterizeCandidateFailure(t *testing.T) {
 		}
 	})
 
-	if err := checkPDFRegressionRaster(baseline, candidate, dir, false); err == nil {
+	if err := checkPDFRegressionRaster(baseline, candidate, dir, 1, false); err == nil {
 		t.Fatal("expected candidate rasterization failure to propagate")
 	}
 }
