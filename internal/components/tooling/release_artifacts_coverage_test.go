@@ -463,6 +463,9 @@ func TestBookIndexRejectsMissingAndOrphanedEntries(t *testing.T) {
 	if err := validateBookIndexReferences("doc.pdf", "Contents\nIndex\nv3.0 0\fIndex\nCombat, 2\nDamage, 3\nv3.0 3 / 3\n", 3, "v3.0"); err != nil {
 		t.Fatal(err)
 	}
+	if err := validateBookIndexReferences("doc.pdf", "\fINDEX   RGB SYSTEM - CORE RULES\nIndex\nCombat, 2\nDamage, 3\n4   v2.0\n", 4, "v2.0"); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func premiumPDFFontsOutput() []byte {

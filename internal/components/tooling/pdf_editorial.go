@@ -196,16 +196,23 @@ func pageHasBookIndexHeading(page string) bool {
 
 func isBookIndexEntryLine(line, version string) bool {
 	trimmed := strings.TrimSpace(line)
-	if trimmed == "" || strings.HasPrefix(trimmed, "RGB SYSTEM") {
+	if trimmed == "" || strings.Contains(trimmed, "RGB SYSTEM") {
 		return false
 	}
-	if version != "" && strings.HasPrefix(trimmed, version) {
+	if isVersionFooterLine(trimmed, version) {
 		return false
 	}
 	if trimmed == "Index" || trimmed == "Índice remissivo" {
 		return false
 	}
 	return alphaRE.MatchString(trimmed)
+}
+
+func isVersionFooterLine(trimmed, version string) bool {
+	if version == "" {
+		return false
+	}
+	return strings.HasPrefix(trimmed, version) || strings.HasSuffix(trimmed, version)
 }
 
 func validateRasterizedPages(root string) error {
