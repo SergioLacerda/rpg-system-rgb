@@ -433,7 +433,7 @@ thead {
 
 pre,
 code {
-  background: var(--rgb-pdf-code-bg) !important;
+  background: var(--rgb-pdf-code-bg);
   color: var(--rgb-pdf-text);
   font-family: var(--rgb-pdf-mono);
   hyphens: none;
@@ -448,7 +448,7 @@ code {
 }
 
 pre {
-  background: var(--rgb-paper-alt) !important;
+  background: var(--rgb-paper-alt);
   border: 0;
   border-bottom: 0.6pt solid var(--rgb-pdf-border);
   border-left: 2.5pt solid var(--rgb-pdf-text);
@@ -840,7 +840,8 @@ hr {
   padding: 2mm 3.4mm;
 }
 
-.book-page[id*="reference_sheets"] .book-callout__label {
+.book-page[id*="reference_sheets"] .book-callout__label,
+.book-page[id*="reference_sheets"] .book-callout.facet-b > .book-callout__label {
   color: var(--rgb-pdf-text);
 }
 
@@ -1220,4 +1221,96 @@ hr {
 
 :lang(pt-BR) .at-table::before {
   content: "Na mesa";
+}
+
+/* Vector SVG replacements for the flagship RGB Tactical Triangle ASCII blocks */
+#page-core-attributes > pre:first-of-type,
+#page-combat-combat_decision_model > pre:first-of-type {
+  background-color: var(--rgb-paper-alt);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  border: 0.6pt solid var(--rgb-rule-soft);
+  border-radius: 2pt;
+  color: transparent;
+  font-size: 0;
+  height: 54mm;
+  line-height: 0;
+  margin: 4mm 0 5mm;
+  padding: 2mm;
+}
+
+#page-core-attributes > pre:first-of-type code,
+#page-combat-combat_decision_model > pre:first-of-type code {
+  color: transparent;
+  font-size: 0;
+}
+
+#page-core-attributes > pre:first-of-type {
+  background-image: url("assets/rgb-triangle-core-en.svg");
+}
+
+:lang(pt-BR) #page-core-attributes > pre:first-of-type {
+  background-image: url("assets/rgb-triangle-core-pt-br.svg");
+}
+
+#page-combat-combat_decision_model > pre:first-of-type {
+  background-image: url("assets/rgb-triangle-combat-en.svg");
+}
+
+:lang(pt-BR) #page-combat-combat_decision_model > pre:first-of-type {
+  background-image: url("assets/rgb-triangle-combat-pt-br.svg");
+}
+
+/* Semantic R/G/B vector color coding in core tables and lists (paired with letter labels) */
+#page-reference-reference_sheets .ilx-table:nth-of-type(1) tbody tr:nth-child(1) td:first-child,
+#page-index .ilx-table:first-of-type tbody tr:nth-child(1) td:first-child,
+#page-reference-reference_sheets .ilx-table:nth-of-type(3) tbody tr:nth-child(4) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(7) td:nth-child(2) {
+  color: var(--rgb-r-ink);
+  font-family: var(--rgb-pdf-mono);
+  font-weight: 700;
+}
+
+#page-reference-reference_sheets .ilx-table:nth-of-type(1) tbody tr:nth-child(2) td:first-child,
+#page-index .ilx-table:first-of-type tbody tr:nth-child(2) td:first-child,
+#page-reference-reference_sheets .ilx-table:nth-of-type(3) tbody tr:nth-child(1) td:nth-child(2),
+#page-reference-reference_sheets .ilx-table:nth-of-type(3) tbody tr:nth-child(2) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(1) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(2) td:nth-child(2) {
+  color: var(--rgb-g-ink);
+  font-family: var(--rgb-pdf-mono);
+  font-weight: 700;
+}
+
+#page-reference-reference_sheets .ilx-table:nth-of-type(1) tbody tr:nth-child(3) td:first-child,
+#page-index .ilx-table:first-of-type tbody tr:nth-child(3) td:first-child,
+#page-reference-reference_sheets .ilx-table:nth-of-type(3) tbody tr:nth-child(3) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(3) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(5) td:nth-child(2),
+#page-combat-attack_and_defense .ilx-table:nth-of-type(2) tbody tr:nth-child(6) td:nth-child(2) {
+  color: var(--rgb-b-ink);
+  font-family: var(--rgb-pdf-mono);
+  font-weight: 700;
+}
+
+#page-reference-reference_sheets .ilx-table:nth-of-type(2) tbody td:first-child,
+#page-combat-attack_and_defense .ilx-table:nth-of-type(1) tbody td:first-child {
+  font-family: var(--rgb-pdf-mono);
+  font-weight: 700;
+}
+
+#page-core-attributes > ul:first-of-type li:nth-child(1) strong:first-child,
+#page-glossary > ul:first-of-type li:nth-child(1) strong:first-child {
+  color: var(--rgb-r-ink);
+}
+
+#page-core-attributes > ul:first-of-type li:nth-child(2) strong:first-child,
+#page-glossary > ul:first-of-type li:nth-child(2) strong:first-child {
+  color: var(--rgb-g-ink);
+}
+
+#page-core-attributes > ul:first-of-type li:nth-child(3) strong:first-child,
+#page-glossary > ul:first-of-type li:nth-child(3) strong:first-child {
+  color: var(--rgb-b-ink);
 }

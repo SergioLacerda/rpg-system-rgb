@@ -36,6 +36,7 @@ mkdir -p "${work_dir}/kit" "${work_dir}/styles" "${out_dir}"
 
 bash "${repo_root}/scripts/ci/fetch-illusionist-kit.sh" "${work_dir}/kit"
 cp "${repo_root}/docs/styles/rgb-pdf.css" "${work_dir}/styles/rgb-pdf.css"
+cp -R "${repo_root}/docs/styles/assets" "${work_dir}/styles/assets"
 cp -R "${script_dir}/fonts" "${work_dir}/fonts"
 
 # Default to the hash-verified local .venv; only use system weasyprint when
