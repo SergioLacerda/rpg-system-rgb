@@ -1568,7 +1568,7 @@ Equipment Data
    ├─ Weapons
 ```
 
-# Design Consequences
+## Design Consequences
 
 This layered architecture produces several advantages.
 

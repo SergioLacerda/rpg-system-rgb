@@ -5,7 +5,7 @@
   "name": "rgb-system-core-v2-v2.0-release-artifacts",
   "documentNamespace": "https://github.com/SergioLacerda/rpg-system-rgb/releases/v2.0/sbom",
   "creationInfo": {
-    "created": "2026-12-06T00:44:11Z",
+    "created": "2026-12-06T01:39:41Z",
     "creators": [
       "Tool: cmd/rgb release supply-chain"
     ]
@@ -17,7 +17,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c1641860b9f4b2208f2308ed20e7d6027413c9e233b1e0ee4c2cabe79ed77b8e"
+          "checksumValue": "626acd94adeeb0715b4ff8600aa026f814fa2a71f15e881ba4c5b9da96685276"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c1641860b9f4b2208f2308ed20e7d6027413c9e233b1e0ee4c2cabe79ed77b8e"
+          "checksumValue": "626acd94adeeb0715b4ff8600aa026f814fa2a71f15e881ba4c5b9da96685276"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "305419240c9f2f60c7d963afb57601537e265e98ac59c0e2200ed2cbb7c22eed"
+          "checksumValue": "6b01671c92fdd73904ed4416914deb1cfd9fbc02d44034f017a89910bd3b1ad8"
         }
       ]
     },
@@ -47,7 +47,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "305419240c9f2f60c7d963afb57601537e265e98ac59c0e2200ed2cbb7c22eed"
+          "checksumValue": "6b01671c92fdd73904ed4416914deb1cfd9fbc02d44034f017a89910bd3b1ad8"
         }
       ]
     },
@@ -57,7 +57,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1e35020200ae0a1eff6d1b4223479a98694a2814f37bc19a60b6fb1581bdcad5"
+          "checksumValue": "190301c9f25211499934acfd8155a26575b84dd88449ac263462844c996cecdb"
         }
       ]
     },
@@ -67,7 +67,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4124edd38f27761214ad7e3dd4525da2a810e608fdee7b12ba2c576c3225bd4d"
+          "checksumValue": "51ef2104e9e653ccca4589a9bfa6cefad15ad91e69571f9a38fac65dd697d4d2"
         }
       ]
     },
@@ -77,7 +77,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d4d79958dfb46147a1adb553cf744c4bcda92c16ad788e119adc2245dfdda9d1"
+          "checksumValue": "0b50dd12f7009b653ba1f8df89bb581590173ba0396e55780c15ff220e560b47"
         }
       ]
     },
@@ -87,7 +87,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "40ac56ec0c16b5060bf7bd02e17f77d4aff0026938e91d0afafdb34aaeeab1bb"
+          "checksumValue": "b84b462b9c643a823daa8cd885802bbfe939c8dc6723cd4fad7fbc60857348ab"
         }
       ]
     }
