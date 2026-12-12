@@ -25,7 +25,7 @@ Toda resolução mecânica do jogo passa pelos três vetores R/G/B em vez de sub
 - **Na mesa:** consulta rápida mid-session em livro A4 impresso frente-e-verso (abertura de capítulos em página ímpar/recto, sumário, folhas de referência e índice remissivo) ou PDF em tablet/desktop.
 - **Na web:** leitura e busca na Library bilíngue (`pt-br` e `en`) publicada em GitHub Pages (`https://sergiolacerda.github.io/rpg-system-rgb/`).
 - **Em agentes de IA:** consumo estruturado via skills `rgb-specialist` (consulta canônica de regras) e `rgb-maker` (estruturação de campanhas/histórias).
-- **Pipeline de publicação:** Go 1.27.4 (zero dependências externas no módulo Go), kit pinado do Illusionist (`tools/illusionist-kit.env`) para site e `print` (`book.html`), e WeasyPrint 62.3 (14 pacotes com hash / `Containerfile` pinado) para renderização A4.
+- **Pipeline de publicação:** Go 1.27.5 (zero dependências externas no módulo Go), kit pinado do Illusionist (`tools/illusionist-kit.env`) para site e `print` (`book.html`), e WeasyPrint 70.0 (13 pacotes com hash / `Containerfile` pinado) para renderização A4.
 
 ## Capabilities and Constraints
 

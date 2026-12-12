@@ -4,6 +4,11 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Toolchain refresh: Go 1.27.5, golangci-lint 2.16.0, govulncheck 1.11.0,
+  ShellCheck 0.12.0, `setup-go` 7.1.0 and `codeql-action` 4.39.6.
+- PDF authoring: WeasyPrint 70.0 on a Debian trixie base image, with
+  `libharfbuzz-subset0`. Published PDFs are unchanged until the next reviewed
+  PDF release. See the ADR-022 amendment.
 - Removed the in-repository Astro landing page (`web/`) after its migration to an
   external surface; publication staging now lives under `build/`
   (`build/library`, `build/downloads`). **Breaking:** default output paths of

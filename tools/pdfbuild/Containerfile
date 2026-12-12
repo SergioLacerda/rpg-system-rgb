@@ -4,7 +4,7 @@
 # Run:
 #   docker run --rm --platform=linux/amd64 -e GH_TOKEN -v "$PWD:/work" -w /work rgb-pdfbuild:v1 \
 #     tools/pdfbuild/build-pdf.sh en v2.0
-FROM --platform=linux/amd64 python:3.13-slim-bookworm@sha256:1284ed9f6807edb3fb05db99bce501971395b964ea445bc6d19d4eb5712ffeb6
+FROM --platform=linux/amd64 python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PDFBUILD_USE_SYSTEM_WEASYPRINT=1 \
@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       git \
       libffi8 \
       libgdk-pixbuf-2.0-0 \
+      libharfbuzz-subset0 \
       libharfbuzz0b \
       libpango-1.0-0 \
       libpangoft2-1.0-0 \

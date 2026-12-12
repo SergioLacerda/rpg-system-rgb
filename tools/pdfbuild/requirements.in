@@ -1,6 +1,5 @@
 # Source of truth for tools/pdfbuild/requirements.txt (ADR-022: WeasyPrint CLI only,
-# 14 pinned packages with hashes). Regenerate with:
-#   source .venv/bin/activate && pip install pip-tools && \
-#   pip-compile --generate-hashes --no-index --output-file=requirements.txt requirements.in
-weasyprint==62.3
-pydyf==0.10.0
+# hash-pinned packages). Regenerate with:
+#   uvx --from pip-tools==7.7.0 pip-compile --generate-hashes --no-emit-index-url \
+#     --output-file=requirements.txt requirements.in
+weasyprint==70.0
