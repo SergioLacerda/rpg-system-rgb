@@ -49,7 +49,7 @@ rules, tactical combat, modular design, and adaptable worlds.
 
 ## Development
 
-**Prerequisites:** Go 1.27.4 or newer.
+**Prerequisites:** Go 1.27.5 or newer.
 
 ```bash
 git clone https://github.com/SergioLacerda/rpg-system-rgb.git

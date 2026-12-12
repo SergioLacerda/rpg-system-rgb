@@ -241,3 +241,15 @@ Accepted costs:
   Markdown and navigation engine next to Illusionist's.
 - **Pandoc, Typst or LaTeX.** Different layout model; cover, callouts and
   typography would have to be redone and parity could not be measured.
+
+## Amendment (2026-12-12): Authoring Toolchain Upgrade
+
+Supersedes the exact versions listed in section 2; the pinning policy stands.
+
+- WeasyPrint 62.3 to 70.0, with its runtime dependencies re-locked (13
+  packages: `html5lib` and `six` are replaced by `tinyhtml5`).
+- Container base moves to `python:3.14-slim-trixie` (digest-pinned) and adds
+  `libharfbuzz-subset0`.
+- All-pages raster comparison against the published v2.0 PDFs: 107 pages in
+  both locales before and after; minor line and page-break reflow on a few
+  pages.

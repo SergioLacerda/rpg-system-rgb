@@ -18,6 +18,9 @@ make docs-pdf \
   PDF_SRC_PT_BR=tools/pdfbuild/out/rgb-system-core-v2.0-pt-br.pdf
 ```
 
-For reproducible rendering (pinned Python, WeasyPrint 62.3 + 14 hashed
+For reproducible rendering (pinned Python, WeasyPrint 70.0 + 13 hashed
 packages, Pango, HarfBuzz, fontconfig, and Poppler on `linux/amd64`), use
 `tools/pdfbuild/Containerfile`.
+
+After `requirements.txt` changes, remove `tools/pdfbuild/.venv`: the build
+script reuses an existing virtualenv.

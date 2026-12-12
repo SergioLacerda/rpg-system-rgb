@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV := 1
 export MSYS2_ARG_CONV_EXCL := *
 
 GO ?= go
-GO_VERSION ?= 1.27.4
+GO_VERSION ?= 1.27.5
 export GOTOOLCHAIN ?= go$(GO_VERSION)
 
 ifeq ($(OS),Windows_NT)
@@ -27,16 +27,16 @@ GOPATH_BIN := $(subst \,/,$(shell GOTOOLCHAIN=local $(GO) env GOPATH 2>/dev/null
 export GOPATH_BIN
 endif
 
-GOLANGCI_VERSION ?= v2.14.0
+GOLANGCI_VERSION ?= v2.16.0
 GO_FILE_SIZE_LIMIT ?= 200
 ifeq ($(origin GOLANGCI), undefined)
 GOLANGCI := $(shell command -v golangci-lint 2>/dev/null || printf '%s' "$(GOPATH_BIN)/golangci-lint$(BIN_EXT)")
 export GOLANGCI
 endif
 
-GOVULNCHECK_VERSION ?= v1.9.0
+GOVULNCHECK_VERSION ?= v1.11.0
 ACTIONLINT_VERSION ?= 1.7.12
-SHELLCHECK_VERSION ?= 0.11.0
+SHELLCHECK_VERSION ?= 0.12.0
 TOOLS_DIR ?= /tmp/rgb-system-tools
 TOOLS_BIN_DIR := $(TOOLS_DIR)/bin
 ACTIONLINT ?= $(TOOLS_BIN_DIR)/actionlint$(BIN_EXT)
