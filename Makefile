@@ -17,10 +17,14 @@ endif
 export BIN_EXT
 
 ifeq ($(origin GOCACHE), undefined)
-GOCACHE := /tmp/go-cache
+GOCACHE := $(CURDIR)/tmp/rpg-system-rgb/go-build
 export GOCACHE
 endif
-GOENV := GOCACHE=$(GOCACHE)
+ifeq ($(origin GOLANGCI_LINT_CACHE), undefined)
+GOLANGCI_LINT_CACHE := $(CURDIR)/tmp/rpg-system-rgb/golangci-lint
+export GOLANGCI_LINT_CACHE
+endif
+GOENV := GOCACHE=$(GOCACHE) GOLANGCI_LINT_CACHE=$(GOLANGCI_LINT_CACHE)
 
 ifeq ($(origin GOPATH_BIN), undefined)
 GOPATH_BIN := $(subst \,/,$(shell GOTOOLCHAIN=local $(GO) env GOPATH 2>/dev/null))/bin
@@ -37,7 +41,7 @@ endif
 GOVULNCHECK_VERSION ?= v1.11.0
 ACTIONLINT_VERSION ?= 1.7.12
 SHELLCHECK_VERSION ?= 0.12.0
-TOOLS_DIR ?= /tmp/rgb-system-tools
+TOOLS_DIR ?= $(CURDIR)/tmp/rpg-system-rgb/tools
 TOOLS_BIN_DIR := $(TOOLS_DIR)/bin
 ACTIONLINT ?= $(TOOLS_BIN_DIR)/actionlint$(BIN_EXT)
 SHELLCHECK ?= $(TOOLS_BIN_DIR)/shellcheck$(BIN_EXT)
@@ -79,7 +83,7 @@ CLI_COVER_THRESHOLD ?= 90
 TOOLING_CLI_COVER_THRESHOLD ?= 90
 SKILLPKG_COVER_THRESHOLD ?= 90
 
-.PHONY: help install review-structure public-artifact-check check-go check-hygiene check-fast check release-check FORCE
+.PHONY: help install clean-cache review-structure public-artifact-check check-go check-hygiene check-fast check release-check FORCE
 
 .DEFAULT_GOAL := help
 
@@ -94,6 +98,9 @@ help: FORCE ## List available targets
 	  $(MAKEFILE_LIST)
 
 install: tools-install FORCE ## Install pinned local validation tools
+
+clean-cache: FORCE ## Remove local execution caches for this project
+	rm -rf tmp/rpg-system-rgb
 
 include make/go.mk
 include make/docs.mk

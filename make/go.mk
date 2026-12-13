@@ -28,8 +28,9 @@ test-arch: FORCE ## Run architecture tests
 	$(GOENV) $(GO) test ./tests/architecture/ -v
 
 cover: FORCE ## Generate and print Go coverage summary
-	$(GOENV) $(GO) test ./... -coverprofile=/tmp/rgb-coverage.out
-	$(GOENV) $(GO) tool cover -func=/tmp/rgb-coverage.out | tail -5
+	@mkdir -p tmp/rpg-system-rgb
+	$(GOENV) $(GO) test ./... -coverprofile=$(CURDIR)/tmp/rpg-system-rgb/coverage.out
+	$(GOENV) $(GO) tool cover -func=$(CURDIR)/tmp/rpg-system-rgb/coverage.out | tail -5
 
 cover-check: FORCE ## Enforce per-package Go coverage floors
 	COMPONENTS_COVER_THRESHOLD="$(COMPONENTS_COVER_THRESHOLD)" \
@@ -55,13 +56,12 @@ coverage-inventory: FORCE ## Report advanced coverage counts (mutation, golden, 
 vet: FORCE ## Run go vet
 	$(GOENV) $(GO) vet ./...
 
-lint: FORCE ## Run golangci-lint, falling back to go vet when unavailable
+lint: FORCE ## Run golangci-lint
 	@if [ -x "$(GOLANGCI)" ]; then \
 		$(GOENV) "$(GOLANGCI)" run ./...; \
 	else \
-		echo "lint not verified: golangci-lint not found; running go vet only"; \
-		echo "install: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)"; \
-		$(GOENV) $(GO) vet ./...; \
+		echo "golangci-lint not found at $(GOLANGCI); install: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)" >&2; \
+		exit 1; \
 	fi
 
 lint-fix: FORCE ## Auto-fix Go lint issues (golangci-lint --fix)
