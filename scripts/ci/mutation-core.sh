@@ -13,6 +13,9 @@ copy_worktree() {
   mkdir -p "${target}"
   find . \
     -path './.git' -prune -o \
+    -path './tmp' -prune -o \
+    -path './.pdfbuild' -prune -o \
+    -path './tools/pdfbuild/.venv' -prune -o \
     -type f -print | tar -cf - -T - | tar -xf - -C "${target}"
 }
 
