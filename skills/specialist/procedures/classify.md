@@ -36,7 +36,7 @@ in and swings a greatsword" or "the scout ducks behind cover").
 Action: <restated action>
 Classification: <Press|Reposition|Sustain> (<vector>) | <multiple candidates> | "none (non-mechanical)"
 Cited: <core.action.* id> (<source_path>)
-Disclosures: <draft | stale | needs_review | localized | generated, or "none (canonical en)">
+Disclosures: <flags per citation-gated, or "none (canonical en)">
 ```
 
 ## Worked Example

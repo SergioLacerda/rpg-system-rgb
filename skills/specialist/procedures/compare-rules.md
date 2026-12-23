@@ -33,7 +33,7 @@ A: <id> (<kind>) — <one-line summary>
 B: <id> (<kind>) — <one-line summary>
 Relationship: <depends_on | clarifies | sequence | "no declared relationship">
 Cited: <both ids and their source_paths>
-Disclosures: <draft | stale | needs_review | localized | generated, or "none (canonical en)">
+Disclosures: <flags per citation-gated, or "none (canonical en)">
 ```
 
 ## Worked Example
