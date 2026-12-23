@@ -161,4 +161,7 @@ func TestProcessMakerBatchSuccessAndIndexErrors(t *testing.T) {
 	if err != nil || !strings.Contains(summary, "00_BOOT_PROMPT.md") {
 		t.Fatalf("ExportMakerChatPack failed: err=%v out=%s", err, summary)
 	}
+	if _, err := ExportMakerChatPack(goodWS, filepath.Join(goodWS, "packages", "good.json")); err == nil {
+		t.Fatal("expected ExportMakerChatPack with file-as-outDir to fail")
+	}
 }

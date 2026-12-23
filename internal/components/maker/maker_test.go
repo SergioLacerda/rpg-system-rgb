@@ -1395,3 +1395,85 @@ func TestExportChatPackAndSummary(t *testing.T) {
 		t.Fatal("expected read-only target file to fail")
 	}
 }
+
+func TestExportChatPackPTBRLosslessAndBatchSeams(t *testing.T) {
+	batch := BatchInput{
+		ReportID:   "aurora-test",
+		InputBatch: []string{"sources/text/canon.md", "sources/images/stormy.png"},
+		EntityPackages: []EntityPackage{
+			{
+				ID:         "other-world",
+				EntityType: "other",
+				Status:     "draft",
+				SourceRefs: []string{"sources/text/canon.md"},
+				ExplicitFacts: []ExplicitFact{
+					{Field: "resumo", Value: "Campanha de investigação sobre facção e habilidade.", SourceRef: "sources/text/canon.md"},
+				},
+				CanonicalDeps: []string{"core.vector.r"},
+			},
+			{
+				ID:            "npc-stormy",
+				EntityType:    "npc",
+				Status:        "draft",
+				SourceRefs:    []string{"sources/text/canon.md"},
+				ExplicitFacts: []ExplicitFact{{Field: "papel", Value: "Agente de campo da campanha.", SourceRef: "sources/text/canon.md"}},
+				Variants:      []EntityVariant{{Label: "Reboot 2032", SourceRef: "sources/text/canon.md", Summary: "Linha ativa 2032"}},
+				Conflicts:     []string{"conflict-blue"},
+			},
+			{
+				ID:            "npc-hammer",
+				EntityType:    "npc",
+				Status:        "draft",
+				SourceRefs:    []string{"sources/text/canon.md"},
+				ExplicitFacts: []ExplicitFact{{Field: "dossie", Value: "Rank #1 Herói (FUTURO_NAO_DATADO).", SourceRef: "sources/text/canon.md"}},
+			},
+		},
+		ConflictReports: []ConflictReport{
+			{
+				ID:             "conflict-blue",
+				Status:         "draft",
+				Field:          "blue_trauma",
+				LinkedEntity:   "npc-stormy",
+				Claims:         []Claim{{Value: "A", SourceRef: "sources/text/canon.md", SourceKind: "text"}, {Value: "B", SourceRef: "sources/text/canon.md", SourceKind: "text"}},
+				Resolution:     "resolved_by_user",
+				ResolutionNote: "Adotado B.",
+			},
+		},
+		VisualObservations: []VisualObservation{
+			{
+				ID:                   "vis-stormy",
+				Status:               "draft",
+				SourceRef:            "sources/images/stormy.png",
+				LinkedEntity:         "npc-stormy",
+				NonAuthoritativeNote: "visual only",
+				AppearanceFacts: []AppearanceFact{
+					{Field: "silhueta", Value: "casaco tático escuro", Confidence: "high"},
+					{Field: "paleta", Value: "grafite e azul", Confidence: "high"},
+				},
+			},
+		},
+	}
+
+	outDir := filepath.Join(t.TempDir(), "chat-pt")
+	if _, err := ExportChatPack(batch, outDir); err != nil {
+		t.Fatalf("ExportChatPack PT-BR failed: %v", err)
+	}
+	boot, _ := os.ReadFile(filepath.Join(outDir, "00_BOOT_PROMPT.md"))
+	core, _ := os.ReadFile(filepath.Join(outDir, "01_CORE_AND_RULES.md"))
+	cast, _ := os.ReadFile(filepath.Join(outDir, "02_CAST_AND_FACTIONS.md"))
+	if !strings.Contains(string(boot), "Restrições Operacionais") {
+		t.Fatalf("expected PT-BR boot prompt headings, got:\n%s", string(boot))
+	}
+	if !strings.Contains(string(core), "Decisões Resolvidas") || !strings.Contains(string(core), "core.vector.r") {
+		t.Fatalf("expected resolved decisions and canonical_dependencies in 01_CORE_AND_RULES.md:\n%s", string(core))
+	}
+	if !strings.Contains(string(cast), "paleta: grafite e azul") || !strings.Contains(string(cast), "Reboot 2032") || !strings.Contains(string(cast), "Futuro Não Datado") {
+		t.Fatalf("expected all appearance facts, variants, and era grouping in 02_CAST_AND_FACTIONS.md:\n%s", string(cast))
+	}
+
+	// Reject explicit_facts citing an image source (text-over-image via RoutedInputs).
+	badJSON := `{"report_id":"r1","input_batch":["img.png"],"entity_packages":[{"id":"npc-x","entity_type":"npc","status":"draft","source_refs":["img.png"],"explicit_facts":[{"field":"role","value":"spy","source_ref":"img.png"}]}]}`
+	if _, err := ProcessBatch([]byte(badJSON), nil); err == nil || !strings.Contains(err.Error(), "text-over-image") {
+		t.Fatalf("expected text-over-image error for image explicit_fact, got: %v", err)
+	}
+}

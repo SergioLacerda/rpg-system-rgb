@@ -1,7 +1,6 @@
 package app
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -49,8 +48,9 @@ func MakerWorkspaceStats(dir string) (string, error) {
 	return maker.RenderWorkspaceStats(stats), nil
 }
 
-// ExportMakerChatPack locates the batch JSON inside workspaceDir/packages/,
-// generates compact chat-loading Markdown files under outDir, and returns a summary.
+// ExportMakerChatPack locates and validates the batch JSON inside
+// workspaceDir/packages/, generates compact chat-loading Markdown files under
+// outDir, and returns a summary.
 func ExportMakerChatPack(workspaceDir, outDir string) (string, error) {
 	batchPath, err := findWorkspaceBatchJSON(workspaceDir)
 	if err != nil {
@@ -60,11 +60,11 @@ func ExportMakerChatPack(workspaceDir, outDir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var batch maker.BatchInput
-	if err := json.Unmarshal(raw, &batch); err != nil {
-		return "", fmt.Errorf("invalid maker batch JSON %q: %w", batchPath, err)
+	processed, err := maker.ProcessBatch(raw, nil)
+	if err != nil {
+		return "", fmt.Errorf("invalid maker batch %q: %w", batchPath, err)
 	}
-	res, err := maker.ExportChatPack(batch, outDir)
+	res, err := maker.ExportChatPack(processed.Input, outDir)
 	if err != nil {
 		return "", err
 	}

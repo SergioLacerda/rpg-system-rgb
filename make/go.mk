@@ -6,7 +6,7 @@ fmt: FORCE ## Format Go code
 	$(GOENV) $(GO) fmt ./...
 
 fmt-check: FORCE ## Check Go formatting without modifying files
-	@go_files=$$(git ls-files '*.go' 2>/dev/null || find . -path './.git' -prune -o -type f -name '*.go' -print); \
+	@go_files=$$(git ls-files '*.go' 2>/dev/null | while IFS= read -r f; do [ -f "$$f" ] && printf '%s\n' "$$f"; done || find . -path './.git' -prune -o -type f -name '*.go' -print); \
 	if [ -z "$$go_files" ]; then exit 0; fi; \
 	unformatted=$$(printf '%s\n' "$$go_files" | xargs gofmt -l); \
 	if [ -n "$$unformatted" ]; then \
