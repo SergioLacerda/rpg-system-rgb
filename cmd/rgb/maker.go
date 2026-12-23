@@ -56,12 +56,18 @@ func runMakerStats(args []string) error {
 	return nil
 }
 
+type makerExportOptions struct {
+	Dir               string
+	OutDir            string
+	ExcludeFutureCast bool
+}
+
 func runMakerExport(args []string) error {
-	dir, outDir, err := parseMakerExportFlags(args)
+	opts, err := parseMakerExportFlags(args)
 	if err != nil {
 		return err
 	}
-	out, err := app.ExportMakerChatPack(dir, outDir)
+	out, err := app.ExportMakerChatPackWithOptions(opts.Dir, opts.OutDir, "", opts.ExcludeFutureCast)
 	if err != nil {
 		return err
 	}
@@ -69,22 +75,23 @@ func runMakerExport(args []string) error {
 	return nil
 }
 
-func parseMakerExportFlags(args []string) (string, string, error) {
-	var dir, outDir string
+func parseMakerExportFlags(args []string) (makerExportOptions, error) {
+	var opts makerExportOptions
 	flags := flag.NewFlagSet("maker export", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	flags.StringVar(&dir, "dir", "", "path to Maker workspace directory")
-	flags.StringVar(&outDir, "out", "", "path to output chat-pack directory")
+	flags.StringVar(&opts.Dir, "dir", "", "path to Maker workspace directory")
+	flags.StringVar(&opts.OutDir, "out", "", "path to output chat-pack directory")
+	flags.BoolVar(&opts.ExcludeFutureCast, "exclude-future", false, "omit undated-future ranked NPC dossiers")
 	if err := flags.Parse(args); err != nil {
-		return "", "", err
+		return makerExportOptions{}, err
 	}
 	if flags.NArg() != 0 {
-		return "", "", fmt.Errorf("unexpected maker export arguments: %v", flags.Args())
+		return makerExportOptions{}, fmt.Errorf("unexpected maker export arguments: %v", flags.Args())
 	}
-	if dir == "" || outDir == "" {
-		return "", "", fmt.Errorf("maker export requires --dir and --out")
+	if opts.Dir == "" || opts.OutDir == "" {
+		return makerExportOptions{}, fmt.Errorf("maker export requires --dir and --out")
 	}
-	return dir, outDir, nil
+	return opts, nil
 }
 
 func parseMakerStatsFlags(args []string) (string, error) {

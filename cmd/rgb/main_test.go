@@ -332,14 +332,17 @@ func TestRunMakerSubcommands(t *testing.T) {
 		t.Fatal("expected maker stats with missing dir to fail")
 	}
 
-	if _, _, err := parseMakerExportFlags([]string{"--bad"}); err == nil {
+	if _, err := parseMakerExportFlags([]string{"--bad"}); err == nil {
 		t.Fatal("expected invalid maker export flag to fail")
 	}
-	if _, _, err := parseMakerExportFlags([]string{"--dir", dir, "--out", outDir, "extra"}); err == nil {
+	if _, err := parseMakerExportFlags([]string{"--dir", dir, "--out", outDir, "extra"}); err == nil {
 		t.Fatal("expected positional maker export argument to fail")
 	}
-	if _, _, err := parseMakerExportFlags([]string{"--dir", dir}); err == nil {
+	if _, err := parseMakerExportFlags([]string{"--dir", dir}); err == nil {
 		t.Fatal("expected missing --out to fail")
+	}
+	if opts, err := parseMakerExportFlags([]string{"--dir", dir, "--out", outDir, "--exclude-future"}); err != nil || !opts.ExcludeFutureCast {
+		t.Fatalf("expected --exclude-future flag to parse cleanly, got opts=%+v err=%v", opts, err)
 	}
 	if err := os.WriteFile(filepath.Join(outDir, "batch.json"), []byte(`{
 		"report_id": "report.cli",

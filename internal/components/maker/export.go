@@ -23,8 +23,10 @@ type ExportResult struct {
 
 // ExportOptions configures compact chat-pack compilation.
 // Locale may be "en", "pt-br", or "" (auto-detected from batch content).
+// ExcludeFutureCast omits undated-future ranked NPCs (FUTURO_NAO_DATADO).
 type ExportOptions struct {
-	Locale string
+	Locale            string
+	ExcludeFutureCast bool
 }
 
 type packLabels struct {
@@ -75,11 +77,26 @@ func ExportChatPackWithOptions(batch BatchInput, outDir string, opts ExportOptio
 
 	labels := resolvePackLabels(batch, opts.Locale)
 	visMap := indexVisualsByEntity(batch.VisualObservations)
-	byType := groupEntitiesByType(batch.EntityPackages)
+	pkgs := filterExportEntities(batch.EntityPackages, opts.ExcludeFutureCast)
+	byType := groupEntitiesByType(pkgs)
 	coreCast, futureCast := splitCastByEra(byType["npc"])
 
-	files := buildPackFiles(batch, byType, coreCast, futureCast, visMap, labels)
+	files := buildPackFiles(batch, pkgs, byType, coreCast, futureCast, visMap, labels)
 	return writePackFiles(outDir, files)
+}
+
+func filterExportEntities(pkgs []EntityPackage, excludeFuture bool) []EntityPackage {
+	if !excludeFuture {
+		return pkgs
+	}
+	out := make([]EntityPackage, 0, len(pkgs))
+	for _, p := range pkgs {
+		if p.EntityType == "npc" && isFutureRankedNPC(p) {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
 }
 
 type packFile struct {
@@ -89,6 +106,7 @@ type packFile struct {
 
 func buildPackFiles(
 	batch BatchInput,
+	pkgs []EntityPackage,
 	byType map[string][]EntityPackage,
 	coreCast, futureCast []EntityPackage,
 	visMap map[string][]VisualObservation,
@@ -96,7 +114,7 @@ func buildPackFiles(
 ) []packFile {
 	return []packFile{
 		{"00_BOOT_PROMPT.md", renderBootPrompt(batch.ReportID, labels)},
-		{"01_CORE_AND_RULES.md", renderCoreAndRules(byType["other"], batch, labels)},
+		{"01_CORE_AND_RULES.md", renderCoreAndRules(byType["other"], pkgs, batch.ConflictReports, labels)},
 		{"02_CAST_AND_FACTIONS.md", renderSectionPack(labels.castTitle, []entityGroup{
 			{labels.factionsTitle, byType["faction"]},
 			{labels.coreCastTitle, coreCast},
@@ -306,15 +324,15 @@ func renderBootPrompt(reportID string, labels packLabels) string {
 	return b.String()
 }
 
-func renderCoreAndRules(others []EntityPackage, batch BatchInput, labels packLabels) string {
+func renderCoreAndRules(others, all []EntityPackage, reports []ConflictReport, labels packLabels) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\n", labels.coreTitle)
 	writeCompactTOC(&b, others, labels.indexHeading)
 	for _, p := range others {
 		writeCompactEntity(&b, p, nil, labels)
 	}
-	writeResolvedDecisions(&b, batch.ConflictReports, labels.resolvedHeading)
-	writeOpenMysteries(&b, batch.EntityPackages, labels.mysteriesTitle)
+	writeResolvedDecisions(&b, reports, labels.resolvedHeading)
+	writeOpenMysteries(&b, all, labels.mysteriesTitle)
 	return b.String()
 }
 

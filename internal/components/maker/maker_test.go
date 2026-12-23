@@ -1477,3 +1477,35 @@ func TestExportChatPackPTBRLosslessAndBatchSeams(t *testing.T) {
 		t.Fatalf("expected text-over-image error for image explicit_fact, got: %v", err)
 	}
 }
+
+func TestExportExcludeFutureCastAndUndeclaredConflictSurfacing(t *testing.T) {
+	batch := BatchInput{
+		ReportID:   "aurora-filter",
+		InputBatch: []string{"a.md", "b.md"},
+		EntityPackages: []EntityPackage{
+			{
+				ID:            "npc-stormy",
+				EntityType:    "npc",
+				Status:        "draft",
+				SourceRefs:    []string{"a.md"},
+				ExplicitFacts: []ExplicitFact{{Field: "tier", Value: "SS", SourceRef: "a.md"}},
+			},
+			{
+				ID:            "npc-hammer",
+				EntityType:    "npc",
+				Status:        "draft",
+				SourceRefs:    []string{"a.md"},
+				ExplicitFacts: []ExplicitFact{{Field: "dossie", Value: "Rank #1 (FUTURO_NAO_DATADO)", SourceRef: "a.md"}},
+			},
+		},
+	}
+
+	filteredDir := filepath.Join(t.TempDir(), "filtered")
+	if _, err := ExportChatPackWithOptions(batch, filteredDir, ExportOptions{ExcludeFutureCast: true}); err != nil {
+		t.Fatalf("ExportChatPackWithOptions ExcludeFutureCast failed: %v", err)
+	}
+	castBytes, _ := os.ReadFile(filepath.Join(filteredDir, "02_CAST_AND_FACTIONS.md"))
+	if strings.Contains(string(castBytes), "npc-hammer") || !strings.Contains(string(castBytes), "npc-stormy") {
+		t.Fatalf("expected ExcludeFutureCast to keep npc-stormy and omit npc-hammer:\n%s", string(castBytes))
+	}
+}

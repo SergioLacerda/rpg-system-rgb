@@ -82,12 +82,13 @@ func hasClaimKind(claims []Claim, kind string) bool {
 // ValidateMakerReport checks a MakerReport against maker-report.schema.yaml.
 func ValidateMakerReport(r MakerReport) []error {
 	errs := validateMakerReportHeader(r)
-	errs = append(errs, validateReportStrings(r.ID, "input_batch", r.InputBatch)...)
+	prefix := fmt.Sprintf("maker report %q", r.ID)
+	errs = append(errs, validateNonEmptyList(prefix, "input_batch", r.InputBatch)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "entity_packages", r.EntityPackages)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "conflict_reports", r.ConflictReports)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "visual_observations", r.VisualObservations)...)
-	errs = append(errs, validateReportStrings(r.ID, "open_questions", r.OpenQuestions)...)
-	return append(errs, validateReportStrings(r.ID, "pending_decisions", r.PendingDecisions)...)
+	errs = append(errs, validateNonEmptyList(prefix, "open_questions", r.OpenQuestions)...)
+	return append(errs, validateNonEmptyList(prefix, "pending_decisions", r.PendingDecisions)...)
 }
 
 func validateMakerReportHeader(r MakerReport) []error {
@@ -103,16 +104,6 @@ func validateMakerReportHeader(r MakerReport) []error {
 	}
 	if r.EntityPackages == nil {
 		errs = append(errs, fmt.Errorf("maker report %q: entity_packages must not be nil (schema requires an explicit list, even when empty)", r.ID))
-	}
-	return errs
-}
-
-func validateReportStrings(reportID, field string, items []string) []error {
-	var errs []error
-	for i, item := range items {
-		if strings.TrimSpace(item) == "" {
-			errs = append(errs, fmt.Errorf("maker report %q: %s[%d] must not be empty", reportID, field, i))
-		}
 	}
 	return errs
 }

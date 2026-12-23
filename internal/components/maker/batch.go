@@ -23,20 +23,17 @@ type BatchInput struct {
 }
 
 // BatchResult holds the routed inputs, validated session report, original
-// parsed batch input, auto-detected cross-package conflicts, and combined
-// human-readable Markdown output.
+// parsed batch input, and combined human-readable Markdown output.
 type BatchResult struct {
-	Report            MakerReport      `json:"report"`
-	RoutedInputs      []InputRef       `json:"routed_inputs"`
-	DetectedConflicts []ConflictReport `json:"detected_conflicts,omitempty"`
-	Input             BatchInput       `json:"-"`
-	Markdown          string           `json:"markdown"`
+	Report       MakerReport `json:"report"`
+	RoutedInputs []InputRef  `json:"routed_inputs"`
+	Input        BatchInput  `json:"-"`
+	Markdown     string      `json:"markdown"`
 }
 
 // ProcessBatch routes raw inputs, validates all packages and source provenance
-// (plus canonical dependencies when index is provided), detects undeclared
-// cross-package fact conflicts, aggregates the MakerReport, and renders the
-// combined Markdown artifacts.
+// (plus canonical dependencies when index is provided), aggregates the
+// MakerReport, and renders the combined Markdown artifacts.
 func ProcessBatch(rawJSON []byte, index *components.SemanticIndex) (BatchResult, error) {
 	var in BatchInput
 	if err := json.Unmarshal(rawJSON, &in); err != nil {
@@ -56,11 +53,10 @@ func ProcessBatch(rawJSON []byte, index *components.SemanticIndex) (BatchResult,
 	}
 
 	return BatchResult{
-		Report:            report,
-		RoutedInputs:      routed,
-		DetectedConflicts: DiffEntityPackages(in.EntityPackages),
-		Input:             in,
-		Markdown:          renderBatchMarkdown(report, in),
+		Report:       report,
+		RoutedInputs: routed,
+		Input:        in,
+		Markdown:     renderBatchMarkdown(report, in),
 	}, nil
 }
 

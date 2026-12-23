@@ -52,6 +52,12 @@ func MakerWorkspaceStats(dir string) (string, error) {
 // workspaceDir/packages/, generates compact chat-loading Markdown files under
 // outDir, and returns a summary.
 func ExportMakerChatPack(workspaceDir, outDir string) (string, error) {
+	return ExportMakerChatPackWithOptions(workspaceDir, outDir, "", false)
+}
+
+// ExportMakerChatPackWithOptions validates the workspace batch JSON and
+// exports compact chat-loading Markdown files using locale and excludeFuture.
+func ExportMakerChatPackWithOptions(workspaceDir, outDir, locale string, excludeFuture bool) (string, error) {
 	batchPath, err := findWorkspaceBatchJSON(workspaceDir)
 	if err != nil {
 		return "", err
@@ -64,7 +70,10 @@ func ExportMakerChatPack(workspaceDir, outDir string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("invalid maker batch %q: %w", batchPath, err)
 	}
-	res, err := maker.ExportChatPack(processed.Input, outDir)
+	res, err := maker.ExportChatPackWithOptions(processed.Input, outDir, maker.ExportOptions{
+		Locale:            locale,
+		ExcludeFutureCast: excludeFuture,
+	})
 	if err != nil {
 		return "", err
 	}

@@ -41,11 +41,11 @@ func normalizeFieldName(s string) string {
 	return fieldNormalizer.Replace(strings.ToLower(strings.TrimSpace(s)))
 }
 
-func validateNonEmptyStrings(pkgID, field string, items []string) []error {
+func validateNonEmptyList(prefix, field string, items []string) []error {
 	var errs []error
 	for i, item := range items {
 		if strings.TrimSpace(item) == "" {
-			errs = append(errs, fmt.Errorf("entity package %q: %s[%d] must not be empty", pkgID, field, i))
+			errs = append(errs, fmt.Errorf("%s: %s[%d] must not be empty", prefix, field, i))
 		}
 	}
 	return errs
@@ -65,9 +65,10 @@ func toStringSet(items []string) map[string]bool {
 // non-empty explicit_facts, disjoint fields across layers, provenance integrity, and valid enums.
 func ValidateEntityPackage(p EntityPackage) []error {
 	errs := validateEntityHeader(p)
-	errs = append(errs, validateNonEmptyStrings(p.ID, "source_refs", p.SourceRefs)...)
-	errs = append(errs, validateNonEmptyStrings(p.ID, "conflicts", p.Conflicts)...)
-	errs = append(errs, validateNonEmptyStrings(p.ID, "canonical_dependencies", p.CanonicalDeps)...)
+	prefix := fmt.Sprintf("entity package %q", p.ID)
+	errs = append(errs, validateNonEmptyList(prefix, "source_refs", p.SourceRefs)...)
+	errs = append(errs, validateNonEmptyList(prefix, "conflicts", p.Conflicts)...)
+	errs = append(errs, validateNonEmptyList(prefix, "canonical_dependencies", p.CanonicalDeps)...)
 	sourceSet := toStringSet(p.SourceRefs)
 	seen := make(map[string]string)
 	errs = append(errs, validateExplicitFacts(p.ID, p.ExplicitFacts, sourceSet, seen)...)
