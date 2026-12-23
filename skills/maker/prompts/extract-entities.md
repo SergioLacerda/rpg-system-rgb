@@ -37,9 +37,3 @@ exclusively in the story's own sources.
 - Every reboot variant, `needs_review` entity, unlinked visual observation, and
   unresolved conflict is surfaced in `pending_decisions`.
 - Every referenced conflict and visual observation ID matches an emitted package.
-
-## Worked Example
-
-Read [`../examples/harbor-quartermaster.md`](../examples/harbor-quartermaster.md)
-only when checking how mixed text notes and an image sketch split across
-packages.
