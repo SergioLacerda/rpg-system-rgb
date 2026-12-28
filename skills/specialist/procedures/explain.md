@@ -19,16 +19,15 @@ A natural-language question, or a semantic ID directly (e.g.
    `projection_paths.markdown_en` (plus `markdown_pt_br` when answering in
    Portuguese) — read the source directly rather than relying on memory.
 4. Compose the answer strictly from those verified sources.
-5. Attach every semantic ID and `source_path` used, plus all applicable
-   status/locale disclosures (`draft`, `stale`, `needs_review`, `localized`,
-   `generated`) per `citation-gated`.
+5. Attach every semantic ID, `source_path`, and applicable disclosure per
+   `citation-gated`.
 
 ## Output Shape
 
 ```text
 Answer: <explanation, grounded in the cited unit(s)>
 Cited: <semantic id> (<source_path>)
-Disclosures: <draft | stale | needs_review | localized | generated, or "none (canonical en)">
+Disclosures: <flags per citation-gated, or "none (canonical en)">
 ```
 
 ## Worked Example

@@ -31,9 +31,9 @@ type BatchResult struct {
 	Markdown     string      `json:"markdown"`
 }
 
-// ProcessBatch routes raw inputs, validates all packages (and canonical
-// dependencies when index is provided), aggregates the MakerReport, and
-// renders the combined Markdown artifacts.
+// ProcessBatch routes raw inputs, validates all packages and source provenance
+// (plus canonical dependencies when index is provided), aggregates the
+// MakerReport, and renders the combined Markdown artifacts.
 func ProcessBatch(rawJSON []byte, index *components.SemanticIndex) (BatchResult, error) {
 	var in BatchInput
 	if err := json.Unmarshal(rawJSON, &in); err != nil {
@@ -42,6 +42,7 @@ func ProcessBatch(rawJSON []byte, index *components.SemanticIndex) (BatchResult,
 
 	routed, allErrs := RouteInputs(in.InputBatch)
 	allErrs = append(allErrs, validateBatchPackages(in, index)...)
+	allErrs = append(allErrs, validateRoutedSourceKinds(routed, in)...)
 
 	report, aggErrs := AggregateMakerReport(AggregateInput(in))
 	allErrs = append(allErrs, aggErrs...)
@@ -57,6 +58,29 @@ func ProcessBatch(rawJSON []byte, index *components.SemanticIndex) (BatchResult,
 		Input:        in,
 		Markdown:     renderBatchMarkdown(report, in),
 	}, nil
+}
+
+func validateRoutedSourceKinds(routed []InputRef, in BatchInput) []error {
+	byRaw := make(map[string]InputType, len(routed))
+	for _, ref := range routed {
+		byRaw[ref.Raw] = ref.Type
+	}
+	var errs []error
+	for _, p := range in.EntityPackages {
+		for _, f := range p.ExplicitFacts {
+			if sourceKindOf(f.SourceRef, byRaw) == InputTypeImage {
+				errs = append(errs, fmt.Errorf("entity package %q: explicit_facts field %q cannot cite image source %q (text-over-image)", p.ID, f.Field, f.SourceRef))
+			}
+		}
+	}
+	return errs
+}
+
+func sourceKindOf(ref string, byRaw map[string]InputType) InputType {
+	if kind, ok := byRaw[ref]; ok {
+		return kind
+	}
+	return detectType(ref)
 }
 
 // WriteBatchFiles writes maker-report.md and individual Markdown files under

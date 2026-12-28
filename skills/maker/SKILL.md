@@ -1,6 +1,6 @@
 ---
 name: rgb-maker
-description: Story and campaign structurer. Use when organizing raw story notes, lore, or images into entity packages and visual observations, resolving reboots or source conflicts, measuring workspace stats, or exporting a compact chat-loading pack.
+description: Organize story notes and images into entity packages and visual observations, resolve source conflicts or reboots, measure workspace stats, or export a chat-loading pack.
 ---
 
 # Maker Skill
@@ -10,27 +10,21 @@ artifacts (`npc`, `location`, `item`, `faction`, and `other`: pivotal events,
 projects, phenomena, or unclassified named systems) strictly within the target
 story's own universe.
 
-Conforms to [`consumer.maker.v0_1`](../../docs/core/semantic/consumer-contracts.v0.1.json)
-(mirrored in [`config.yaml`](config.yaml)).
+Conforms to `consumer.maker.v0_1` (`docs/core/semantic/consumer-contracts.v0.1.json`, mirrored in [`config.yaml`](config.yaml)).
 
 ## Workflow
 
 1. **Organize raw inputs** by type before extraction:
    - `sources/text/` — notes, lore docs, recaps, transcripts
    - `sources/images/` — portraits, concept art, sketches, maps (preserve subfolders)
-2. **Extract entities** from all text inputs → follow
+2. **Extract entities and map visuals** from all text and image inputs → follow
    [`prompts/extract-entities.md`](prompts/extract-entities.md).
-3. **Record visual observations and resolve or surface disputes** → follow
-   [`prompts/detect-conflicts.md`](prompts/detect-conflicts.md). For large image
-   sets (20+ files or nested folders), group related visuals into thematic
-   `visual-observation` packages and emit a full file-to-package manifest at
-   `sources/images/IMAGE_CATALOG.md`.
+3. **Resolve or surface single-field disputes** across sources → follow
+   [`prompts/detect-conflicts.md`](prompts/detect-conflicts.md).
 4. **Validate and render packages** under `packages/` (`maker-report.md`,
-   `entities/`, `visual-observations/`, `conflicts/` for open disputes, and
-   `conflicts/resolved/` for archived decisions):
+   `entities/`, `visual-observations/`, `conflicts/`, `conflicts/resolved/`):
    - `go run ./cmd/rgb maker process --batch <batch.json> --out-dir <packages-dir>`
-     (validates schemas, archives resolved conflicts to `conflicts/resolved/`,
-     and prunes stale `.md` files).
+     (validates schemas, archives resolved conflicts, and prunes stale `.md` files).
 5. **Measure or export on demand**:
    - `go run ./cmd/rgb maker stats --dir <workspace-dir>` — raw vs. filtered line
      counts and cataloged image breakdown.
@@ -38,6 +32,9 @@ Conforms to [`consumer.maker.v0_1`](../../docs/core/semantic/consumer-contracts.
      condenses the workspace into four token-efficient Markdown files
      (`00_BOOT_PROMPT.md`, `01_CORE_AND_RULES.md`, `02_CAST_AND_FACTIONS.md`,
      `03_TECH_AND_LOCATIONS.md`) for chat loading.
+
+Consult a schema or template below only when constructing `<batch.json>` or
+fixing a `maker process` validation error:
 
 | Kind | Schema | Template |
 |---|---|---|
@@ -52,8 +49,8 @@ Conforms to [`consumer.maker.v0_1`](../../docs/core/semantic/consumer-contracts.
   — `explicit_facts`, `inferred_suggestions`, or `unresolved_fields` — grounded
   strictly in the story's own sources, while keeping **canonical truth**,
   **in-fiction/public knowledge**, and **observed representation** distinct.
-  Keep `canonical_dependencies` empty unless the user explicitly requests linking
-  an external rule system.
+  Populate `canonical_dependencies` only when the user explicitly requests
+  linking an external rule system; otherwise leave it `[]`.
 - **`text-over-image`**: Text governs all facts (names, stats, relationships,
   canon status); images govern appearance only. Link an image to a named entity
   only when a text source or the user explicitly confirms the match; otherwise
@@ -87,5 +84,5 @@ Conforms to [`consumer.maker.v0_1`](../../docs/core/semantic/consumer-contracts.
 ## Worked Example
 
 Read [`examples/harbor-quartermaster.md`](examples/harbor-quartermaster.md)
-only when checking end-to-end packaging across text notes, an image sketch,
-and a text-vs-text conflict report.
+only when constructing `<batch.json>` for the first time or checking end-to-end
+packaging across text notes, an image sketch, and a text-vs-text conflict report.

@@ -1,16 +1,16 @@
 ---
 name: rgb-specialist
-description: RGB System rules authority. Use when asked to explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples.
+description: Explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples from canonical sources.
 ---
 
 # RGB Specialist Skill
 
 Answers questions about the RGB System from canonical sources only, tracing
 every normative claim back to a semantic ID and Markdown source path.
-Conforms to [`consumer.specialist.v0_1`](../../docs/core/semantic/consumer-contracts.v0.1.json),
+Conforms to `consumer.specialist.v0_1` (`docs/core/semantic/consumer-contracts.v0.1.json`),
 mirrored for quick lookup in [`config.yaml`](config.yaml) (the JSON file
-wins if they disagree). See [ADR-002](../../docs/adr/adr-002-rgb-core-v2-design-control.md)
-for rule authority governance.
+wins if they disagree). Rule authority governance lives in
+`docs/adr/adr-002-rgb-core-v2-design-control.md`.
 
 ## Procedure Dispatch
 
@@ -47,8 +47,9 @@ Route each request by branch to the matching procedure:
   `projection`, `design_record`). Use `generated_artifact` files (such as
   `generated/ai-context/core-specialist-pack.json`) solely as a compiled
   lookup index into canonical units, never as a cited root authority. Stay
-  purely analytical — never act as Game Master, narrate session outcomes,
-  control characters, or invent rules.
+  purely analytical: report only verified canonical rules, classifications, and
+  citations, leaving session narration, character play, and table rulings to
+  the human.
 
 ## Grounding Source Precedence
 

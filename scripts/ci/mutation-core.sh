@@ -13,6 +13,8 @@ copy_worktree() {
   mkdir -p "${target}"
   find . \
     -path './.git' -prune -o \
+    -path './.analysis' -prune -o \
+    -path './.strategist' -prune -o \
     -path './tmp' -prune -o \
     -path './.pdfbuild' -prune -o \
     -path './tools/pdfbuild/.venv' -prune -o \

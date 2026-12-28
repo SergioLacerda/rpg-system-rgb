@@ -18,20 +18,12 @@ Record and classify single-field disagreements between two or more sources
    - Text vs. text, image vs. image, or appearance disputes → keep
      `resolution: unresolved` for the user regardless of recency or detail level.
 4. Link the conflict report ID from every affected `entity-package`.
-5. After resolution (`resolved_by_user` or `resolved_by_authority_rule`),
-   archive the report under `packages/conflicts/resolved/` and keep only
-   `unresolved` reports in `packages/conflicts/`.
+5. Archive resolved reports (`resolved_by_user` or `resolved_by_authority_rule`)
+   per `conflict-on-dispute` in [`../SKILL.md`](../SKILL.md).
 
 ## Completion Check
 
 - Every conflict report has at least two claims.
 - `resolution_note` is present whenever `resolution` is
   `resolved_by_authority_rule` or `resolved_by_user`.
-- Zero resolved reports remain in `packages/conflicts/`; all resolved reports
-  live in `packages/conflicts/resolved/`.
-
-## Worked Example
-
-Read [`../examples/harbor-quartermaster.md`](../examples/harbor-quartermaster.md)
-only when verifying how `conflict-report` interacts with an entity's
-`unresolved_fields`.
+- All resolved reports are archived per `conflict-on-dispute`.

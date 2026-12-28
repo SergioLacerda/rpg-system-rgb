@@ -13,9 +13,9 @@ declaration fields.
    `docs/core/semantic/source/core-v2-rules.v0.1.json`.
 2. Verify every required field is present and non-empty; collect **every**
    missing field rather than stopping at the first.
-3. Apply the Go engine's value-level constraints from
-   `internal/components/core/ability.go` (`Ability.Validate`) so Specialist
-   matches the engine:
+3. Apply the Go engine's value-level constraints — check
+   `internal/components/core/ability.go` (`Ability.Validate`) when inside the
+   monorepo, or apply this standalone checklist:
    - `vector`: valid RGB vector (`R`, `G`, or `B`)
    - `tier`: integer >= 1
    - `requirements`: every value >= 0
@@ -29,7 +29,7 @@ declaration fields.
 4. Report every missing field and every value violation found (`PASS` only
    when both lists are empty).
 5. Cite `core.ability.contract` with its `source_path` and disclose any
-   status/locale flags (`citation-gated`).
+   flags per `citation-gated`.
 
 ## Output Shape
 
@@ -38,8 +38,8 @@ Ability: <id or name>
 Result: <PASS | FAIL>
 Missing fields: <list, or "none">
 Violations: <list, or "none">
-Cited: core.ability.contract (docs/core/en/core/skills_and_abilities.md)
-Disclosures: <draft | stale | needs_review | localized | generated, or "none (canonical en)">
+Cited: core.ability.contract (<source_path>)
+Disclosures: <flags per citation-gated, or "none (canonical en)">
 ```
 
 ## Worked Example

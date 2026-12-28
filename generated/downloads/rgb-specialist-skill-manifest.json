@@ -1,16 +1,16 @@
 {
   "artifacts": [
     {
-      "bytes": 32596,
+      "bytes": 32474,
       "file": "rgb-specialist-latest.zip",
       "path": "/downloads/rgb-specialist-latest.zip",
-      "sha256": "9be45f8069cbfa872fce9809441723314cbf9db4b0ff0542647fd378ac471efd"
+      "sha256": "ceef5783e9c6849fb8fff2ea636009535251897c914c35ed974f4d81f8d593ee"
     },
     {
-      "bytes": 32596,
+      "bytes": 32474,
       "file": "rgb-specialist-v1.0.0.zip",
       "path": "/downloads/rgb-specialist-v1.0.0.zip",
-      "sha256": "9be45f8069cbfa872fce9809441723314cbf9db4b0ff0542647fd378ac471efd"
+      "sha256": "ceef5783e9c6849fb8fff2ea636009535251897c914c35ed974f4d81f8d593ee"
     }
   ],
   "name": "rgb-specialist",

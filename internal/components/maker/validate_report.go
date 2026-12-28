@@ -3,11 +3,7 @@ package maker
 import (
 	"fmt"
 	"strings"
-
-	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
-
-var forbiddenAuthorityTypes = map[string]bool{"projection": true, "generated_artifact": true}
 
 // ValidateConflictReport checks a ConflictReport against conflict-report.schema.yaml.
 func ValidateConflictReport(r ConflictReport) []error {
@@ -16,20 +12,6 @@ func ValidateConflictReport(r ConflictReport) []error {
 		errs = append(errs, validateConflictClaim(r.ID, i, c)...)
 	}
 	return append(errs, validateConflictResolution(r)...)
-}
-
-func isSafePackageID(id string) bool {
-	return strings.TrimSpace(id) != "" && !strings.Contains(id, "..") && !strings.ContainsAny(id, `/\`)
-}
-
-func validatePackageID(kind, id string) error {
-	if strings.TrimSpace(id) == "" {
-		return fmt.Errorf("%s: id must not be empty", kind)
-	}
-	if !isSafePackageID(id) {
-		return fmt.Errorf("%s %q: id must not contain path separators or '..'", kind, id)
-	}
-	return nil
 }
 
 func validateConflictHeader(r ConflictReport) []error {
@@ -100,12 +82,13 @@ func hasClaimKind(claims []Claim, kind string) bool {
 // ValidateMakerReport checks a MakerReport against maker-report.schema.yaml.
 func ValidateMakerReport(r MakerReport) []error {
 	errs := validateMakerReportHeader(r)
-	errs = append(errs, validateReportStrings(r.ID, "input_batch", r.InputBatch)...)
+	prefix := fmt.Sprintf("maker report %q", r.ID)
+	errs = append(errs, validateNonEmptyList(prefix, "input_batch", r.InputBatch)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "entity_packages", r.EntityPackages)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "conflict_reports", r.ConflictReports)...)
 	errs = append(errs, validateUniqueIDs(r.ID, "visual_observations", r.VisualObservations)...)
-	errs = append(errs, validateReportStrings(r.ID, "open_questions", r.OpenQuestions)...)
-	return append(errs, validateReportStrings(r.ID, "pending_decisions", r.PendingDecisions)...)
+	errs = append(errs, validateNonEmptyList(prefix, "open_questions", r.OpenQuestions)...)
+	return append(errs, validateNonEmptyList(prefix, "pending_decisions", r.PendingDecisions)...)
 }
 
 func validateMakerReportHeader(r MakerReport) []error {
@@ -125,16 +108,6 @@ func validateMakerReportHeader(r MakerReport) []error {
 	return errs
 }
 
-func validateReportStrings(reportID, field string, items []string) []error {
-	var errs []error
-	for i, item := range items {
-		if strings.TrimSpace(item) == "" {
-			errs = append(errs, fmt.Errorf("maker report %q: %s[%d] must not be empty", reportID, field, i))
-		}
-	}
-	return errs
-}
-
 func validateUniqueIDs(reportID, field string, ids []string) []error {
 	var errs []error
 	seen := make(map[string]bool, len(ids))
@@ -148,26 +121,6 @@ func validateUniqueIDs(reportID, field string, ids []string) []error {
 			continue
 		}
 		seen[id] = true
-	}
-	return errs
-}
-
-// ValidateCanonicalDependencies validates canonical_dependencies against idx.
-func ValidateCanonicalDependencies(p EntityPackage, idx components.SemanticIndex) []error {
-	units := make(map[string]components.SemanticIndexUnit, len(idx.Units))
-	for _, u := range idx.Units {
-		units[u.ID] = u
-	}
-	var errs []error
-	for _, dep := range p.CanonicalDeps {
-		unit, ok := units[dep]
-		if !ok {
-			errs = append(errs, fmt.Errorf("entity package %q: unknown semantic ID %q in canonical_dependencies", p.ID, dep))
-			continue
-		}
-		if forbiddenAuthorityTypes[unit.AuthorityType] {
-			errs = append(errs, fmt.Errorf("entity package %q: canonical dependency %q has forbidden authority_type %q", p.ID, dep, unit.AuthorityType))
-		}
 	}
 	return errs
 }

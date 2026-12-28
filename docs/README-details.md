@@ -52,7 +52,7 @@ This project documentation is available in multiple languages.
 
 | Surface | Runtime | Supported version | Source |
 | --- | --- | --- | --- |
-| Go CLI, components, tests, and release tooling | Go | 1.24.x | `go.mod` |
+| Go CLI, components, tests, and release tooling | Go | 1.27.5+ | `go.mod` |
 
 ## Core Concept
 
