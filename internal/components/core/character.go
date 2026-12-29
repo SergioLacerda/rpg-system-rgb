@@ -35,7 +35,7 @@ func NewCharacter(id, name string, vectors Vectors, abilities []Ability) (Charac
 	if name == "" {
 		return Character{}, fmt.Errorf("character name must be non-empty")
 	}
-	if err := vectors.Validate(); err != nil {
+	if err := validateResourceVectors(vectors); err != nil {
 		return Character{}, err
 	}
 	for _, ability := range abilities {

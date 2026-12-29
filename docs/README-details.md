@@ -80,8 +80,9 @@ fields are rejected.
 | Objective | `deadline_rounds`, `target`, `required_state`, `failure_reason` | |
 
 `procedure` is what the actor does and `defense_procedure` is what the target
-opposes with (`evade` against an `attack` when omitted). Health and shield are
-derived from the vectors, without the starting point budget.
+opposes with (`evade` against an `attack` when omitted). An `attack` requires
+`primary_vector` to be `R`. Health and shield are derived from the vectors,
+without the starting point budget.
 
 With `--format json` the output is a single document with
 `"schema": "rgb-encounter-result/0.1"`, `encounter_id`, `steps`, `characters`

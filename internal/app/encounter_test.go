@@ -1,8 +1,10 @@
 package app
 
 import (
+	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -116,6 +118,8 @@ func TestRunEncounterFileRejectsBadInput(t *testing.T) {
 		"duplicate id":      {edit(`"id":"b"`, `"id":"a"`), `duplicate character id "a"`},
 		"missing vector":    {edit(`,"B":2}`, "}"), `character "a" must declare vectors R, G and B`},
 		"negative vector":   {edit(`"R":5`, `"R":-1`), "vectors must be non-negative"},
+		"health overflow":   {edit(`"R":5`, `"R":`+strconv.Itoa(math.MaxInt)), "derived health"},
+		"shield overflow":   {edit(`"B":2`, `"B":`+strconv.Itoa(math.MaxInt/3+1)), "derived shield"},
 		"negative armor":    {edit(`"id":"a",`, `"id":"a","armor":-1,`), `character "a" armor must be non-negative`},
 		"empty name":        {edit(`"name":"A"`, `"name":""`), "character name must be non-empty"},
 		"no encounter":      {edit(`"id":"e"`, `"id":""`), "encounter ID must be non-empty"},

@@ -1,5 +1,10 @@
 package core
 
+import (
+	"fmt"
+	"math"
+)
+
 // Resources tracks a character's derived durability pool: health, shield,
 // and equipped armor.
 type Resources struct {
@@ -22,6 +27,20 @@ func DeriveResources(vectors Vectors) Resources {
 		MaxShield:     shield,
 		CurrentShield: shield,
 	}
+}
+
+// validateResourceVectors checks that the starting health and shield fit in int.
+func validateResourceVectors(vectors Vectors) error {
+	if err := vectors.Validate(); err != nil {
+		return err
+	}
+	if vectors.B > math.MaxInt/3 {
+		return fmt.Errorf("derived shield is outside the supported integer range")
+	}
+	if vectors.R > math.MaxInt-4-vectors.B {
+		return fmt.Errorf("derived health is outside the supported integer range")
+	}
+	return nil
 }
 
 // IsDown reports whether the character has no health remaining.
