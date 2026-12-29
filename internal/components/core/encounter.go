@@ -110,8 +110,8 @@ func validateEncounterShape(encounter Encounter) error {
 }
 
 // resolveAction validates and resolves a single action against characters,
-// appending its Resolution to result and applying its target state change
-// on success. It returns the action's effective round, or an error
+// appending its Resolution to result and applying its damage and target
+// state change on a hit. It returns the action's effective round, or an error
 // describing why the step could not be resolved.
 func resolveAction(characters map[string]*Character, action Action, result *EncounterResult) (int, error) {
 	if err := action.Validate(); err != nil {
@@ -129,11 +129,28 @@ func resolveAction(characters map[string]*Character, action Action, result *Enco
 
 	resolution := Resolve(actingValue, 0, opposingValue)
 	result.ActionResults = append(result.ActionResults, resolution)
-	target := characters[action.Target]
-	if resolution.Outcome.Successful() && action.TargetStateChange != "" {
+	if !resolution.Outcome.Successful() {
+		return round, nil
+	}
+	return round, applyHit(characters[action.Actor], characters[action.Target], action)
+}
+
+// applyHit applies a successful action to its target: the declared damage
+// first, then the declared state change.
+func applyHit(actor, target *Character, action Action) error {
+	if action.Damage != nil {
+		impact, err := ComputeImpact(action.Damage.Source, action.Damage.WeaponValue, actor.Vectors.R)
+		if err != nil {
+			return err
+		}
+		if _, err := ApplyDamage(target, DamageInput{Impact: impact, Penetration: action.Damage.Penetration}); err != nil {
+			return err
+		}
+	}
+	if action.TargetStateChange != "" {
 		_ = target.AddState(action.TargetStateChange)
 	}
-	return round, nil
+	return nil
 }
 
 // resolveActionValues looks up the action's actor and target and computes
