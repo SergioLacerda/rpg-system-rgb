@@ -64,6 +64,15 @@ func TestRunEncounterRejectsInvalidDefenseProcedure(t *testing.T) {
 	}
 }
 
+func TestRunEncounterRejectsNonRedAttack(t *testing.T) {
+	result, target := runSingleAction(t, core.Vectors{R: 1, G: 5}, core.Vectors{G: 3}, core.Action{
+		PrimaryVector: core.VectorG, Procedure: core.ProcedureAttack,
+	})
+	if len(result.UndefinedSteps) != 1 || len(result.ActionResults) != 0 || target.HasState(core.StateVulnerable) {
+		t.Fatalf("attack using G must be unresolved and leave the target unchanged: %+v, %v", result, target.States)
+	}
+}
+
 func runSingleAction(t *testing.T, actorVectors, targetVectors core.Vectors, action core.Action) (core.EncounterResult, *core.Character) {
 	t.Helper()
 	actor, err := core.NewCharacter("actor", "Actor", actorVectors, nil)
