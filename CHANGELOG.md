@@ -4,6 +4,9 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Fixed downed characters still acting in encounters (#62). The action of an
+  actor with no health or with the `downed` state is now reported in
+  `UndefinedSteps` and changes nothing; the rule is recorded in the damage model.
 - Fixed encounter attacks being opposed by the target's R instead of G (#60).
   `Action.Procedure` is now the actor's procedure and the new optional
   `Action.DefenseProcedure` is the target's.

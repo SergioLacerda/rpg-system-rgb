@@ -113,6 +113,15 @@ After armor and shields are resolved, the remaining damage is applied to the cha
 This damage affects the character's health or creates a declared state
 consequence.
 
+### Downed Characters
+
+A character with no health remaining is **downed**. A downed character cannot
+act: no action, including one on themselves, is resolved. They can still be
+targeted.
+
+Stabilization does not remove the downed state, so a stabilized character still
+cannot act.
+
 ## Special Abilities
 
 Some abilities may modify how damage is applied.

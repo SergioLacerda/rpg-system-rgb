@@ -61,7 +61,8 @@ type EncounterResult struct {
 
 // RunEncounter resolves every action in the encounter against the supplied
 // characters, in list order, and evaluates the encounter's Objective
-// against the round deadline when one is declared. An encounter can
+// against the round deadline when one is declared. A downed actor's action
+// is not resolved and is reported in UndefinedSteps. An encounter can
 // succeed through its objective without defeating every opposing
 // character.
 func RunEncounter(characters map[string]*Character, encounter Encounter) (EncounterResult, error) {
@@ -142,6 +143,10 @@ func resolveActionValues(characters map[string]*Character, action Action) (actin
 	actor := characters[action.Actor]
 	if actor == nil {
 		return 0, 0, fmt.Errorf("missing actor %s", action.Actor)
+	}
+	// State and health can diverge, so either one marks the actor as downed.
+	if actor.HasState(StateDowned) || actor.Resources.IsDown() {
+		return 0, 0, fmt.Errorf("actor %s is downed and cannot act", action.Actor)
 	}
 	target := characters[action.Target]
 	if target == nil {
