@@ -42,8 +42,10 @@ func run(args []string) error {
 		return runDocs(args[1:])
 	case "maker":
 		return runMaker(args[1:])
+	case "encounter":
+		return runEncounter(args[1:])
 	default:
-		return fmt.Errorf("unknown subcommand %q (want validate|generate|bundle|release|docs|maker)", args[0])
+		return fmt.Errorf("unknown subcommand %q (want validate|generate|bundle|release|docs|maker|encounter)", args[0])
 	}
 }
 

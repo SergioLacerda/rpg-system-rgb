@@ -6,7 +6,8 @@ Accepted. Amended 2026-08-02 — see
 [Amendment: publication pipeline retirement](#amendment-publication-pipeline-retirement-2026-08-02)
 and
 [Amendment: deprecated caller migration](#amendment-deprecated-caller-migration-2026-08-02)
-below.
+below. Amended 2026-12-29 — see
+[Amendment: encounter subcommand](#amendment-encounter-subcommand-2026-12-29).
 
 ## Context
 
@@ -93,3 +94,11 @@ The repository callers named in the original decision have migrated to
 
 `cmd/rgb-tooling` remains present only as a compatibility path. Removing it is
 still a breaking-change decision and requires the M006 RFC process.
+
+## Amendment: Encounter Subcommand (2026-12-29)
+
+`cmd/rgb` gains `rgb encounter run --file <encounter.json>`, which exposes the
+rules engine through `internal/app.RunEncounterFile`. It follows the group +
+verb shape of `rgb maker`. Input is JSON because the standard library reads no
+YAML (ADR-005). The surface is Experimental and `cmd/rgb-tooling` does not get
+it.

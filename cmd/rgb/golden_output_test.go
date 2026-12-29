@@ -16,7 +16,7 @@ func TestRunGoldenErrorText(t *testing.T) {
 		{
 			name: "unknown top-level subcommand",
 			args: []string{"bogus"},
-			want: `unknown subcommand "bogus" (want validate|generate|bundle|release|docs|maker)`,
+			want: `unknown subcommand "bogus" (want validate|generate|bundle|release|docs|maker|encounter)`,
 		},
 		{
 			name: "missing maker subcommand",
@@ -102,6 +102,36 @@ func TestRunGoldenErrorText(t *testing.T) {
 			name: "unknown flag on release skill-check",
 			args: []string{"release", "skill-check", "--bogus"},
 			want: "flag provided but not defined: -bogus",
+		},
+		{
+			name: "missing encounter subcommand",
+			args: []string{"encounter"},
+			want: "missing encounter subcommand (want run)",
+		},
+		{
+			name: "unknown encounter subcommand",
+			args: []string{"encounter", "bogus"},
+			want: `unknown encounter subcommand "bogus" (want run)`,
+		},
+		{
+			name: "unknown flag on encounter run",
+			args: []string{"encounter", "run", "--bogus"},
+			want: "flag provided but not defined: -bogus",
+		},
+		{
+			name: "encounter run without file",
+			args: []string{"encounter", "run"},
+			want: "encounter run requires --file",
+		},
+		{
+			name: "encounter run with positional argument",
+			args: []string{"encounter", "run", "extra"},
+			want: "unexpected encounter run arguments: [extra]",
+		},
+		{
+			name: "encounter run with unknown format",
+			args: []string{"encounter", "run", "--file", "x.json", "--format", "xml"},
+			want: `unknown encounter run format "xml" (want text)`,
 		},
 	}
 
