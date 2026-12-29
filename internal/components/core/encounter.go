@@ -165,11 +165,13 @@ func resolveAction(characters map[string]*Character, action Action, result *Enco
 	}
 
 	resolution := Resolve(actingValue, 0, opposingValue)
-	result.ActionResults = append(result.ActionResults, resolution)
-	if !resolution.Outcome.Successful() {
-		return round, nil
+	if resolution.Outcome.Successful() {
+		if err := applyHit(characters[action.Actor], characters[action.Target], action); err != nil {
+			return round, err
+		}
 	}
-	return round, applyHit(characters[action.Actor], characters[action.Target], action)
+	result.ActionResults = append(result.ActionResults, resolution)
+	return round, nil
 }
 
 // applyHit applies a successful action to its target: the declared damage

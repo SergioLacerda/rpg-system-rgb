@@ -88,6 +88,9 @@ func (action Action) validateProcedures() error {
 	if err := action.Procedure.Validate(); err != nil {
 		return err
 	}
+	if action.Procedure == ProcedureAttack && action.PrimaryVector != VectorR {
+		return fmt.Errorf("attack procedure requires primary vector %s", VectorR)
+	}
 	if action.DefenseProcedure == "" {
 		return nil
 	}

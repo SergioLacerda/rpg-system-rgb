@@ -1,6 +1,7 @@
 package corebehavior
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -175,6 +176,18 @@ func TestEncounterDamageDownedTargetCannotAct(t *testing.T) {
 	if len(result.UndefinedSteps) != 1 || !strings.Contains(result.UndefinedSteps[0], "actor target is downed") {
 		t.Fatalf("unexpected undefined steps: %v", result.UndefinedSteps)
 	}
+}
+
+func TestEncounterDamageRejectsImpactOverflow(t *testing.T) {
+	attacker, target := damageCharacters(t)
+	damage := &core.ActionDamage{Source: core.ImpactSourceMelee, WeaponValue: math.MaxInt}
+	result := runDamageEncounter(t, attacker, target, nil, shot(damage, core.StateSuppressed))
+	if len(result.ActionResults) != 0 || len(result.UndefinedSteps) != 1 ||
+		!strings.Contains(result.UndefinedSteps[0], "melee impact") {
+		t.Fatalf("overflowing impact should leave the action unresolved: %+v", result)
+	}
+	assertDurability(t, target, 6, 8)
+	assertStates(t, target, []core.State{core.StateHealthy, core.StateShielded})
 }
 
 // mirrors: tests/features/encounters/encounter_damage.feature#A damage-owned state conflicts with declared damage

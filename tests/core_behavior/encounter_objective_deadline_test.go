@@ -149,9 +149,13 @@ func TestObjectiveMetAfterDeadlineFailsFeatureExample(t *testing.T) {
 	encounter := deadlineEncounter(core.StateDistant, deadlineStep(core.StateDistant, 5))
 	encounter.Objective = evacuationObjective()
 
-	result, err := core.RunEncounter(evacuationCharacters(t), encounter)
+	characters := evacuationCharacters(t)
+	result, err := core.RunEncounter(characters, encounter)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !characters["researcher"].HasState(core.StateDistant) {
+		t.Fatal("the action must still move the researcher to the exit after the deadline")
 	}
 	assertObjective(t, result, false, 5)
 }
