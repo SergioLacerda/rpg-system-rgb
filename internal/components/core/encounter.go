@@ -53,12 +53,26 @@ type ObjectiveOutcome struct {
 	FailureReason string
 }
 
+// EncounterStep reports what happened to one declared action.
+type EncounterStep struct {
+	// Round is the action's round, with an unspecified round read as 1.
+	Round int
+	// DefenseProcedure is the procedure the target opposes with.
+	DefenseProcedure Procedure
+	// Resolution is nil when the action was not resolved.
+	Resolution *Resolution
+	// Error explains why the step could not be resolved.
+	Error string
+}
+
 // EncounterResult is the outcome of running an Encounter: each action's
 // resolution, any steps that could not be resolved, and the objective
-// outcome when one was declared.
+// outcome when one was declared. Steps has one item per action, in declared
+// order, so each resolution or error can be matched to its action.
 type EncounterResult struct {
 	ActionResults  []Resolution
 	UndefinedSteps []string
+	Steps          []EncounterStep
 	Objective      ObjectiveOutcome
 }
 
@@ -80,17 +94,35 @@ func RunEncounter(characters map[string]*Character, encounter Encounter) (Encoun
 	currentRound := 0
 	trackObjective(characters, encounter.Objective, currentRound, &result)
 	for _, action := range encounter.Actions {
-		round, err := resolveAction(characters, action, &result)
+		round := runStep(characters, action, &result)
 		if round > currentRound {
 			currentRound = round
-		}
-		if err != nil {
-			result.UndefinedSteps = append(result.UndefinedSteps, err.Error())
 		}
 		trackObjective(characters, encounter.Objective, currentRound, &result)
 	}
 
 	return result, nil
+}
+
+// runStep resolves one action, records its step in result, and returns the
+// round that advances the encounter clock.
+func runStep(characters map[string]*Character, action Action, result *EncounterResult) int {
+	step := EncounterStep{Round: max(action.Round, 1), DefenseProcedure: action.opposingProcedure()}
+	if action.Round < 0 {
+		step.Round = action.Round
+	}
+	resolved := len(result.ActionResults)
+	round, err := resolveAction(characters, action, result)
+	if len(result.ActionResults) > resolved {
+		resolution := result.ActionResults[resolved]
+		step.Resolution = &resolution
+	}
+	if err != nil {
+		step.Error = err.Error()
+		result.UndefinedSteps = append(result.UndefinedSteps, step.Error)
+	}
+	result.Steps = append(result.Steps, step)
+	return round
 }
 
 // validateEncounterShape reports whether the encounter's own fields
