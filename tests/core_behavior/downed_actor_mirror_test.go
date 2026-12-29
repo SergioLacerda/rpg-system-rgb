@@ -47,6 +47,8 @@ func TestDownedActorFeatureExamples(t *testing.T) {
 		resolved  int
 		blocked   int
 		aAffected bool
+		aGuarded  bool
+		bAffected bool
 	}{
 		{
 			name:    "downed before the encounter",
@@ -84,6 +86,7 @@ func TestDownedActorFeatureExamples(t *testing.T) {
 			},
 			resolved: 1,
 			blocked:  1,
+			aGuarded: true,
 		},
 		{
 			name:    "objective only reachable by the downed actor",
@@ -119,10 +122,11 @@ func TestDownedActorFeatureExamples(t *testing.T) {
 			aAffected: true,
 		},
 		{
-			name:     "downed target",
-			arrange:  func(t *testing.T, _, b *core.Character) { downByDamage(t, b) },
-			actions:  []core.Action{downedAction("a", "b", core.StateVulnerable)},
-			resolved: 1,
+			name:      "downed target",
+			arrange:   func(t *testing.T, _, b *core.Character) { downByDamage(t, b) },
+			actions:   []core.Action{downedAction("a", "b", core.StateVulnerable)},
+			resolved:  1,
+			bAffected: true,
 		},
 	}
 
@@ -160,6 +164,12 @@ func TestDownedActorFeatureExamples(t *testing.T) {
 			}
 			if a.HasState(core.StateVulnerable) != tc.aAffected {
 				t.Fatalf("a vulnerable got %v want %v", a.HasState(core.StateVulnerable), tc.aAffected)
+			}
+			if a.HasState(core.StateGuarded) != tc.aGuarded {
+				t.Fatalf("a guarded got %v want %v", a.HasState(core.StateGuarded), tc.aGuarded)
+			}
+			if b.HasState(core.StateGuarded) || b.HasState(core.StateVulnerable) != tc.bAffected {
+				t.Fatalf("unexpected states for b: %v (want vulnerable=%v and no guarded state)", b.States, tc.bAffected)
 			}
 			if tc.objective != nil && result.Objective.Succeeded {
 				t.Fatal("objective must fail when only a downed actor could meet it")
