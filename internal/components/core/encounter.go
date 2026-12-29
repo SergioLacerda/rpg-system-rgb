@@ -152,7 +152,7 @@ func resolveActionValues(characters map[string]*Character, action Action) (actin
 	if err != nil {
 		return 0, 0, err
 	}
-	opposingValue, err = DefenseValue(*target, action.Procedure)
+	opposingValue, err = DefenseValue(*target, action.opposingProcedure())
 	if err != nil {
 		return 0, 0, err
 	}
