@@ -37,7 +37,7 @@ func parseEncounterRunFlags(args []string) (encounterRunOptions, error) {
 	flags := flag.NewFlagSet("encounter run", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&opts.File, "file", "", "path to encounter JSON file")
-	flags.StringVar(&opts.Format, "format", "text", "output format: text")
+	flags.StringVar(&opts.Format, "format", "text", "output format: text|json")
 	if err := flags.Parse(args); err != nil {
 		return encounterRunOptions{}, err
 	}
@@ -47,8 +47,8 @@ func parseEncounterRunFlags(args []string) (encounterRunOptions, error) {
 	if opts.File == "" {
 		return encounterRunOptions{}, fmt.Errorf("encounter run requires --file")
 	}
-	if opts.Format != "text" {
-		return encounterRunOptions{}, fmt.Errorf("unknown encounter run format %q (want text)", opts.Format)
+	if opts.Format != "text" && opts.Format != "json" {
+		return encounterRunOptions{}, fmt.Errorf("unknown encounter run format %q (want text|json)", opts.Format)
 	}
 	return opts, nil
 }

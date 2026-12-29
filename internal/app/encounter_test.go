@@ -143,3 +143,108 @@ func TestRunEncounterFileRejectsMissingFile(t *testing.T) {
 		t.Fatal("expected error for missing file")
 	}
 }
+
+func TestRunEncounterFileJSON(t *testing.T) {
+	ghost := strings.Replace(strike, `"actor":"a"`, `"actor":"ghost"`, 1)
+	body := encounterJSON(ghost+","+strike,
+		`,"objective":{"deadline_rounds":3,"target":"b","required_state":"healthy","failure_reason":"f"}`)
+	want := `{
+  "schema": "rgb-encounter-result/0.1",
+  "encounter_id": "e",
+  "steps": [
+    {
+      "index": 1,
+      "round": 1,
+      "actor": "ghost",
+      "target": "b",
+      "status": "unresolved",
+      "error": "missing actor ghost"
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "actor": "a",
+      "target": "b",
+      "status": "resolved",
+      "resolution": {
+        "acting_value": 5,
+        "modifier": 0,
+        "opposing_value": 2,
+        "margin": 3,
+        "outcome": "strong_success"
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "a",
+      "health": {
+        "current": 11,
+        "max": 11
+      },
+      "shield": {
+        "current": 6,
+        "max": 6
+      },
+      "armor": 0,
+      "states": [
+        "healthy",
+        "shielded"
+      ]
+    },
+    {
+      "id": "b",
+      "health": {
+        "current": 8,
+        "max": 8
+      },
+      "shield": {
+        "current": 6,
+        "max": 6
+      },
+      "armor": 0,
+      "states": [
+        "healthy",
+        "shielded"
+      ]
+    }
+  ],
+  "objective": {
+    "succeeded": true,
+    "resolved_round": 1
+  }
+}
+`
+	for range 5 {
+		got, err := RunEncounterFile(writeEncounter(t, body), "json")
+		if err != nil {
+			t.Fatalf("RunEncounterFile returned error: %v", err)
+		}
+		if got != want {
+			t.Fatalf("output =\n%s\nwant\n%s", got, want)
+		}
+	}
+}
+
+func TestRunEncounterFileJSONObjective(t *testing.T) {
+	failed, err := RunEncounterFile(writeEncounter(t, encounterJSON(strike,
+		`,"objective":{"deadline_rounds":2,"target":"b","required_state":"covered","failure_reason":"target escaped"}`)), "json")
+	if err != nil {
+		t.Fatalf("RunEncounterFile returned error: %v", err)
+	}
+	want := `"objective": {
+    "succeeded": false,
+    "resolved_round": 2,
+    "failure_reason": "target escaped"
+  }`
+	if !strings.Contains(failed, want) {
+		t.Fatalf("output =\n%s\nmissing %s", failed, want)
+	}
+	none, err := RunEncounterFile(writeEncounter(t, encounterJSON(strike, "")), "json")
+	if err != nil {
+		t.Fatalf("RunEncounterFile returned error: %v", err)
+	}
+	if strings.Contains(none, `"objective"`) {
+		t.Fatalf("expected no objective key, got\n%s", none)
+	}
+}

@@ -64,7 +64,7 @@ stderr with exit code 1.
 | Flag | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--file` | yes | | Encounter JSON file |
-| `--format` | no | `text` | Output format |
+| `--format` | no | `text` | `text` for reading, `json` for scripts |
 
 The input file has `"schema": "rgb-encounter/0.1"`, a `characters` list and an
 `encounter`; see the
@@ -82,6 +82,12 @@ fields are rejected.
 `procedure` is what the actor does and `defense_procedure` is what the target
 opposes with (`evade` against an `attack` when omitted). Health and shield are
 derived from the vectors, without the starting point budget.
+
+With `--format json` the output is a single document with
+`"schema": "rgb-encounter-result/0.1"`, `encounter_id`, `steps`, `characters`
+(sorted by ID, states sorted by name) and `objective`. A step has `status`
+`resolved` with a `resolution`, or `unresolved` with an `error`. `objective` is
+omitted when none is declared, and `failure_reason` only appears on failure.
 
 ## Compatibility Matrix
 

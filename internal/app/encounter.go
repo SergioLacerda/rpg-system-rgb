@@ -14,7 +14,10 @@ import (
 	"github.com/SergioLacerda/rpg-system-rgb/internal/components/core"
 )
 
-const encounterSchema = "rgb-encounter/0.1"
+const (
+	encounterSchema       = "rgb-encounter/0.1"
+	encounterResultSchema = "rgb-encounter-result/0.1"
+)
 
 // The types below are the public file format of `rgb encounter run`. They are
 // kept apart from core so internal changes do not alter the format by accident.
@@ -83,7 +86,7 @@ type encounterRun struct {
 // RunEncounterFile reads an encounter JSON file, runs it through the rules
 // engine and renders the result in the given format. Malformed files are
 // errors; actions the engine cannot resolve are reported in the output.
-func RunEncounterFile(path, _ string) (string, error) {
+func RunEncounterFile(path, format string) (string, error) {
 	raw, err := os.ReadFile(path) //nolint:gosec // G304: path is a caller-supplied encounter file, by design
 	if err != nil {
 		return "", err
@@ -95,6 +98,9 @@ func RunEncounterFile(path, _ string) (string, error) {
 	run, err := runEncounterFile(file)
 	if err != nil {
 		return "", fmt.Errorf("invalid encounter file %q: %w", path, err)
+	}
+	if format == "json" {
+		return renderEncounterJSON(run)
 	}
 	return renderEncounterText(run), nil
 }

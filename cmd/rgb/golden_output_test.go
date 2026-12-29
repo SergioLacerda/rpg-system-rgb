@@ -131,7 +131,7 @@ func TestRunGoldenErrorText(t *testing.T) {
 		{
 			name: "encounter run with unknown format",
 			args: []string{"encounter", "run", "--file", "x.json", "--format", "xml"},
-			want: `unknown encounter run format "xml" (want text)`,
+			want: `unknown encounter run format "xml" (want text|json)`,
 		},
 	}
 

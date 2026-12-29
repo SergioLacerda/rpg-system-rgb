@@ -14,3 +14,10 @@ func TestRunEncounterRunSurfacesReadErrors(t *testing.T) {
 		t.Fatal("expected error for missing file")
 	}
 }
+
+func TestRunEncounterRunAcceptsJSONFormat(t *testing.T) {
+	err := run([]string{"encounter", "run", "--file", "../../docs/examples/encounters/attack-defense-loop.json", "--format", "json"})
+	if err != nil {
+		t.Fatalf("encounter run returned error: %v", err)
+	}
+}
