@@ -15,8 +15,9 @@ type Encounter struct {
 }
 
 // Objective declares a round-deadline success condition for an encounter:
-// a target character must hold a required state before the deadline round
-// ends, or the encounter fails for the declared reason.
+// a target character must obtain a required state before the deadline round
+// ends, or the encounter fails for the declared reason. A state the target
+// already holds counts, and losing it afterwards does not undo the success.
 type Objective struct {
 	DeadlineRounds int
 	Target         string
@@ -42,7 +43,9 @@ func (objective Objective) Validate() error {
 }
 
 // ObjectiveOutcome reports whether a declared Objective was met before its
-// round deadline.
+// round deadline. On success ResolvedRound is the round in which the required
+// state was first observed; on failure it is the later of the deadline and
+// the last round reached.
 type ObjectiveOutcome struct {
 	Declared      bool
 	Succeeded     bool
@@ -60,8 +63,11 @@ type EncounterResult struct {
 }
 
 // RunEncounter resolves every action in the encounter against the supplied
-// characters, in list order, and evaluates the encounter's Objective
-// against the round deadline when one is declared. A downed actor's action
+// characters, in list order, and evaluates the encounter's Objective, when
+// one is declared, before the first action and after each one until it
+// succeeds. The round clock is the highest round reached so far and never
+// goes back; every action is still resolved after a success or past the
+// deadline. A downed actor's action
 // is not resolved and is reported in UndefinedSteps. An encounter can
 // succeed through its objective without defeating every opposing
 // character.
@@ -72,6 +78,7 @@ func RunEncounter(characters map[string]*Character, encounter Encounter) (Encoun
 
 	result := EncounterResult{}
 	currentRound := 0
+	trackObjective(characters, encounter.Objective, currentRound, &result)
 	for _, action := range encounter.Actions {
 		round, err := resolveAction(characters, action, &result)
 		if round > currentRound {
@@ -80,11 +87,9 @@ func RunEncounter(characters map[string]*Character, encounter Encounter) (Encoun
 		if err != nil {
 			result.UndefinedSteps = append(result.UndefinedSteps, err.Error())
 		}
+		trackObjective(characters, encounter.Objective, currentRound, &result)
 	}
 
-	if encounter.Objective != nil {
-		result.Objective = evaluateObjective(characters, *encounter.Objective, currentRound)
-	}
 	return result, nil
 }
 
@@ -183,15 +188,24 @@ func resolveActionValues(characters map[string]*Character, action Action) (actin
 	return actingValue, opposingValue, nil
 }
 
-// evaluateObjective checks whether the objective's target holds the
-// required state, and otherwise reports failure once the round clock has
-// reached the objective's deadline.
+// trackObjective updates the objective outcome for the current round, keeping
+// the first success.
+func trackObjective(characters map[string]*Character, objective *Objective, currentRound int, result *EncounterResult) {
+	if objective == nil || result.Objective.Succeeded {
+		return
+	}
+	result.Objective = evaluateObjective(characters, *objective, currentRound)
+}
+
+// evaluateObjective reports success when the objective's target holds the
+// required state and the round clock has not passed the deadline, and failure
+// otherwise.
 func evaluateObjective(characters map[string]*Character, objective Objective, currentRound int) ObjectiveOutcome {
 	outcome := ObjectiveOutcome{Declared: true, FailureReason: objective.FailureReason}
 	target := characters[objective.Target]
-	if target != nil && target.HasState(objective.RequiredState) {
+	if target != nil && target.HasState(objective.RequiredState) && currentRound <= objective.DeadlineRounds {
 		outcome.Succeeded = true
-		outcome.ResolvedRound = min(currentRound, objective.DeadlineRounds)
+		outcome.ResolvedRound = currentRound
 		if outcome.ResolvedRound == 0 {
 			outcome.ResolvedRound = 1
 		}

@@ -26,3 +26,14 @@ Feature: Laboratory evacuation
       When round 4 ends without the researcher at the exit
       Then the encounter objective must fail
       And the failure reason must be the reactor collapse
+
+    Scenario: Objective met on the deadline round succeeds
+      Given the laboratory evacuation encounter with a 4 round deadline
+      When the researcher reaches the exit on round 4
+      Then the encounter objective must succeed
+
+    Scenario: Objective met after the deadline fails the encounter
+      Given the laboratory evacuation encounter with a 4 round deadline
+      When the researcher reaches the exit on round 5
+      Then the encounter objective must fail
+      And the failure reason must be the reactor collapse

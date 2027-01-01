@@ -4,6 +4,11 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Fixed encounter objectives met after the deadline counting as success (#67).
+The objective is now evaluated before the first action and after each one: a
+state obtained by the end of the deadline round succeeds, later ones fail.
+`ObjectiveOutcome.ResolvedRound` is now the round in which the state was
+obtained, and losing the state afterwards keeps the success.
 - Fixed encounter hits never running the damage pipeline (#61). The new
 optional `Action.Damage` declares impact source, weapon value and
 penetration; a hit applies it to the target before the declared state
