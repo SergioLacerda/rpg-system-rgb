@@ -4,6 +4,11 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Added `rgb encounter run --file <encounter.json>` (Experimental), which runs
+a JSON-scripted encounter through the rules engine and prints each resolution,
+the final character states and the objective outcome, as text or as JSON with
+`--format json` (#63).
+`EncounterResult.Steps` now reports one item per declared action.
 - Fixed encounter objectives met after the deadline counting as success (#67).
 The objective is now evaluated before the first action and after each one: a
 state obtained by the end of the deadline round succeeds, later ones fail.

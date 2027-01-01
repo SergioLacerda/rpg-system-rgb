@@ -1,0 +1,40 @@
+{
+  "schema": "rgb-encounter/0.1",
+  "characters": [
+    {"id": "red-vanguard", "name": "Red Vanguard", "vectors": {"R": 5, "G": 2, "B": 2}},
+    {"id": "green-runner", "name": "Green Runner", "vectors": {"R": 2, "G": 5, "B": 2}}
+  ],
+  "encounter": {
+    "id": "attack-defense-loop",
+    "name": "Attack And Defense Loop",
+    "actions": [
+      {
+        "actor": "red-vanguard",
+        "target": "green-runner",
+        "primary_vector": "R",
+        "procedure": "attack",
+        "defense_procedure": "evade",
+        "intent": "pressure target with a clean strike",
+        "target_state_change": "vulnerable",
+        "consequence": "target becomes vulnerable when pressure beats evasion",
+        "round": 1
+      },
+      {
+        "actor": "red-vanguard",
+        "target": "green-runner",
+        "primary_vector": "R",
+        "procedure": "attack",
+        "intent": "follow up with a pistol shot",
+        "consequence": "the shot goes through the damage pipeline",
+        "damage": {"source": "firearm", "weapon_value": 4, "penetration": 1},
+        "round": 2
+      }
+    ],
+    "objective": {
+      "deadline_rounds": 3,
+      "target": "green-runner",
+      "required_state": "vulnerable",
+      "failure_reason": "target escaped"
+    }
+  }
+}

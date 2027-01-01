@@ -44,9 +44,51 @@ This project documentation is available in multiple languages.
 | Library HTML | Implemented | The pinned Illusionist site kit builds the Docs tab from `docs/core`; `scripts/ci/compose-site.sh` adds RGB downloads. |
 | PDF downloads | Implemented | `make docs-pdf` publishes latest and versioned PDFs with manifest, checksums, and editorial smoke checks. |
 | Landing | Implemented | Hosted outside this repository: the Pages site is composed from a pinned external ILLUSIONISTA surface by `scripts/ci/compose-site.sh`. See [ADR-019](adr/adr-019-consume-illusionista-surface-and-retire-landing-consumer.md). |
+| Encounter CLI | Experimental | `rgb encounter run` executes a scripted encounter from a JSON file; the file format is versioned `0.x` and may change. |
 | Maker | Contract + Go runtime | Contract, schemas, templates, prompts, and examples exist alongside the Go validation, diffing, aggregation, and Markdown rendering runtime (`internal/components/maker/`, `rgb maker process`). |
 | Specialist | Contract defined | Contract, procedures, terminology, examples, and benchmark scaffolding exist; runtime behavior is not implemented. |
 | PDF/UA tagging | Deferred | Full accessibility tagging is outside the first editorial PDF quality gate. |
+
+## Running An Encounter
+
+```bash
+go run ./cmd/rgb encounter run --file docs/examples/encounters/attack-defense-loop.json
+```
+
+The command runs the actions in file order and prints each resolution, the
+final state of every character and the objective outcome. It exits 0 whenever
+the encounter runs, including a failed objective or actions that could not be
+resolved (reported as `unresolved`). Usage, read and validation errors go to
+stderr with exit code 1.
+
+| Flag | Required | Default | Description |
+| --- | --- | --- | --- |
+| `--file` | yes | | Encounter JSON file |
+| `--format` | no | `text` | `text` for reading, `json` for scripts |
+
+The input file has `"schema": "rgb-encounter/0.1"`, a `characters` list and an
+`encounter`; see the
+[versioned example](examples/encounters/attack-defense-loop.json). Unknown
+fields are rejected.
+
+| Object | Required fields | Optional fields |
+| --- | --- | --- |
+| Character | `id`, `name`, `vectors` (`R`, `G`, `B`) | `armor` (default 0) |
+| Encounter | `id`, `name`, `actions` | `objective` |
+| Action | `actor`, `target`, `primary_vector`, `procedure`, `intent`, `consequence` | `secondary_vector`, `defense_procedure`, `target_state_change`, `round` (default 1), `damage` |
+| Damage | `source` (`melee`, `firearm`, `explosive`, `ability`) | `weapon_value`, `penetration` (default 0) |
+| Objective | `deadline_rounds`, `target`, `required_state`, `failure_reason` | |
+
+`procedure` is what the actor does and `defense_procedure` is what the target
+opposes with (`evade` against an `attack` when omitted). An `attack` requires
+`primary_vector` to be `R`. Health and shield are derived from the vectors,
+without the starting point budget.
+
+With `--format json` the output is a single document with
+`"schema": "rgb-encounter-result/0.1"`, `encounter_id`, `steps`, `characters`
+(sorted by ID, states sorted by name) and `objective`. A step has `status`
+`resolved` with a `resolution`, or `unresolved` with an `error`. `objective` is
+omitted when none is declared, and `failure_reason` only appears on failure.
 
 ## Compatibility Matrix
 
@@ -112,7 +154,7 @@ This allows the system to work both for **story‑driven campaigns** and **tacti
 ```text
 rpg-system-rgb/
 cmd/
-   rgb/              unified CLI: status, validate, generate, bundle, release, docs, maker (ADR-006)
+   rgb/              unified CLI: status, validate, generate, bundle, release, docs, maker, encounter (ADR-006)
    rgb-tooling/      deprecated compatibility path for validate/generate/bundle
 
 internal/
