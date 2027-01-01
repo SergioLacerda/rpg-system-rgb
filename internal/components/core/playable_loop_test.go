@@ -38,3 +38,17 @@ func TestFourCharactersCanRunThreeCoreEncounters(t *testing.T) {
 		}
 	}
 }
+
+func TestDamageMitigationLoopUsesDamagePipeline(t *testing.T) {
+	characters := fixtures.Characters()
+	if _, err := core.RunEncounter(characters, fixtures.Encounters()[2]); err != nil {
+		t.Fatal(err)
+	}
+	target := characters["red-vanguard"]
+	if target.Resources.CurrentShield != 2 || target.Resources.CurrentHealth != 11 {
+		t.Fatalf("shield/health got %d/%d want 2/11", target.Resources.CurrentShield, target.Resources.CurrentHealth)
+	}
+	if target.HasState(core.StateInjured) {
+		t.Fatal("shield absorbed the hit; target must not be injured")
+	}
+}

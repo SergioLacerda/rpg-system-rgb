@@ -4,6 +4,11 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Fixed encounter hits never running the damage pipeline (#61). The new
+optional `Action.Damage` declares impact source, weapon value and
+penetration; a hit applies it to the target before the declared state
+change. It cannot be combined with `healthy`, `injured`, `downed` or
+`shielded` as `TargetStateChange`.
 - Fixed downed characters still acting in encounters (#62). The action of an
   actor with no health or with the `downed` state is now reported in
   `UndefinedSteps` and changes nothing; the rule is recorded in the damage model.

@@ -121,6 +121,10 @@ run_mutation "encounter-downed-health-check-dropped" "internal/components/core/e
   " \\|\\| actor\\.Resources\\.IsDown\\(\\)" \
   "" \
   "./internal/components/core ./tests/core_behavior"
+run_mutation "encounter-damage-applied-on-miss" "internal/components/core/encounter.go" \
+  "if resolution\\.Outcome\\.Successful\\(\\)" \
+  "if true" \
+  "./internal/components/core ./tests/core_behavior"
 run_mutation "surprise-priority-inverted" "internal/components/core/initiative.go" \
   "return sorted\\[i\\]\\.Surprise" \
   "return sorted[j].Surprise" \
