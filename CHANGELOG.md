@@ -4,6 +4,9 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Fixed encounter attacks being opposed by the target's R instead of G (#60).
+  `Action.Procedure` is now the actor's procedure and the new optional
+  `Action.DefenseProcedure` is the target's.
 - Toolchain refresh: Go 1.27.5, golangci-lint 2.16.0, govulncheck 1.11.0,
   ShellCheck 0.12.0, `setup-go` 7.1.0 and `codeql-action` 4.39.6.
 - PDF authoring: WeasyPrint 70.0 on a Debian trixie base image, with
