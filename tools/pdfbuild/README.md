@@ -22,5 +22,5 @@ For reproducible rendering (pinned Python, WeasyPrint 70.0 + 13 hashed
 packages, Pango, HarfBuzz, fontconfig, and Poppler on `linux/amd64`), use
 `tools/pdfbuild/Containerfile`.
 
-After `requirements.txt` changes, remove `tools/pdfbuild/.venv`: the build
+After `pyproject.toml` or `uv.lock` changes, remove `tools/pdfbuild/.venv`: the build
 script reuses an existing virtualenv.

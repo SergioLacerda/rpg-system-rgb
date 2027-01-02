@@ -1,0 +1,8 @@
+[project]
+name = "rgb-pdfbuild"
+version = "0.1.0"
+description = "Pinned WeasyPrint toolchain for manual RGB System PDF rendering (ADR-022)."
+requires-python = ">=3.15"
+dependencies = [
+  "weasyprint==70.0",
+]

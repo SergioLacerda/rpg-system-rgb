@@ -45,8 +45,7 @@ if [ "${PDFBUILD_USE_SYSTEM_WEASYPRINT:-0}" = "1" ] && command -v weasyprint >/d
   weasyprint_bin="$(command -v weasyprint)"
 else
   if [ ! -x "${venv_dir}/bin/weasyprint" ]; then
-    python3 -m venv "${venv_dir}"
-    "${venv_dir}/bin/python" -m pip install --quiet --require-hashes -r "${script_dir}/requirements.txt"
+    UV_PROJECT_ENVIRONMENT="${venv_dir}" uv sync --project "${script_dir}" --frozen --no-dev --no-install-project --quiet
   fi
   weasyprint_bin="${venv_dir}/bin/weasyprint"
 fi
