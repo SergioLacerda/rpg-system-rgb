@@ -31,12 +31,13 @@ make release-check
 ```
 
 `check-fast` is the union of four gate groups. Each group is self-sufficient and
-can run on its own; CI runs one job per group, so no gate runs twice:
+can run on its own; CI splits the public artifacts group
+across three jobs, so no gate runs twice:
 
 | Group | Command | CI job | Covers |
 | --- | --- | --- | --- |
 | Go | `make check-go` | `lint` | format, vet, lint, tests, architecture, semantic docs, coverage, mutation |
-| Public artifacts | `make public-artifact-check` | `docs` | Library build, PDF/skill manifests and supply-chain checks (needs poppler) |
+| Public artifacts | `make public-artifact-check` | `docs`, `docs-pdf`, `skill-package` | Library build, PDF/skill manifests and editorial checks (`docs-pdf` needs poppler) |
 | Generated drift | `make check-generated-drift` | `generated-drift` | `make generate` leaves tracked artifacts clean |
 | Hygiene | `make check-hygiene` | `governance-files` | retired runtime terms (needs ripgrep) and required OSS governance files |
 
@@ -64,10 +65,8 @@ can run on its own; CI runs one job per group, so no gate runs twice:
 
 | Gate | Command | Verifies |
 | --- | --- | --- |
-| PDF build | `make docs-pdf` | bilingual latest and versioned PDF downloads |
-| Artifact manifest | `make release-artifact-manifest` | Go-owned release manifest and `SHA256SUMS` for PDF artifacts |
-| SBOM and provenance | `make release-supply-chain` | SPDX SBOM and provenance metadata for release artifacts |
-| Editorial validation | `make pdf-editorial-check` | Go-owned PDF headers, metadata, TOC sanity, raster smoke, manifest, checksums, SBOM, and provenance |
+| PDF build | `make docs-pdf` | bilingual latest and versioned PDF downloads, release manifest and `SHA256SUMS` |
+| Editorial validation | `make pdf-editorial-check` | Go-owned PDF headers, metadata, TOC sanity, raster smoke, manifest, and checksums |
 
 Coverage floors are tiered by package criticality and start as regression
 ratchets against the measured baseline. Raise the package-specific thresholds in
@@ -134,8 +133,8 @@ otherwise float:
 Dependabot owns update PRs for GitHub Actions and Go modules.
 
 Release candidates must use a git tag matching `PDF_VERSION` (for example
-`v0.2`). The supply-chain provenance records whether that tag exists for the
-current checkout.
+`v0.2`). Each PDF records its source commit, kit version and renderer in its
+colophon.
 
 The relevant gate must pass before structural changes are proposed for commit.
 
@@ -177,7 +176,6 @@ PDF_SRC_EN=... PDF_SRC_PT_BR=...`.
 - missing extractable TOC links on critical pages;
 - latest and versioned PDFs that differ for the same locale;
 - missing release manifest, aggregate checksums, or per-version `.sha256` files;
-- missing SPDX SBOM or release provenance metadata;
 - rasterized cover, TOC, and first content pages that are blank, dark themed, or
   have excessive marks at page edges.
 
@@ -185,9 +183,7 @@ PDF_SRC_EN=... PDF_SRC_PT_BR=...`.
 
 - `rgb-system-core-v2-release-manifest.json`;
 - `SHA256SUMS`;
-- per-version `.sha256` files;
-- `rgb-system-core-v2-<version>-sbom.spdx.json`;
-- `rgb-system-core-v2-<version>-provenance.json`.
+- per-version `.sha256` files.
 
 Principal bookmark validation, full PDF/UA tagging, and durable visual
 regression baselines remain deferred. Those checks require a renderer or parser

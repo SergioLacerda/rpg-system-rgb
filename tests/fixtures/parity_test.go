@@ -37,9 +37,18 @@ func parseYAMLCharacters(t *testing.T) map[string]yamlVectors {
 		if match == nil {
 			t.Fatalf("could not parse character block starting with: %.40s", block)
 		}
-		r, _ := strconv.Atoi(match[2])
-		g, _ := strconv.Atoi(match[3])
-		b, _ := strconv.Atoi(match[4])
+		r, err := strconv.Atoi(match[2])
+		if err != nil {
+			t.Fatalf("invalid r vector %q: %v", match[2], err)
+		}
+		g, err := strconv.Atoi(match[3])
+		if err != nil {
+			t.Fatalf("invalid g vector %q: %v", match[3], err)
+		}
+		b, err := strconv.Atoi(match[4])
+		if err != nil {
+			t.Fatalf("invalid b vector %q: %v", match[4], err)
+		}
 		characters[match[1]] = yamlVectors{r: r, g: g, b: b}
 	}
 	return characters

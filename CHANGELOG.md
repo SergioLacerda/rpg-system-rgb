@@ -4,6 +4,11 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Reduced the release tooling (#64). **Breaking:** removed `rgb release
+  manifest|check|supply-chain|supply-chain-check|pdf-regression-check`, the
+  matching make targets, and the SBOM and provenance files of v2.0. `release
+  publish` and `release verify` cover the manifest and checksums; commit, kit
+  and renderer are in each PDF's colophon. See the ADR-022 amendment.
 - Toolchain refresh: Go 1.27.5, golangci-lint 2.16.0, govulncheck 1.11.0,
   ShellCheck 0.12.0, `setup-go` 7.1.0 and `codeql-action` 4.39.6.
 - PDF authoring: WeasyPrint 70.0 on a Debian trixie base image, with

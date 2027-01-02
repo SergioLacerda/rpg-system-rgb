@@ -43,7 +43,7 @@ Toda resolução mecânica do jogo passa pelos três vetores R/G/B em vez de sub
 ## Evidence on Hand
 
 - Regras canônicas bilíngues (`36` documentos pareados): `docs/core/en/`, `docs/core/PT-br/`, `docs/core/book.nav.yml`.
-- PDFs editoriais publicados: `generated/downloads/rgb-system-core-v2-v2.0-en.pdf` e `generated/downloads/rgb-system-core-v2-v2.0-pt-br.pdf`, acompanhados de manifesto, `SHA256SUMS`, SBOM SPDX-2.3 e proveniência.
+- PDFs editoriais publicados: `generated/downloads/rgb-system-core-v2-v2.0-en.pdf` e `generated/downloads/rgb-system-core-v2-v2.0-pt-br.pdf`, acompanhados de manifesto e `SHA256SUMS`; commit, kit e renderizador constam na ficha técnica de cada PDF.
 - Skills empacotadas (`v1.0.0`): `skills/specialist/`, `skills/maker/` e arquivos `.zip` verificados em `generated/downloads/`.
 - Ausências explícitas (não fabricar): não há depoimentos de usuários, métricas de adoção, precificação comercial ou casos de estudo externos publicados.
 

@@ -65,14 +65,18 @@ func validatePackageOptions(options Options) error {
 	return nil
 }
 
-func writeZip(sourceDir, entryRoot, dest string) error {
+func closeFileWithErr(file *os.File, err *error) {
+	if closeErr := file.Close(); closeErr != nil && *err == nil {
+		*err = closeErr
+	}
+}
+
+func writeZip(sourceDir, entryRoot, dest string) (err error) {
 	file, err := os.Create(dest) //nolint:gosec // G304: destination path is provided by the Make target.
 	if err != nil {
 		return err
 	}
-	defer func() {
-		_ = file.Close()
-	}()
+	defer closeFileWithErr(file, &err)
 
 	writer := zip.NewWriter(file)
 	walkErr := filepath.WalkDir(sourceDir, func(path string, entry fs.DirEntry, err error) error {
@@ -89,7 +93,9 @@ func writeZip(sourceDir, entryRoot, dest string) error {
 		return addZipFile(writer, path, filepath.ToSlash(filepath.Join(entryRoot, rel)))
 	})
 	if walkErr != nil {
-		_ = writer.Close()
+		if closeErr := writer.Close(); closeErr != nil {
+			return fmt.Errorf("%w (zip close: %v)", walkErr, closeErr)
+		}
 		return walkErr
 	}
 	return writer.Close()

@@ -1,16 +1,16 @@
 {
   "artifacts": [
     {
-      "bytes": 15024,
+      "bytes": 15152,
       "file": "rgb-maker-latest.zip",
       "path": "/downloads/rgb-maker-latest.zip",
-      "sha256": "14f636a7301d80d17420687cf8071fb7596de2e30267b10dcb8f7f4521ae248b"
+      "sha256": "ea101bc6b550352b4eb04ce643c4621f49f6c64b6d0b2c44c05e935b994c8340"
     },
     {
-      "bytes": 15024,
+      "bytes": 15152,
       "file": "rgb-maker-v1.0.0.zip",
       "path": "/downloads/rgb-maker-v1.0.0.zip",
-      "sha256": "14f636a7301d80d17420687cf8071fb7596de2e30267b10dcb8f7f4521ae248b"
+      "sha256": "ea101bc6b550352b4eb04ce643c4621f49f6c64b6d0b2c44c05e935b994c8340"
     }
   ],
   "name": "rgb-maker",

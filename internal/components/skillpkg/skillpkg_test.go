@@ -105,7 +105,9 @@ func zipEntryNames(t *testing.T, path string) []string {
 		t.Fatalf("opening zip %s: %v", path, err)
 	}
 	defer func() {
-		_ = reader.Close()
+		if closeErr := reader.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
 	}()
 	names := make([]string, 0, len(reader.File))
 	for _, file := range reader.File {
@@ -121,7 +123,9 @@ func zipEntryContent(t *testing.T, path, name string) string {
 		t.Fatalf("opening zip %s: %v", path, err)
 	}
 	defer func() {
-		_ = reader.Close()
+		if closeErr := reader.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
 	}()
 	for _, file := range reader.File {
 		if file.Name != name {
@@ -132,7 +136,9 @@ func zipEntryContent(t *testing.T, path, name string) string {
 			t.Fatalf("opening zip entry %s: %v", name, err)
 		}
 		defer func() {
-			_ = handle.Close()
+			if closeErr := handle.Close(); closeErr != nil {
+				t.Error(closeErr)
+			}
 		}()
 		buf := new(strings.Builder)
 		if _, err := io.Copy(buf, handle); err != nil {
@@ -176,11 +182,15 @@ func TestAddZipFileFailsForMissingSource(t *testing.T) {
 		t.Fatalf("creating zip file: %v", err)
 	}
 	defer func() {
-		_ = file.Close()
+		if closeErr := file.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
 	}()
 	writer := zip.NewWriter(file)
 	defer func() {
-		_ = writer.Close()
+		if closeErr := writer.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
 	}()
 
 	if err := addZipFile(writer, filepath.Join(root, "missing.md"), "rgb-specialist/missing.md"); err == nil {

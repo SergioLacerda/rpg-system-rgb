@@ -72,13 +72,15 @@ func rasterizePDF(pdf, outputPrefix string, firstContentPage int) error {
 	return err
 }
 
-func decodePNG(path string) (image.Image, error) {
+func decodePNG(path string) (img image.Image, err error) {
 	file, err := os.Open(path) //nolint:gosec // G304: temporary raster path created by this process.
 	if err != nil {
 		return nil, err
 	}
 	defer func() {
-		_ = file.Close()
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			err = closeErr
+		}
 	}()
 	return png.Decode(file)
 }

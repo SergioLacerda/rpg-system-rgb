@@ -1,6 +1,7 @@
 package semanticdocs
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -58,7 +59,7 @@ type localizedTerm struct {
 
 func TestSemanticDocsValidationRunner(t *testing.T) {
 	root := repoRoot(t)
-	cmd := exec.Command("go", "run", "./cmd/rgb", "validate")
+	cmd := exec.CommandContext(context.Background(), "go", "run", "./cmd/rgb", "validate")
 	cmd.Dir = root
 	output, err := cmd.CombinedOutput()
 	if err != nil {

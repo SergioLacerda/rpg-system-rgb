@@ -288,59 +288,6 @@ func TestCheckManifestRejectsMissingArtifactEntry(t *testing.T) {
 	}
 }
 
-func TestValidateManifestArtifactRejectsEmptyChecksumAndByteMismatch(t *testing.T) {
-	dir := t.TempDir()
-	name := "rgb-specialist-latest.zip"
-	writeTestZip(t, filepath.Join(dir, name), "content")
-
-	if err := validateManifestArtifact(dir, name, skillArtifact{SHA256: "", Bytes: 7}); err == nil {
-		t.Fatal("expected validateManifestArtifact to reject an empty checksum")
-	}
-	if err := validateManifestArtifact(dir, name, skillArtifact{SHA256: "deadbeef", Bytes: 999}); err == nil {
-		t.Fatal("expected validateManifestArtifact to reject a checksum mismatch")
-	}
-}
-
-func TestValidateChecksumFileRejectsMissingEmptyAndMalformed(t *testing.T) {
-	dir := t.TempDir()
-	if err := validateChecksumFile(filepath.Join(dir, "missing"), dir); err == nil {
-		t.Fatal("expected validateChecksumFile to fail for a missing file")
-	}
-
-	empty := filepath.Join(dir, "empty")
-	writeTestFile(t, empty, "")
-	if err := validateChecksumFile(empty, dir); err == nil {
-		t.Fatal("expected validateChecksumFile to fail for an empty file")
-	}
-
-	malformed := filepath.Join(dir, "malformed")
-	writeTestFile(t, malformed, "not-a-valid-line")
-	if err := validateChecksumFile(malformed, dir); err == nil {
-		t.Fatal("expected validateChecksumFile to fail for a malformed line")
-	}
-}
-
-func TestValidateChecksumLineRejectsMissingTargetFile(t *testing.T) {
-	dir := t.TempDir()
-	if err := validateChecksumLine("checksums", dir, "deadbeef  missing.zip"); err == nil {
-		t.Fatal("expected validateChecksumLine to fail when the referenced file is missing")
-	}
-}
-
-func TestWriteManifestMetadataFailsForUnwritableManifestPath(t *testing.T) {
-	dir := t.TempDir()
-	paths := ManifestPaths{
-		PublicDir: dir,
-		Name:      "rgb-specialist",
-		Version:   "v0.1",
-		Manifest:  filepath.Join(dir, "missing-dir", "manifest.json"),
-		Checksums: filepath.Join(dir, "SHA256SUMS"),
-	}
-	if err := writeManifestMetadata(paths, skillManifest{Schema: manifestSchema}, ""); err == nil {
-		t.Fatal("expected writeManifestMetadata to fail for an unwritable manifest path")
-	}
-}
-
 func TestReadManifestJSONFailsForMissingAndInvalidContent(t *testing.T) {
 	dir := t.TempDir()
 	var manifest skillManifest
@@ -374,5 +321,81 @@ func TestCheckManifestRejectsSchemaMismatch(t *testing.T) {
 
 	if err := CheckManifest(paths); err == nil {
 		t.Fatal("expected CheckManifest to reject an unexpected schema")
+	}
+}
+
+func TestCheckManifestRequiresAllPaths(t *testing.T) {
+	if err := CheckManifest(ManifestPaths{}); err == nil {
+		t.Fatal("expected CheckManifest to reject incomplete paths")
+	}
+
+	dir := t.TempDir()
+	paths := ManifestPaths{
+		PublicDir: dir,
+		Name:      "rgb-specialist",
+		Version:   "v0.1",
+		Manifest:  filepath.Join(dir, "manifest.json"),
+		Checksums: filepath.Join(dir, "SHA256SUMS"),
+	}
+	for _, name := range expectedSkillArtifactFiles(paths.Name, paths.Version) {
+		writeTestZip(t, filepath.Join(dir, name), strings.Repeat(name, 40))
+	}
+	if err := os.MkdirAll(paths.Manifest, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteManifest(paths); err == nil {
+		t.Fatal("expected WriteManifest to fail when manifest path is a directory")
+	}
+
+	paths.Manifest = filepath.Join(dir, "ok-manifest.json")
+	if err := WriteManifest(paths); err != nil {
+		t.Fatalf("WriteManifest returned error: %v", err)
+	}
+	if err := os.Remove(paths.Checksums); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckManifest(paths); err == nil {
+		t.Fatal("expected CheckManifest to fail when checksums file is missing")
+	}
+}
+
+func TestPackageRejectsInvalidOptionsAndBlockedOutDir(t *testing.T) {
+	dir := t.TempDir()
+	if err := Package(Options{}); err == nil {
+		t.Fatal("expected Package to reject empty options")
+	}
+	if err := Package(Options{
+		SourceDir: filepath.Join(dir, "missing"),
+		OutDir:    dir,
+		Name:      "rgb-specialist",
+		Version:   "v0.1",
+	}); err == nil {
+		t.Fatal("expected Package to reject missing source dir")
+	}
+
+	srcDir := filepath.Join(dir, "src")
+	writeTestFile(t, filepath.Join(srcDir, "SKILL.md"), "# Test\n")
+	blocker := filepath.Join(dir, "blocker")
+	writeTestFile(t, blocker, "file")
+	if err := Package(Options{
+		SourceDir: srcDir,
+		OutDir:    blocker,
+		Name:      "rgb-specialist",
+		Version:   "v0.1",
+	}); err == nil {
+		t.Fatal("expected Package to fail when OutDir is a file")
+	}
+
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(filepath.Join(outDir, "rgb-specialist-v0.1.zip"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := Package(Options{
+		SourceDir: srcDir,
+		OutDir:    outDir,
+		Name:      "rgb-specialist",
+		Version:   "v0.1",
+	}); err == nil {
+		t.Fatal("expected Package to fail when destination zip path is a directory")
 	}
 }

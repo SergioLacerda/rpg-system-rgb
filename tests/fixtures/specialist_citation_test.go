@@ -27,7 +27,6 @@ func extractCitedSemanticIDs(text string) []string {
 	return ids
 }
 
-// mirrors: .analysis/pending/20260802-skill-contract-deterministic-validation-analysis.md
 // TestSpecialistCitationsAreRealSemanticIDs scans every Specialist
 // procedure and worked example for semantic-ID-shaped tokens and fails if
 // any of them does not exist in the semantic index. golden-qa.yaml

@@ -86,14 +86,12 @@ func parseCombatExampleFixture(t *testing.T) []combatAttackFixture {
 	return attacks
 }
 
-// mirrors: docs/core/en/reference/combat_example.md (and its PT-br mirror)
 // TestCombatExampleFixtureMatchesEngine runs every attack in
 // examples/combat-example.yaml through the real core.ApplyDamage pipeline
 // and asserts the result matches the fixture's expected_* fields. This is
 // the guardrail against a repeat of the published combat example bug
 // (health increasing after damage, or shield not absorbing damage the
-// engine says it should absorb) — see
-// .analysis/refined/20260801-core-rules-executable-examples-turn-contract.
+// engine says it should absorb).
 func TestCombatExampleFixtureMatchesEngine(t *testing.T) {
 	for _, attack := range parseCombatExampleFixture(t) {
 		t.Run(attack.id, func(t *testing.T) {

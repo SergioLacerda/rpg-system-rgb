@@ -130,7 +130,7 @@ func resolveAction(characters map[string]*Character, action Action, result *Enco
 	result.ActionResults = append(result.ActionResults, resolution)
 	target := characters[action.Target]
 	if resolution.Outcome.Successful() && action.TargetStateChange != "" {
-		_ = target.AddState(action.TargetStateChange)
+		_ = target.AddState(action.TargetStateChange) //nolint:errcheck // best-effort state tag from action
 	}
 	return round, nil
 }

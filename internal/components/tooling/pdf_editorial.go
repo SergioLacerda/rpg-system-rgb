@@ -28,13 +28,15 @@ var chapterOpenerRE = regexp.MustCompile(`^(CHAPTER|CAPÍTULO)\s+[0-9]+$`)
 var indexPageNumberRE = regexp.MustCompile(`\b\d+\b`)
 var alphaRE = regexp.MustCompile(`[[:alpha:]]`)
 
-func validateReleaseArtifactEditorial(paths ReleaseArtifactPaths) error {
+func validateReleaseArtifactEditorial(paths ReleaseArtifactPaths) (err error) {
 	tmpDir, err := os.MkdirTemp("", "rgb-pdf-check-*")
 	if err != nil {
 		return err
 	}
 	defer func() {
-		_ = os.RemoveAll(tmpDir)
+		if rmErr := os.RemoveAll(tmpDir); rmErr != nil && err == nil {
+			err = rmErr
+		}
 	}()
 
 	for _, locale := range []string{"en", "pt-br"} {

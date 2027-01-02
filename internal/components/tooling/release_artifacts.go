@@ -2,18 +2,20 @@ package tooling
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 const releaseArtifactSchema = "rgb-system-release-artifacts/0.1"
+
+// minPDFBytes is the size under which a release PDF is treated as broken.
+const minPDFBytes = 1000
 
 var premiumPDFFontFamilies = []string{
 	"JetBrains-Mono",
@@ -32,17 +34,10 @@ type ReleaseArtifactPaths struct {
 }
 
 type releaseArtifactManifest struct {
-	Artifacts []releaseArtifact `json:"artifacts"`
-	Basename  string            `json:"basename"`
-	Schema    string            `json:"schema"`
-	Version   string            `json:"version"`
-}
-
-type releaseArtifact struct {
-	Bytes  int64  `json:"bytes"`
-	File   string `json:"file"`
-	Path   string `json:"path"`
-	SHA256 string `json:"sha256"`
+	Artifacts []components.ReleaseArtifact `json:"artifacts"`
+	Basename  string                       `json:"basename"`
+	Schema    string                       `json:"schema"`
+	Version   string                       `json:"version"`
 }
 
 // WriteReleaseArtifactManifest writes the JSON release manifest, SHA256SUMS,
@@ -58,19 +53,19 @@ func WriteReleaseArtifactManifest(paths ReleaseArtifactPaths) error {
 	if err != nil {
 		return err
 	}
-	return writeReleaseArtifactMetadata(paths, manifest, checksumLines)
+	return components.WriteReleaseMetadata(paths.Manifest, paths.Checksums, manifest, checksumLines)
 }
 
 func buildReleaseArtifactManifest(paths ReleaseArtifactPaths) (releaseArtifactManifest, string, error) {
 	manifest := releaseArtifactManifest{
-		Artifacts: make([]releaseArtifact, 0, len(expectedReleaseArtifactFiles(paths.Basename, paths.Version))),
+		Artifacts: make([]components.ReleaseArtifact, 0, len(expectedReleaseArtifactFiles(paths.Basename, paths.Version))),
 		Basename:  paths.Basename,
 		Schema:    releaseArtifactSchema,
 		Version:   paths.Version,
 	}
 	var checksumLines strings.Builder
 	for _, name := range expectedReleaseArtifactFiles(paths.Basename, paths.Version) {
-		artifact, line, err := releaseArtifactMetadata(paths.PublicDir, name)
+		artifact, line, err := components.DescribeReleaseArtifact(paths.PublicDir, name)
 		if err != nil {
 			return releaseArtifactManifest{}, "", err
 		}
@@ -81,35 +76,6 @@ func buildReleaseArtifactManifest(paths ReleaseArtifactPaths) (releaseArtifactMa
 		}
 	}
 	return manifest, checksumLines.String(), nil
-}
-
-func writeReleaseArtifactMetadata(paths ReleaseArtifactPaths, manifest releaseArtifactManifest, checksumLines string) error {
-	raw, err := json.MarshalIndent(manifest, "", "  ")
-	if err != nil {
-		return err
-	}
-	raw = append(raw, '\n')
-	if err := os.WriteFile(paths.Manifest, raw, 0o644); err != nil { //nolint:gosec // G306: manifest is public release metadata.
-		return err
-	}
-	return os.WriteFile(paths.Checksums, []byte(checksumLines), 0o644) //nolint:gosec // G306: checksums are public release metadata.
-}
-
-func releaseArtifactMetadata(publicDir, name string) (releaseArtifact, string, error) {
-	path := filepath.Join(publicDir, name)
-	content, err := os.ReadFile(path) //nolint:gosec // G304: release artifact path is provided by the Make target.
-	if err != nil {
-		return releaseArtifact{}, "", fmt.Errorf("missing artifact: %s", path)
-	}
-	digest := sha256.Sum256(content)
-	sha := hex.EncodeToString(digest[:])
-	artifact := releaseArtifact{
-		Bytes:  int64(len(content)),
-		File:   name,
-		Path:   "/downloads/" + name,
-		SHA256: sha,
-	}
-	return artifact, fmt.Sprintf("%s  %s\n", sha, name), nil
 }
 
 func writeVersionChecksum(publicDir, name, version, line string) error {
@@ -143,7 +109,7 @@ func validateReleaseArtifactMetadata(paths ReleaseArtifactPaths) error {
 	if err := validateManifest(paths); err != nil {
 		return err
 	}
-	return validateChecksumFile(paths.Checksums, paths.PublicDir)
+	return components.VerifyChecksumFile(paths.Checksums, paths.PublicDir)
 }
 
 func validateLocaleReleaseArtifacts(paths ReleaseArtifactPaths, locale string) error {
@@ -159,7 +125,7 @@ func validateLocaleReleaseArtifacts(paths ReleaseArtifactPaths, locale string) e
 		return err
 	}
 	checksum := filepath.Join(paths.PublicDir, fmt.Sprintf("%s-%s-%s.pdf.sha256", paths.Basename, paths.Version, locale))
-	return validateChecksumFile(checksum, paths.PublicDir)
+	return components.VerifyChecksumFile(checksum, paths.PublicDir)
 }
 
 func validateReleasePaths(paths ReleaseArtifactPaths) error {
@@ -204,7 +170,7 @@ func validatePDFHeader(pdf string) error {
 	if err != nil {
 		return fmt.Errorf("::error::missing %s", pdf)
 	}
-	if info.Size() < 1000 {
+	if info.Size() < minPDFBytes {
 		return fmt.Errorf("::error::%s is suspiciously small (%d bytes)", pdf, info.Size())
 	}
 	content, err := os.ReadFile(pdf) //nolint:gosec // G304: release artifact path is provided by the Make target.
@@ -271,22 +237,7 @@ func validateManifest(paths ReleaseArtifactPaths) error {
 	if err := validateManifestHeader(manifest, paths); err != nil {
 		return err
 	}
-
-	expected := stringSet(expectedReleaseArtifactFiles(paths.Basename, paths.Version))
-	actual := map[string]releaseArtifact{}
-	for _, artifact := range manifest.Artifacts {
-		actual[artifact.File] = artifact
-	}
-	for name := range expected {
-		artifact, ok := actual[name]
-		if !ok {
-			return fmt.Errorf("manifest missing artifacts: %s", name)
-		}
-		if err := validateManifestArtifact(paths.PublicDir, name, artifact); err != nil {
-			return err
-		}
-	}
-	return nil
+	return components.VerifyReleaseArtifacts(paths.PublicDir, expectedReleaseArtifactFiles(paths.Basename, paths.Version), manifest.Artifacts, minPDFBytes)
 }
 
 func validateManifestHeader(manifest releaseArtifactManifest, paths ReleaseArtifactPaths) error {
@@ -298,58 +249,6 @@ func validateManifestHeader(manifest releaseArtifactManifest, paths ReleaseArtif
 	}
 	if manifest.Version != paths.Version {
 		return fmt.Errorf("manifest version mismatch: %s", manifest.Version)
-	}
-	return nil
-}
-
-func validateManifestArtifact(publicDir, name string, artifact releaseArtifact) error {
-	if artifact.SHA256 == "" || artifact.Bytes < 1000 {
-		return fmt.Errorf("invalid artifact metadata: %s", name)
-	}
-	content, err := os.ReadFile(filepath.Join(publicDir, name)) //nolint:gosec // G304: release artifact path is provided by the Make target.
-	if err != nil {
-		return err
-	}
-	digest := sha256.Sum256(content)
-	if hex.EncodeToString(digest[:]) != artifact.SHA256 {
-		return fmt.Errorf("manifest checksum mismatch: %s", name)
-	}
-	if int64(len(content)) != artifact.Bytes {
-		return fmt.Errorf("manifest byte count mismatch: %s", name)
-	}
-	return nil
-}
-
-func validateChecksumFile(checksumFile, baseDir string) error {
-	content, err := os.ReadFile(checksumFile) //nolint:gosec // G304: checksum path is provided by the Make target.
-	if err != nil {
-		return fmt.Errorf("::error::missing checksum file: %s", checksumFile)
-	}
-	lines := strings.Split(strings.TrimSpace(string(content)), "\n")
-	if len(lines) == 0 || lines[0] == "" {
-		return fmt.Errorf("::error::empty checksum file: %s", checksumFile)
-	}
-	for _, line := range lines {
-		if err := validateChecksumLine(checksumFile, baseDir, line); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func validateChecksumLine(checksumFile, baseDir, line string) error {
-	parts := strings.Fields(line)
-	if len(parts) != 2 {
-		return fmt.Errorf("invalid checksum line in %s: %q", checksumFile, line)
-	}
-	path := filepath.Join(baseDir, parts[1])
-	raw, err := os.ReadFile(path) //nolint:gosec // G304: checksum target is release metadata controlled by Make.
-	if err != nil {
-		return err
-	}
-	digest := sha256.Sum256(raw)
-	if hex.EncodeToString(digest[:]) != parts[0] {
-		return fmt.Errorf("checksum mismatch: %s", parts[1])
 	}
 	return nil
 }

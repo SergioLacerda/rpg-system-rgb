@@ -403,11 +403,6 @@ tbody tr:nth-child(even) {
   background: var(--rgb-paper-alt);
 }
 
-.book-table {
-  font-variant-numeric: tabular-nums;
-}
-
-.book-table__num,
 td[style*="text-align:right"],
 th[style*="text-align:right"],
 td[style*="text-align: right"],
@@ -415,16 +410,6 @@ th[style*="text-align: right"] {
   font-family: var(--rgb-pdf-mono);
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-.book-table--promoted {
-  margin: 2.5mm 0 4.5mm;
-}
-
-.book-table--promoted td:first-child,
-.book-table--promoted th:first-child {
-  font-family: var(--rgb-pdf-mono);
-  font-weight: 700;
 }
 
 thead {

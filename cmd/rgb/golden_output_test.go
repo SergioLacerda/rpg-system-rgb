@@ -56,12 +56,12 @@ func TestRunGoldenErrorText(t *testing.T) {
 		{
 			name: "missing release subcommand",
 			args: []string{"release"},
-			want: "missing release subcommand (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)",
+			want: "missing release subcommand (want publish|verify|skill-manifest|skill-check)",
 		},
 		{
 			name: "unknown release subcommand",
 			args: []string{"release", "bogus"},
-			want: `unknown release subcommand "bogus" (want manifest|check|publish|verify|pdf-regression-check|supply-chain|supply-chain-check|skill-manifest|skill-check)`,
+			want: `unknown release subcommand "bogus" (want publish|verify|skill-manifest|skill-check)`,
 		},
 		{
 			name: "unknown flag on docs pdf",
@@ -79,18 +79,13 @@ func TestRunGoldenErrorText(t *testing.T) {
 			want: "flag provided but not defined: -bogus",
 		},
 		{
-			name: "unknown flag on release manifest",
-			args: []string{"release", "manifest", "--bogus"},
+			name: "unknown flag on release publish",
+			args: []string{"release", "publish", "--bogus"},
 			want: "flag provided but not defined: -bogus",
 		},
 		{
-			name: "unknown flag on release check",
-			args: []string{"release", "check", "--bogus"},
-			want: "flag provided but not defined: -bogus",
-		},
-		{
-			name: "unknown flag on release pdf-regression-check",
-			args: []string{"release", "pdf-regression-check", "--bogus"},
+			name: "unknown flag on release verify",
+			args: []string{"release", "verify", "--bogus"},
 			want: "flag provided but not defined: -bogus",
 		},
 		{

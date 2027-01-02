@@ -1144,14 +1144,18 @@ func TestWriteBatchFilesAndSafety(t *testing.T) {
 	if err := WriteBatchFiles(roDir, res); err == nil {
 		t.Fatal("expected WriteBatchFiles to fail when maker-report.md is read-only")
 	}
-	_ = os.Chmod(filepath.Join(roDir, "maker-report.md"), 0o600)
+	if err := os.Chmod(filepath.Join(roDir, "maker-report.md"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(filepath.Join(roDir, "entities", "npc.files.md"), 0o400); err != nil {
 		t.Fatal(err)
 	}
 	if err := WriteBatchFiles(roDir, res); err == nil {
 		t.Fatal("expected WriteBatchFiles to fail when entity file is read-only")
 	}
-	_ = os.Chmod(filepath.Join(roDir, "entities", "npc.files.md"), 0o600)
+	if err := os.Chmod(filepath.Join(roDir, "entities", "npc.files.md"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 
 	// Resolving a conflict moves it from conflicts/ to conflicts/resolved/ and prunes stale files.
 	resolvedRes := res
@@ -1182,7 +1186,11 @@ func TestWriteBatchFilesAndSafety(t *testing.T) {
 	if err := os.Chmod(unreadableDir, 0o000); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.Chmod(unreadableDir, 0o750) }()
+	t.Cleanup(func() {
+		if err := os.Chmod(unreadableDir, 0o750); err != nil {
+			t.Log(err)
+		}
+	})
 	if err := pruneStaleMarkdowns(unreadableDir, map[string]bool{}); err == nil {
 		t.Fatal("expected pruneStaleMarkdowns to fail on unreadable dir")
 	}
@@ -1197,7 +1205,11 @@ func TestWriteBatchFilesAndSafety(t *testing.T) {
 	if err := os.Chmod(noRemoveDir, 0o500); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.Chmod(noRemoveDir, 0o750) }()
+	t.Cleanup(func() {
+		if err := os.Chmod(noRemoveDir, 0o750); err != nil {
+			t.Log(err)
+		}
+	})
 	if err := pruneStaleMarkdowns(noRemoveDir, map[string]bool{}); err == nil {
 		t.Fatal("expected pruneStaleMarkdowns to fail when dir is read-only")
 	}
@@ -1258,7 +1270,11 @@ func TestCollectAndRenderWorkspaceStats(t *testing.T) {
 	if err := os.WriteFile(unreadableEnt, []byte("secret"), 0o000); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.Chmod(unreadableEnt, 0o600) }()
+	t.Cleanup(func() {
+		if err := os.Chmod(unreadableEnt, 0o600); err != nil {
+			t.Log(err)
+		}
+	})
 
 	stats, err := CollectWorkspaceStats(ws)
 	if err != nil {
@@ -1390,7 +1406,11 @@ func TestExportChatPackAndSummary(t *testing.T) {
 	if err := os.Chmod(fileAsDir, 0o400); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.Chmod(fileAsDir, 0o600) }()
+	t.Cleanup(func() {
+		if err := os.Chmod(fileAsDir, 0o600); err != nil {
+			t.Log(err)
+		}
+	})
 	if _, err := ExportChatPack(batch, outDir); err == nil {
 		t.Fatal("expected read-only target file to fail")
 	}
@@ -1458,9 +1478,18 @@ func TestExportChatPackPTBRLosslessAndBatchSeams(t *testing.T) {
 	if _, err := ExportChatPack(batch, outDir); err != nil {
 		t.Fatalf("ExportChatPack PT-BR failed: %v", err)
 	}
-	boot, _ := os.ReadFile(filepath.Join(outDir, "00_BOOT_PROMPT.md"))
-	core, _ := os.ReadFile(filepath.Join(outDir, "01_CORE_AND_RULES.md"))
-	cast, _ := os.ReadFile(filepath.Join(outDir, "02_CAST_AND_FACTIONS.md"))
+	boot, err := os.ReadFile(filepath.Join(outDir, "00_BOOT_PROMPT.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	core, err := os.ReadFile(filepath.Join(outDir, "01_CORE_AND_RULES.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cast, err := os.ReadFile(filepath.Join(outDir, "02_CAST_AND_FACTIONS.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(string(boot), "Restrições Operacionais") {
 		t.Fatalf("expected PT-BR boot prompt headings, got:\n%s", string(boot))
 	}
@@ -1504,7 +1533,10 @@ func TestExportExcludeFutureCastAndUndeclaredConflictSurfacing(t *testing.T) {
 	if _, err := ExportChatPackWithOptions(batch, filteredDir, ExportOptions{ExcludeFutureCast: true}); err != nil {
 		t.Fatalf("ExportChatPackWithOptions ExcludeFutureCast failed: %v", err)
 	}
-	castBytes, _ := os.ReadFile(filepath.Join(filteredDir, "02_CAST_AND_FACTIONS.md"))
+	castBytes, err := os.ReadFile(filepath.Join(filteredDir, "02_CAST_AND_FACTIONS.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if strings.Contains(string(castBytes), "npc-hammer") || !strings.Contains(string(castBytes), "npc-stormy") {
 		t.Fatalf("expected ExcludeFutureCast to keep npc-stormy and omit npc-hammer:\n%s", string(castBytes))
 	}

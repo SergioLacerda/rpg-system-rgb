@@ -206,9 +206,8 @@ make pdf-author  # manually author a reviewed PDF candidate with ADR-016 tooling
 ```
 
 `make docs-pdf` writes latest aliases and versioned PDFs under
-`generated/downloads/`. It also refreshes the release manifest,
-checksums, SPDX SBOM, and provenance metadata used by `make
-pdf-editorial-check`.
+`generated/downloads/`. It also refreshes the release manifest
+and checksums used by `make pdf-editorial-check`.
 
 `make pdf-author` is a manual release-authoring step, not part of the default
 Go, web, or CI gates. It renders a reviewed candidate through

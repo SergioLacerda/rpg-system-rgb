@@ -22,7 +22,11 @@ linters:
     - nakedret
     - unparam
     - depguard
+    - bodyclose
+    - noctx
   settings:
+    errcheck:
+      check-blank: true
     gocyclo:
       min-complexity: 7
     depguard:

@@ -41,6 +41,7 @@ const skillSnapshotHeader = "# RGB System — Canonical Rules (bundled snapshot)
 func GenerateSkillSnapshot(repoRoot string, cfg SkillSnapshotConfig) error {
 	var buf strings.Builder
 	buf.WriteString(skillSnapshotHeader)
+	appendSkillSnapshotContents(&buf, cfg)
 
 	first := true
 	for _, input := range cfg.Inputs {
@@ -57,6 +58,16 @@ func GenerateSkillSnapshot(repoRoot string, cfg SkillSnapshotConfig) error {
 	}
 
 	return writeSkillSnapshot(repoRoot, cfg.OutputPath, buf.String())
+}
+
+func appendSkillSnapshotContents(buf *strings.Builder, cfg SkillSnapshotConfig) {
+	buf.WriteString("## Contents\n\n")
+	for _, input := range cfg.Inputs {
+		for _, locale := range cfg.Locales {
+			fmt.Fprintf(buf, "- `docs/core/%s/%s`\n", locale, input)
+		}
+	}
+	buf.WriteString("\n---\n\n")
 }
 
 // appendSkillSnapshotSection reads docs/core/<locale>/<input> (relative to

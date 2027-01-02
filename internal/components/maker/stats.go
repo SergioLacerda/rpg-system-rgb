@@ -111,7 +111,7 @@ func countMarkdownDir(dir string) (files, lines, words int) {
 func countImagesTree(root string) (int, map[string]int) {
 	byFolder := map[string]int{}
 	total := 0
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	if err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || strings.HasSuffix(strings.ToLower(d.Name()), ".md") {
 			return nil
 		}
@@ -122,7 +122,9 @@ func countImagesTree(root string) (int, map[string]int) {
 		byFolder[filepath.ToSlash(relDir)]++
 		total++
 		return nil
-	})
+	}); err != nil {
+		return 0, byFolder
+	}
 	return total, byFolder
 }
 

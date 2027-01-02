@@ -12,6 +12,19 @@ hand-maintained.
 
 ---
 
+## Contents
+
+- `docs/core/en/introduction/rgb_one_page_rules.md`
+- `docs/core/PT-br/introduction/rgb_one_page_rules.md`
+- `docs/core/en/reference/rgb_system_engine.md`
+- `docs/core/PT-br/reference/rgb_system_engine.md`
+- `docs/core/en/reference/rgb_damage_interaction_model.md`
+- `docs/core/PT-br/reference/rgb_damage_interaction_model.md`
+- `docs/core/en/reference/rgb_system_architecture_notes.md`
+- `docs/core/PT-br/reference/rgb_system_architecture_notes.md`
+
+---
+
 <!-- Source: docs/core/en/introduction/rgb_one_page_rules.md -->
 
 # RGB System — One Page Rules

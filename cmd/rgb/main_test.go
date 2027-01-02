@@ -155,13 +155,8 @@ func TestRunRejectsMissingReleaseSubcommand(t *testing.T) {
 func TestRunReleaseSubcommandsSurfaceComponentErrors(t *testing.T) {
 	root := t.TempDir()
 	cases := [][]string{
-		{"release", "manifest", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
-		{"release", "check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "publish", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "verify", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
-		{"release", "pdf-regression-check", "--baseline-dir", root + "/downloads", "--candidate-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
-		{"release", "supply-chain", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
-		{"release", "supply-chain-check", "--public-dir", root + "/downloads", "--basename", "rgb", "--version", "v1"},
 		{"release", "skill-manifest", "--public-dir", root + "/downloads", "--name", "rgb-specialist", "--version", "v1"},
 		{"release", "skill-check", "--public-dir", root + "/downloads", "--name", "rgb-specialist", "--version", "v1"},
 	}
@@ -172,60 +167,24 @@ func TestRunReleaseSubcommandsSurfaceComponentErrors(t *testing.T) {
 	}
 }
 
-func TestParsePDFRegressionFlagsAcceptsAllFieldsAndRejectsInvalidFlags(t *testing.T) {
-	paths, err := parsePDFRegressionFlags([]string{
-		"--baseline-dir", "baseline",
-		"--candidate-dir", "candidate",
+func TestParsePDFReleaseConfigFlagsAcceptsAllFieldsAndRejectsInvalidArgs(t *testing.T) {
+	cfg, err := parsePDFReleaseConfigFlags("release publish", []string{
+		"--public-dir", "public",
 		"--basename", "rgb",
 		"--version", "v1",
-		"--all-pages",
-		"--full-report",
-		"--check-link-targets",
+		"--source-en", "en.pdf",
+		"--source-pt-br", "pt.pdf",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if paths.BaselineDir != "baseline" || paths.CandidateDir != "candidate" || paths.Basename != "rgb" || paths.Version != "v1" || !paths.AllPages || !paths.FullReport || !paths.CheckLinkTargets {
-		t.Fatalf("unexpected pdf regression paths: %+v", paths)
+	if cfg.PublicDir != "public" || cfg.Basename != "rgb" || cfg.Version != "v1" || cfg.SourceEN != "en.pdf" || cfg.SourcePT != "pt.pdf" {
+		t.Fatalf("unexpected release config: %+v", cfg)
 	}
-	if _, err := parsePDFRegressionFlags([]string{"--bad"}); err == nil {
-		t.Fatal("expected invalid pdf-regression-check flag to fail")
-	}
-	if _, err := parsePDFRegressionFlags([]string{"extra"}); err == nil {
-		t.Fatal("expected positional pdf-regression-check argument to be rejected")
-	}
-}
-
-func TestParseReleaseFlagsAcceptsAllFieldsAndRejectsInvalidFlags(t *testing.T) {
-	paths, err := parseReleaseFlags("release manifest", []string{
-		"--public-dir", "public",
-		"--basename", "rgb",
-		"--version", "v1",
-		"--manifest", "manifest.json",
-		"--checksums", "SHA256SUMS",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if paths.PublicDir != "public" || paths.Basename != "rgb" || paths.Version != "v1" || paths.Manifest != "manifest.json" || paths.Checksums != "SHA256SUMS" {
-		t.Fatalf("unexpected release paths: %+v", paths)
-	}
-	if _, err := parseReleaseFlags("release manifest", []string{"--bad"}); err == nil {
-		t.Fatal("expected invalid release flag to fail")
-	}
-}
-
-func TestParseReleaseFlagsRejectsPositionalArgs(t *testing.T) {
-	_, err := parseReleaseFlags("release manifest", []string{
-		"--public-dir", "public",
-		"--basename", "rgb-system-core-v2",
-		"--version", "v0.2",
-		"--manifest", "manifest.json",
-		"--checksums", "SHA256SUMS",
-		"extra",
-	})
-	if err == nil {
-		t.Fatal("expected positional release argument to be rejected")
+	for _, args := range [][]string{{"--bad"}, {"extra"}} {
+		if _, err := parsePDFReleaseConfigFlags("release publish", args); err == nil {
+			t.Fatalf("expected %v to be rejected", args)
+		}
 	}
 }
 

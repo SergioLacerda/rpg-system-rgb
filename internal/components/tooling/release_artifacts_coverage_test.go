@@ -1,8 +1,6 @@
 package tooling
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"image"
 	"image/color"
@@ -52,17 +50,8 @@ func TestReleasePathAndMetadataValidationEdges(t *testing.T) {
 	if err := validateReleasePaths(paths); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := releaseArtifactMetadata(dir, "missing.pdf"); err == nil {
-		t.Fatal("expected missing release artifact metadata to fail")
-	}
 	if _, _, err := buildReleaseArtifactManifest(paths); err == nil {
 		t.Fatal("expected missing release artifacts to fail manifest build")
-	}
-	if err := writeReleaseArtifactMetadata(ReleaseArtifactPaths{Manifest: filepath.Join(dir, "missing", "manifest.json")}, releaseArtifactManifest{}, ""); err == nil {
-		t.Fatal("expected manifest write error")
-	}
-	if err := writeReleaseArtifactMetadata(ReleaseArtifactPaths{Manifest: filepath.Join(dir, "manifest.json"), Checksums: filepath.Join(dir, "missing", "SHA256SUMS")}, releaseArtifactManifest{}, ""); err == nil {
-		t.Fatal("expected checksums write error")
 	}
 }
 
@@ -122,61 +111,16 @@ func TestReleasePDFHeaderMetadataAndPageParsing(t *testing.T) {
 	}
 }
 
-func TestReleaseChecksumAndManifestValidationEdges(t *testing.T) {
-	dir := t.TempDir()
-	pdf := filepath.Join(dir, "artifact.pdf")
-	writeTestPDF(t, pdf, strings.Repeat("artifact", 200))
-	content, err := os.ReadFile(pdf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sum := sha256.Sum256(content)
-	sha := hex.EncodeToString(sum[:])
-	checksum := filepath.Join(dir, "SHA256SUMS")
-	if err := os.WriteFile(checksum, []byte(sha+"  artifact.pdf\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateChecksumFile(checksum, dir); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateChecksumLine(checksum, dir, "not-enough-fields"); err == nil {
-		t.Fatal("expected malformed checksum line to fail")
-	}
-	if err := validateChecksumLine(checksum, dir, sha+"  missing.pdf"); err == nil {
-		t.Fatal("expected missing checksum target to fail")
-	}
-	if err := validateChecksumLine(checksum, dir, strings.Repeat("0", 64)+"  artifact.pdf"); err == nil {
-		t.Fatal("expected checksum mismatch to fail")
-	}
-	empty := filepath.Join(dir, "empty")
-	if err := os.WriteFile(empty, nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateChecksumFile(empty, dir); err == nil {
-		t.Fatal("expected empty checksum file to fail")
-	}
-	if err := validateChecksumFile(filepath.Join(dir, "missing"), dir); err == nil {
-		t.Fatal("expected missing checksum file to fail")
-	}
-
-	paths := ReleaseArtifactPaths{PublicDir: dir, Basename: "rgb", Version: "v1", Manifest: filepath.Join(dir, "manifest.json"), Checksums: checksum}
-	if err := validateManifestHeader(releaseArtifactManifest{Schema: "wrong", Basename: "rgb", Version: "v1"}, paths); err == nil {
-		t.Fatal("expected manifest schema mismatch")
-	}
-	if err := validateManifestHeader(releaseArtifactManifest{Schema: releaseArtifactSchema, Basename: "wrong", Version: "v1"}, paths); err == nil {
-		t.Fatal("expected manifest basename mismatch")
-	}
-	if err := validateManifestHeader(releaseArtifactManifest{Schema: releaseArtifactSchema, Basename: "rgb", Version: "wrong"}, paths); err == nil {
-		t.Fatal("expected manifest version mismatch")
-	}
-	if err := validateManifestArtifact(dir, "artifact.pdf", releaseArtifact{File: "artifact.pdf"}); err == nil {
-		t.Fatal("expected invalid manifest artifact metadata")
-	}
-	if err := validateManifestArtifact(dir, "artifact.pdf", releaseArtifact{File: "artifact.pdf", Bytes: int64(len(content)), SHA256: sha}); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateManifestArtifact(dir, "artifact.pdf", releaseArtifact{File: "artifact.pdf", Bytes: int64(len(content)) + 1, SHA256: sha}); err == nil {
-		t.Fatal("expected byte count mismatch")
+func TestReleaseManifestHeaderValidation(t *testing.T) {
+	paths := ReleaseArtifactPaths{Basename: "rgb", Version: "v1"}
+	for _, manifest := range []releaseArtifactManifest{
+		{Schema: "wrong", Basename: "rgb", Version: "v1"},
+		{Schema: releaseArtifactSchema, Basename: "wrong", Version: "v1"},
+		{Schema: releaseArtifactSchema, Basename: "rgb", Version: "wrong"},
+	} {
+		if err := validateManifestHeader(manifest, paths); err == nil {
+			t.Fatalf("expected manifest header %+v to fail", manifest)
+		}
 	}
 }
 
