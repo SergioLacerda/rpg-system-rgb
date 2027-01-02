@@ -10,8 +10,7 @@ Illusionist kit (`illusionist build --output print`, matching the pin in
 with `docs/styles/rgb-pdf.css` and the vendored fonts under `fonts/`:
 
 ```bash
-GH_TOKEN="$(gh auth token)" tools/pdfbuild/build-pdf.sh en v2.0
-GH_TOKEN="$(gh auth token)" tools/pdfbuild/build-pdf.sh pt-br v2.0
+GH_TOKEN="$(gh auth token)" tools/pdfbuild/build-pdf.sh all v2.0
 
 make docs-pdf \
   PDF_SRC_EN=tools/pdfbuild/out/rgb-system-core-v2.0-en.pdf \
@@ -22,5 +21,5 @@ For reproducible rendering (pinned Python, WeasyPrint 70.0 + 13 hashed
 packages, Pango, HarfBuzz, fontconfig, and Poppler on `linux/amd64`), use
 `tools/pdfbuild/Containerfile`.
 
-After `pyproject.toml` or `uv.lock` changes, remove `tools/pdfbuild/.venv`: the build
-script reuses an existing virtualenv.
+On host runs, `build-pdf.sh` automatically re-syncs `tools/pdfbuild/.venv`
+whenever `uv.lock` changes.

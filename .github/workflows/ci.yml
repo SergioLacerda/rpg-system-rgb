@@ -82,12 +82,11 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.ILLUSIONIST_RELEASE_TOKEN }}
+          PDFBUILD_ASSEMBLE_ONLY: "1"
         run: |
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
-          bash scripts/ci/fetch-illusionist-kit.sh "$tmp/kit"
-          "$tmp/kit/illusionist" validate "$tmp/kit/illusionist.yaml"
-          "$tmp/kit/illusionist" build --output print --print-version v2.0 --out "$tmp/out" "$tmp/kit/illusionist.yaml"
+          PDFBUILD_OUT_DIR="$tmp/out" bash tools/pdfbuild/build-pdf.sh all v2.0
 
   skill-package:
     runs-on: ubuntu-latest
