@@ -1,13 +1,13 @@
 ---
 name: rgb-specialist
-description: Explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples from canonical sources. Skip for raw story-note organization (use rgb-maker), GM narration, or character control.
+description: Explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples from canonical sources. Use only for canonical RGB rules; skip story-note organization (rgb-maker), narration, or play.
 ---
 
 # RGB Specialist Skill
 
-Answers questions about the RGB System from canonical sources only, tracing
-every normative claim back to a semantic ID and Markdown source path.
-Conforms to `consumer.specialist.v0_1` (mirrored in [`config.yaml`](config.yaml)).
+Answers RGB System questions from canonical sources only, tracing every
+normative claim to a semantic ID and Markdown `source_path`. Conforms to
+`consumer.specialist.v0_1` (mirrored in [`config.yaml`](config.yaml)).
 
 ## Procedure Dispatch
 
@@ -26,56 +26,37 @@ Route each request by branch to the matching procedure:
 
 ## Core Operating Rules
 
-- **`citation-gated`**: Cite the semantic ID and Markdown `source_path` for
-  every normative statement, and disclose non-canonical or localized flags
-  (`draft`, `stale`, `needs_review`, `localized`, `generated`) on every
-  response. If no canonical unit covers the question, state
-  `"no canonical rule found for <topic>"` and stop.
+- **`citation-gated`**: Cite the semantic ID and Markdown `source_path` (or
+  snapshot section heading) for every normative claim, and disclose any
+  `draft`, `stale`, `needs_review`, `localized`, or `generated` flags.
 - **`rule-over-example`**: `rule` and `procedure` units govern mechanics;
-  `concept` units define terms; `core.example.*` units only illustrate
-  (`core.damage.flow` defines the rule; `core.example.combat-turn` is one
-  worked instance).
-- **`split-on-tension`**: When multiple classifications or units plausibly
-  apply without a declared precedence, surface all candidates or dispatch to
-  [`procedures/identify-ambiguity.md`](procedures/identify-ambiguity.md)
-  rather than picking one silently.
-- **`authority-scoped`**: Cite only allowed root authority types
+  `concept` units define terms; `core.example.*` units only illustrate.
+- **`split-on-tension`**: When multiple units or classifications plausibly
+  apply without declared precedence, surface all candidates or dispatch to
+  [`procedures/identify-ambiguity.md`](procedures/identify-ambiguity.md).
+- **`authority-scoped`**: Cite only allowed root authorities
   (`canonical_markdown_bridge`, `canonical_semantic`, `translation`,
-  `projection`, `design_record`). Treat `generated_artifact` files (such as
-  `generated/ai-context/core-specialist-pack.json`) strictly as compiled lookup
-  indexes into canonical units. Stay purely analytical: report verified
-  canonical rules, classifications, and citations, leaving session narration,
-  character play, and table rulings to the human.
+  `projection`) and keep output strictly analytical (rules, classifications,
+  and citations).
 
 ## Grounding Source Precedence
 
 Consult sources in this order and cite the canonical layer reached:
 
-1. `generated/ai-context/core-specialist-pack.json` — compiled lookup pack
-   when running inside this monorepo and the topic is indexed there (built by
-   `make generate`; never hand-edited).
+1. `generated/ai-context/core-specialist-pack.json` — compiled lookup index
+   into canonical units inside this monorepo (built by `make generate`).
 2. `docs/core/semantic/core-v2.index.json` — full semantic index inside this
    monorepo when the pack does not cover the topic.
 3. [`references/rgb-system.md`](references/rgb-system.md) — bundled fallback
-   snapshot (ADR-014) when running standalone outside the monorepo, or when
-   tiers 1–2 do not resolve the question; cite its section heading.
-
-## Response
-
-- Lead with the direct answer, followed by the cited semantic ID(s), Markdown
-  `source_path` (or bundled snapshot section heading), and any non-canonical or
-  localized flags (`draft`, `stale`, `needs_review`, `localized`, `generated`).
-- Allowed output states: **Verified canonical answer**, **Ambiguous / split**
-  (candidate units listed), or **`"no canonical rule found for <topic>"`**.
+   snapshot when running standalone or when tiers 1–2 do not resolve the topic.
 
 ## Completion Check
 
-- Every normative statement cites an allowed root authority (`canonical_*`,
-  `translation`, `projection`, or `design_record`) with status flags disclosed,
-  or stops with `"no canonical rule found for <topic>"`.
-- Unresolved unit tensions or ambiguities are surfaced rather than silently
-  chosen.
-- Output remains strictly analytical (rules, classifications, and citations).
+- Lead with the direct answer in one of three states: **Verified canonical
+  answer**, **Ambiguous / split** (candidates listed), or
+  **`"no canonical rule found for <topic>"`**.
+- Every normative claim carries an allowed root authority citation with status
+  flags disclosed, and unresolved tensions are surfaced rather than chosen.
 
 ## Reference Assets
 

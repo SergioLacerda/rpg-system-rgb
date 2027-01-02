@@ -25,10 +25,16 @@ func PublishPDFs(options PDFOptions) error {
 	if err := os.MkdirAll(options.PublicDir, 0o750); err != nil {
 		return err
 	}
-	if err := publishLocalePDF(options, "en", options.SourceEN); err != nil {
-		return err
+	sources := map[string]string{
+		"en":    options.SourceEN,
+		"pt-br": options.SourcePT,
 	}
-	return publishLocalePDF(options, "pt-br", options.SourcePT)
+	for _, locale := range components.SupportedPDFLocales() {
+		if err := publishLocalePDF(options, locale, sources[locale]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func publishLocalePDF(options PDFOptions, locale, source string) error {

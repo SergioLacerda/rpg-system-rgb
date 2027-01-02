@@ -27,8 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /tmp/requirements.txt
-RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
-    && rm -f /tmp/requirements.txt
+COPY pyproject.toml uv.lock /tmp/pdfbuild/
+RUN python3 -m pip install --no-cache-dir uv \
+    && UV_PROJECT_ENVIRONMENT=/usr/local uv sync --project /tmp/pdfbuild --frozen --no-dev --no-install-project \
+    && rm -rf /tmp/pdfbuild
 
 WORKDIR /work

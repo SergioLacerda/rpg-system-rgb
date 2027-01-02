@@ -81,16 +81,17 @@ func TestReleasePDFHeaderMetadataAndPageParsing(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	metadata := []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n")
+	metadata := []byte("Title: RGB\nSubject: Core\nCreator: illusionist rgb-site-v1.2.0\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n")
 	if err := validatePDFMetadata(good, metadata); err != nil {
 		t.Fatal(err)
 	}
 	for _, output := range [][]byte{
-		[]byte("Subject: Core\nProducer: Test\n"),
-		[]byte("Title: RGB\nProducer: Test\n"),
-		[]byte("Title: RGB\nSubject: Core\n"),
-		[]byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: no\nTagged:          yes\n"),
-		[]byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          no\n"),
+		[]byte("Subject: Core\nCreator: illusionist\nProducer: WeasyPrint 70.0\n"),
+		[]byte("Title: RGB\nCreator: illusionist\nProducer: WeasyPrint 70.0\n"),
+		[]byte("Title: RGB\nSubject: Core\nCreator: illusionist\n"),
+		[]byte("Title: RGB\nSubject: Core\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          yes\n"),
+		[]byte("Title: RGB\nSubject: Core\nCreator: illusionist\nProducer: WeasyPrint 70.0\nMetadata Stream: no\nTagged:          yes\n"),
+		[]byte("Title: RGB\nSubject: Core\nCreator: illusionist\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          no\n"),
 	} {
 		if err := validatePDFMetadata(good, output); err == nil {
 			t.Fatalf("expected incomplete metadata to fail: %s", output)
@@ -202,7 +203,7 @@ func TestCheckReleaseArtifactsWithFakePDFTools(t *testing.T) {
 			if len(args) > 0 && args[0] == "-url" {
 				return []byte("Page  Type  URL\n"), nil
 			}
-			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
+			return []byte("Title: RGB\nSubject: Core\nCreator: illusionist rgb-site-v1.2.0\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
 		case "pdftotext":
@@ -261,7 +262,7 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 			if len(args) > 0 && args[0] == "-url" {
 				return []byte("Page  Type  URL\n"), nil
 			}
-			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
+			return []byte("Title: RGB\nSubject: Core\nCreator: illusionist rgb-site-v1.2.0\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          yes\nPages: 4\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
 		default:
@@ -291,7 +292,7 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 		case "pdftohtml":
 			return nil, os.WriteFile(args[len(args)-1]+".xml", []byte(`<page><a href="#x">x</a></page>`), 0o644)
 		case "pdfinfo":
-			return []byte("Title: RGB\nSubject: Core\nProducer: Test\nMetadata Stream: yes\nTagged:          yes\nPages: 1\n"), nil
+			return []byte("Title: RGB\nSubject: Core\nCreator: illusionist rgb-site-v1.2.0\nProducer: WeasyPrint 70.0\nMetadata Stream: yes\nTagged:          yes\nPages: 1\n"), nil
 		case "pdffonts":
 			return premiumPDFFontsOutput(), nil
 		case "pdftoppm":
@@ -331,7 +332,7 @@ func TestEditorialHelpersRejectBadFakeToolOutput(t *testing.T) {
 	dir := t.TempDir()
 	pdf := filepath.Join(dir, "doc.pdf")
 	writeTestPDF(t, pdf, strings.Repeat("doc", 400))
-	if err := validatePDFTOC(pdf, filepath.Join(dir, "toc.txt"), insp); err == nil {
+	if err := validatePDFTOC(pdf, filepath.Join(dir, "toc.txt"), 6, insp); err == nil {
 		t.Fatal("expected page-zero TOC to fail")
 	}
 	pageCount, err := insp.pageCount(pdf)
@@ -341,10 +342,10 @@ func TestEditorialHelpersRejectBadFakeToolOutput(t *testing.T) {
 	if err := validatePDFPublicContent(pdf, filepath.Join(dir, "public.txt"), pageCount, "v2.0", insp); err == nil {
 		t.Fatal("expected public PDF content with ADR marker to fail")
 	}
-	if err := validatePDFLinks(pdf, filepath.Join(dir, "links"), insp); err == nil {
+	if err := validatePDFLinks(pdf, filepath.Join(dir, "links"), 6, insp); err == nil {
 		t.Fatal("expected missing links to fail")
 	}
-	if err := insp.rasterize(pdf, filepath.Join(dir, "page"), 2); err == nil {
+	if err := insp.rasterize(pdf, filepath.Join(dir, "page"), 1, 2); err == nil {
 		t.Fatal("expected rasterize command failure")
 	}
 	if _, err := insp.pageCount(pdf); err != nil {
@@ -379,6 +380,10 @@ func TestPremiumPDFFontsAreRequired(t *testing.T) {
 	if err := validatePDFFonts("doc.pdf", []byte("Noto-Serif\nSource-Sans-3\n")); err == nil {
 		t.Fatal("expected missing premium PDF font to fail")
 	}
+	unembedded := strings.Replace(string(premiumPDFFontsOutput()), "yes yes yes     12  0", "no  no  no      12  0", 1)
+	if err := validatePDFFonts("doc.pdf", []byte(unembedded)); err == nil {
+		t.Fatal("expected unembedded premium PDF font to fail")
+	}
 }
 
 func TestBookIndexRejectsMissingAndOrphanedEntries(t *testing.T) {
@@ -400,7 +405,13 @@ func TestBookIndexRejectsMissingAndOrphanedEntries(t *testing.T) {
 }
 
 func premiumPDFFontsOutput() []byte {
-	return []byte("KNAFFE+JetBrains-Mono\nFAFHLH+Source-Serif-4\nGXWCZR+Space-Grotesk\n")
+	return []byte(
+		"name                                 type              encoding         emb sub uni object ID\n" +
+			"------------------------------------ ----------------- ---------------- --- --- --- ---------\n" +
+			"KNAFFE+JetBrains-Mono                TrueType          Identity-H       yes yes yes     10  0\n" +
+			"FAFHLH+Source-Serif-4                TrueType          Identity-H       yes yes yes     11  0\n" +
+			"GXWCZR+Space-Grotesk                 TrueType          Identity-H       yes yes yes     12  0\n",
+	)
 }
 
 func writeReadablePNG(t *testing.T, path string) {

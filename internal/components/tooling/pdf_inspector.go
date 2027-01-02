@@ -78,8 +78,8 @@ func (p pdfInspector) extractText(pdf, outPath string) (string, error) {
 	return string(content), nil
 }
 
-func (p pdfInspector) countLinks(pdf, outputPrefix string) (int, error) {
-	if _, err := p.run("pdftohtml", "-xml", "-i", "-f", "1", "-l", "3", pdf, outputPrefix); err != nil {
+func (p pdfInspector) countLinks(pdf, outputPrefix string, lastPage int) (int, error) {
+	if _, err := p.run("pdftohtml", "-xml", "-i", "-f", "1", "-l", strconv.Itoa(lastPage), pdf, outputPrefix); err != nil {
 		return 0, err
 	}
 	content, err := os.ReadFile(outputPrefix + ".xml") //nolint:gosec // G304: temporary path created by this process.
@@ -89,8 +89,8 @@ func (p pdfInspector) countLinks(pdf, outputPrefix string) (int, error) {
 	return strings.Count(string(content), "<a href="), nil
 }
 
-func (p pdfInspector) rasterize(pdf, outputPrefix string, firstContentPage int) error {
-	_, err := p.run("pdftoppm", "-r", "72", "-f", "1", "-l", strconv.Itoa(firstContentPage), "-png", pdf, outputPrefix)
+func (p pdfInspector) rasterize(pdf, outputPrefix string, firstPage, lastPage int) error {
+	_, err := p.run("pdftoppm", "-r", "72", "-f", strconv.Itoa(firstPage), "-l", strconv.Itoa(lastPage), "-png", pdf, outputPrefix)
 	return err
 }
 

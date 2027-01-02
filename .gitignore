@@ -18,13 +18,13 @@ __pycache__/
 .sdd
 .providence
 .agents
-.impeccable/*
-!.impeccable/config.json
+.impeccable/
 
 #Seeds
 .claude
 .gemini
 .codex
+.ia
 .github/*
 !.github/dependabot.yml
 !.github/ISSUE_TEMPLATE/

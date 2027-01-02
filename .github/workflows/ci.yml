@@ -63,6 +63,31 @@ jobs:
             generated/downloads/SHA256SUMS
           retention-days: 7
 
+  pdf-author-smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check if PDF authoring inputs changed
+        id: changes
+        run: |
+          if git diff --quiet "origin/${GITHUB_BASE_REF}...HEAD" -- docs/core docs/styles tools/pdfbuild; then
+            echo "run=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "run=true" >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Build Illusionist print HTML smoke check
+        if: steps.changes.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.ILLUSIONIST_RELEASE_TOKEN }}
+          PDFBUILD_ASSEMBLE_ONLY: "1"
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          PDFBUILD_OUT_DIR="$tmp/out" bash tools/pdfbuild/build-pdf.sh all v2.0
+
   skill-package:
     runs-on: ubuntu-latest
     steps:
@@ -155,4 +180,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check latest PDF downloads
-        run: scripts/ci/check-pdf-links.sh "${{ needs.deploy.outputs.page_url }}"
+        run: scripts/ci/check-pdf-downloads.sh "${{ needs.deploy.outputs.page_url }}"

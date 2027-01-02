@@ -95,3 +95,17 @@ func TestVerifyChecksumFileRejectsInvalidFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestExpectedPDFFilesAndHeader(t *testing.T) {
+	locales := SupportedPDFLocales()
+	if len(locales) != 2 || locales[0] != "en" || locales[1] != "pt-br" {
+		t.Fatalf("unexpected locales: %v", locales)
+	}
+	files := ExpectedPDFFiles("rgb", "v2.0")
+	if len(files) != 4 || files[0] != "rgb-latest-en.pdf" || files[3] != "rgb-v2.0-pt-br.pdf" {
+		t.Fatalf("unexpected PDF files: %v", files)
+	}
+	if !HasPDFHeader([]byte("%PDF-1.7")) || HasPDFHeader([]byte("HTML")) {
+		t.Fatal("unexpected HasPDFHeader result")
+	}
+}

@@ -28,7 +28,7 @@ func TestCountPDFLinksCommandFailure(t *testing.T) {
 	insp := newFakePDFInspector(func(name string, _ ...string) ([]byte, error) {
 		return nil, fmt.Errorf("%s failed", name)
 	})
-	if _, err := insp.countLinks("doc.pdf", filepath.Join(t.TempDir(), "links")); err == nil {
+	if _, err := insp.countLinks("doc.pdf", filepath.Join(t.TempDir(), "links"), 6); err == nil {
 		t.Fatal("expected pdftohtml failure to propagate")
 	}
 }

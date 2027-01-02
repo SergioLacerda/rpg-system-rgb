@@ -105,7 +105,7 @@ func checkReleaseArtifactsWithInspector(paths ReleaseArtifactPaths, inspector pd
 }
 
 func validateReleaseArtifactMetadata(paths ReleaseArtifactPaths, inspector pdfInspector) error {
-	for _, locale := range []string{"en", "pt-br"} {
+	for _, locale := range components.SupportedPDFLocales() {
 		if err := validateLocaleReleaseArtifacts(paths, locale, inspector); err != nil {
 			return err
 		}
@@ -183,10 +183,20 @@ func validatePDFHeader(pdf string) error {
 }
 
 func validatePDFMetadata(pdf string, output []byte) error {
-	for _, field := range []string{"Title:", "Subject:", "Producer:", "Metadata Stream: yes", "Tagged:          yes"} {
-		if !regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(field)).Match(output) {
-			name := strings.TrimSuffix(strings.ToLower(field), ":")
-			return fmt.Errorf("::error::%s is missing PDF %s metadata", pdf, name)
+	required := []struct {
+		name    string
+		pattern string
+	}{
+		{"title", `(?m)^Title:\s+\S`},
+		{"subject", `(?m)^Subject:\s+\S`},
+		{"creator", `(?m)^Creator:\s+\S`},
+		{"producer", `(?m)^Producer:\s+WeasyPrint\b`},
+		{"metadata stream", `(?m)^Metadata Stream:\s+yes\b`},
+		{"tagged", `(?m)^Tagged:\s+yes\b`},
+	}
+	for _, field := range required {
+		if !regexp.MustCompile(field.pattern).Match(output) {
+			return fmt.Errorf("::error::%s is missing PDF %s metadata", pdf, field.name)
 		}
 	}
 	return nil
@@ -204,13 +214,47 @@ func validatePDFPageCount(pdf string, output []byte) error {
 }
 
 func validatePDFFonts(pdf string, output []byte) error {
-	fontReport := string(output)
+	lines := strings.Split(string(output), "\n")
 	for _, family := range premiumPDFFontFamilies {
-		if !strings.Contains(fontReport, family) {
-			return fmt.Errorf("::error::%s is missing premium PDF font family %s", pdf, family)
+		if err := validatePDFFontFamily(pdf, lines, family); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+func validatePDFFontFamily(pdf string, lines []string, family string) error {
+	found := false
+	for _, line := range lines {
+		if !strings.Contains(line, family) {
+			continue
+		}
+		found = true
+		if family == "Space-Grotesk" && strings.Contains(line, "-Oblique") {
+			fmt.Fprintf(os.Stderr, "::warning::%s uses synthesized %s oblique face (%s)\n", pdf, family, strings.TrimSpace(line))
+		}
+		if !fontRowFullyEmbedded(line) {
+			return fmt.Errorf("::error::%s has unembedded or non-unicode font for %s: %s", pdf, family, strings.TrimSpace(line))
+		}
+	}
+	if !found {
+		return fmt.Errorf("::error::%s is missing premium PDF font family %s", pdf, family)
+	}
+	return nil
+}
+
+func fontRowFullyEmbedded(line string) bool {
+	fields := strings.Fields(line)
+	if len(fields) < 5 {
+		return false
+	}
+	// pdffonts columns end with: ... <emb> <subType/sub> <uni> <objectID> <gen>
+	for _, flag := range fields[len(fields)-5 : len(fields)-2] {
+		if flag != "yes" {
+			return false
+		}
+	}
+	return true
 }
 
 func validateEqualFiles(latest, versioned, locale string) error {
