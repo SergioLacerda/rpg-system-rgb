@@ -14,6 +14,27 @@ All notable project-level changes should be recorded here.
   matching make targets, and the SBOM and provenance files of v2.0. `release
   publish` and `release verify` cover the manifest and checksums; commit, kit
   and renderer are in each PDF's colophon. See the ADR-022 amendment.
+- Added `rgb encounter run --file <encounter.json>` (Experimental), which runs
+a JSON-scripted encounter through the rules engine and prints each resolution,
+the final character states and the objective outcome, as text or as JSON with
+`--format json` (#63).
+`EncounterResult.Steps` now reports one item per declared action.
+- Fixed encounter objectives met after the deadline counting as success (#67).
+The objective is now evaluated before the first action and after each one: a
+state obtained by the end of the deadline round succeeds, later ones fail.
+`ObjectiveOutcome.ResolvedRound` is now the round in which the state was
+obtained, and losing the state afterwards keeps the success.
+- Fixed encounter hits never running the damage pipeline (#61). The new
+optional `Action.Damage` declares impact source, weapon value and
+penetration; a hit applies it to the target before the declared state
+change. It cannot be combined with `healthy`, `injured`, `downed` or
+`shielded` as `TargetStateChange`.
+- Fixed downed characters still acting in encounters (#62). The action of an
+  actor with no health or with the `downed` state is now reported in
+  `UndefinedSteps` and changes nothing; the rule is recorded in the damage model.
+- Fixed encounter attacks being opposed by the target's R instead of G (#60).
+  `Action.Procedure` is now the actor's procedure and the new optional
+  `Action.DefenseProcedure` is the target's.
 - Toolchain refresh: Go 1.27.5, golangci-lint 2.16.0, govulncheck 1.11.0,
   ShellCheck 0.12.0, `setup-go` 7.1.0 and `codeql-action` 4.39.6.
 - PDF authoring: WeasyPrint 70.0 on a Debian trixie base image, with

@@ -113,6 +113,18 @@ run_mutation "action-declared-order" "internal/components/core/encounter.go" \
   "for _, action := range encounter\\.Actions \\{" \
   "for i := len(encounter.Actions) - 1; i >= 0; i-- {\n\t\taction := encounter.Actions[i]" \
   "./internal/components/core ./tests/core_behavior ./tests/simulation ./tests/properties"
+run_mutation "encounter-downed-state-check-dropped" "internal/components/core/encounter.go" \
+  "actor\\.HasState\\(StateDowned\\) \\|\\| " \
+  "" \
+  "./internal/components/core ./tests/core_behavior"
+run_mutation "encounter-downed-health-check-dropped" "internal/components/core/encounter.go" \
+  " \\|\\| actor\\.Resources\\.IsDown\\(\\)" \
+  "" \
+  "./internal/components/core ./tests/core_behavior"
+run_mutation "encounter-damage-applied-on-miss" "internal/components/core/encounter.go" \
+  "if resolution\\.Outcome\\.Successful\\(\\)" \
+  "if true" \
+  "./internal/components/core ./tests/core_behavior"
 run_mutation "surprise-priority-inverted" "internal/components/core/initiative.go" \
   "return sorted\\[i\\]\\.Surprise" \
   "return sorted[j].Surprise" \
@@ -125,3 +137,11 @@ run_mutation "encounter-objective-zero-guard-dropped" "internal/components/core/
   "outcome\\.ResolvedRound == 0" \
   "false" \
   "./internal/components/core ./tests/core_behavior ./tests/simulation"
+run_mutation "encounter-objective-deadline-excluded" "internal/components/core/encounter.go" \
+  "currentRound <= objective\\.DeadlineRounds" \
+  "currentRound < objective.DeadlineRounds" \
+  "./internal/components/core ./tests/core_behavior"
+run_mutation "encounter-objective-success-not-kept" "internal/components/core/encounter.go" \
+  " \\|\\| result\\.Objective\\.Succeeded" \
+  "" \
+  "./internal/components/core ./tests/core_behavior"

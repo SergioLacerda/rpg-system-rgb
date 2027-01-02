@@ -49,7 +49,7 @@ func TestRunEncounterResolvesActionsInDeclaredOrder(t *testing.T) {
 		t.Fatalf("expected 2 action results, got %d", len(result.ActionResults))
 	}
 
-	wantFirstMargin := alpha.Vectors.R - bravo.Vectors.R  // alpha's attack (R) vs bravo's R defense
+	wantFirstMargin := alpha.Vectors.R - bravo.Vectors.G  // alpha's attack (R) vs bravo's evasion (G)
 	wantSecondMargin := bravo.Vectors.G - alpha.Vectors.G // bravo's reposition (G) vs alpha's G defense
 
 	if got := result.ActionResults[0].Margin; got != wantFirstMargin {

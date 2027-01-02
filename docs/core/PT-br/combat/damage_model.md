@@ -117,6 +117,14 @@ personagem.
 Esse dano afeta a vida do personagem ou cria uma consequência de estado
 declarada.
 
+### Personagens Caídos
+
+Um personagem sem vida restante está **caído**. Um personagem caído não pode
+agir: nenhuma ação é resolvida, nem mesmo sobre si. Ele ainda pode ser alvo.
+
+A estabilização não remove o estado de caído, portanto um personagem
+estabilizado continua sem agir.
+
 ## Habilidades Especiais
 
 Algumas habilidades podem modificar como o dano é aplicado.

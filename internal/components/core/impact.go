@@ -1,6 +1,9 @@
 package core
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // ImpactSource identifies where an attack's impact value comes from, per
 // docs/core/en/combat/damage_model.md.
@@ -25,6 +28,10 @@ const (
 func ComputeImpact(source ImpactSource, weaponValue, attackerR int) (int, error) {
 	switch source {
 	case ImpactSourceMelee:
+		if (attackerR > 0 && weaponValue > math.MaxInt-attackerR) ||
+			(attackerR < 0 && weaponValue < math.MinInt-attackerR) {
+			return 0, fmt.Errorf("melee impact is outside the supported integer range")
+		}
 		return weaponValue + attackerR, nil
 	case ImpactSourceFirearm, ImpactSourceExplosive, ImpactSourceAbility:
 		return weaponValue, nil
