@@ -1,12 +1,49 @@
+# ==============================================================================
+# Line Endings (LF across Linux, macOS, and Windows)
+# ==============================================================================
 * text=auto eol=lf
-*.go text eol=lf
-*.sh text eol=lf
+
+# Byte-sensitive source, build, and configuration files
 Makefile text eol=lf
 *.mk text eol=lf
-*.yaml text eol=lf
+*.sh text eol=lf
+*.go text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
 *.yml text eol=lf
+*.yaml text eol=lf
 *.json text eol=lf
+*.toml text eol=lf
 *.md text eol=lf
 *.sql text eol=lf
 *.env text eol=lf
 *.env.* text eol=lf
+
+# Windows batch scripts require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Generated lockfiles (keep PR diffs clean)
+uv.lock linguist-generated=true
+package-lock.json linguist-generated=true
+
+# ==============================================================================
+# Binary Assets (never normalize line endings)
+# ==============================================================================
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.tar binary
+*.xz binary

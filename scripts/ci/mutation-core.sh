@@ -31,12 +31,14 @@ run_mutation() {
   read -r -a kill_suite <<< "${kill_suite_text}"
   local worktree="${tmp_root}/${id}"
 
+  local log_file="${tmp_root}/rgb-mutation-${id}.log"
+
   copy_worktree "${worktree}"
   perl -0pi -e "s/${from}/${to}/" "${worktree}/${file}"
 
-  if (cd "${worktree}" && "${go_bin}" test "${kill_suite[@]}" >/tmp/rgb-mutation-"${id}".log 2>&1); then
+  if (cd "${worktree}" && "${go_bin}" test "${kill_suite[@]}" >"${log_file}" 2>&1); then
     printf 'mutation survived: %s (%s)\n' "${id}" "${file}" >&2
-    sed -n '1,120p' /tmp/rgb-mutation-"${id}".log >&2
+    sed -n '1,120p' "${log_file}" >&2
     return 1
   fi
 

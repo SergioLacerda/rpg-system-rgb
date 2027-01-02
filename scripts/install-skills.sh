@@ -27,7 +27,8 @@ sync_skill() {
   cp -R "${src_dir}/." "${dst_dir}/"
 
   if [ -n "$rewrite_name" ] && [ -f "${dst_dir}/SKILL.md" ]; then
-    sed -i "s/^name: .*/name: ${rewrite_name}/" "${dst_dir}/SKILL.md"
+    sed "s/^name: .*/name: ${rewrite_name}/" "${dst_dir}/SKILL.md" > "${dst_dir}/SKILL.md.tmp"
+    mv "${dst_dir}/SKILL.md.tmp" "${dst_dir}/SKILL.md"
   fi
   printf 'installed %-16s -> %s\n' "$skill_name" "$dst_dir"
 }

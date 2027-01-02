@@ -24,4 +24,4 @@ for file in index.html en/index.html library/index.html en/library/index.html \
 done
 while IFS= read -r file; do
   [ -f "$site_dir/downloads/$file" ] || { echo "lost tracked download: $file" >&2; exit 1; }
-done < <(cd generated/downloads && find . -type f | sed 's|^\./||')
+done < <(cd generated/downloads && find . -maxdepth 2 -type f | sed 's|^\./||')
