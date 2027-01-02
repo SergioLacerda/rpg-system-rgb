@@ -132,15 +132,23 @@ func ReadJSON(path string, target any) error {
 	return json.Unmarshal(content, target)
 }
 
+// SupportedPDFLocales returns the canonical publication locales for PDF artifacts.
+func SupportedPDFLocales() []string {
+	return []string{"en", "pt-br"}
+}
+
 // ExpectedPDFFiles returns the canonical latest and versioned PDF filenames
-// for both supported locales (en, pt-br).
+// for all supported locales.
 func ExpectedPDFFiles(basename, version string) []string {
-	return []string{
-		fmt.Sprintf("%s-latest-en.pdf", basename),
-		fmt.Sprintf("%s-%s-en.pdf", basename, version),
-		fmt.Sprintf("%s-latest-pt-br.pdf", basename),
-		fmt.Sprintf("%s-%s-pt-br.pdf", basename, version),
+	locales := SupportedPDFLocales()
+	files := make([]string, 0, len(locales)*2)
+	for _, locale := range locales {
+		files = append(files,
+			fmt.Sprintf("%s-latest-%s.pdf", basename, locale),
+			fmt.Sprintf("%s-%s-%s.pdf", basename, version, locale),
+		)
 	}
+	return files
 }
 
 // HasPDFHeader reports whether content starts with the %PDF- magic header.

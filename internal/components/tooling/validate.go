@@ -29,6 +29,7 @@ func Validate(repoRoot string) error {
 		{"semantic source", func() error { return ValidateSemanticSource(source, index) }},
 		{"projection manifest", func() error { return ValidateProjectionManifest(projections, index, contracts) }},
 		{"generated projections", func() error { return ValidateGeneratedProjections(projections) }},
+		{"book nav parity", func() error { return ValidateBookNav(repoRoot) }},
 	}
 
 	for _, step := range steps {

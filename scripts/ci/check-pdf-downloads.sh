@@ -3,8 +3,9 @@
 # match the deployed downloads/SHA256SUMS manifest.
 set -euo pipefail
 
-base="${1:?usage: check-pdf-links.sh <base_url> [basename]}"
+base="${1:?usage: check-pdf-downloads.sh <base_url> [basename]}"
 basename="${2:-rgb-system-core-v2}"
+locales="${PDF_LOCALES:-en pt-br}"
 base="${base%/}/"
 
 work="$(mktemp -d)"
@@ -14,7 +15,7 @@ sums_url="${base}downloads/SHA256SUMS"
 echo "checking ${sums_url}"
 curl -sSfL -o "${work}/SHA256SUMS" "${sums_url}"
 
-for locale in en pt-br; do
+for locale in ${locales}; do
   file="${basename}-latest-${locale}.pdf"
   url="${base}downloads/${file}"
   dest="${work}/${file}"

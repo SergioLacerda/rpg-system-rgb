@@ -28,7 +28,7 @@ func validateReleaseArtifactEditorialWithInspector(paths ReleaseArtifactPaths, i
 		}
 	}()
 
-	for _, locale := range []string{"en", "pt-br"} {
+	for _, locale := range components.SupportedPDFLocales() {
 		if err := validateLocaleEditorialPages(paths, tmpDir, locale, inspector); err != nil {
 			return err
 		}
@@ -38,27 +38,45 @@ func validateReleaseArtifactEditorialWithInspector(paths ReleaseArtifactPaths, i
 
 func validateLocaleEditorialPages(paths ReleaseArtifactPaths, tmpDir, locale string, inspector pdfInspector) error {
 	pdf := filepath.Join(paths.PublicDir, fmt.Sprintf("%s-%s-%s.pdf", paths.Basename, paths.Version, locale))
-	if err := validatePDFTOC(pdf, filepath.Join(tmpDir, locale+".txt"), inspector); err != nil {
-		return err
-	}
 	pages, err := inspector.pageCount(pdf)
 	if err != nil {
+		return err
+	}
+	tocWindow := min(pages, 6)
+	if err := validatePDFTOC(pdf, filepath.Join(tmpDir, locale+".txt"), tocWindow, inspector); err != nil {
 		return err
 	}
 	if err := validatePDFPublicContent(pdf, filepath.Join(tmpDir, locale+"-public.txt"), pages, paths.Version, inspector); err != nil {
 		return err
 	}
-	if err := validatePDFLinks(pdf, filepath.Join(tmpDir, locale+"-links"), inspector); err != nil {
+	if err := validatePDFLinks(pdf, filepath.Join(tmpDir, locale+"-links"), tocWindow, inspector); err != nil {
 		return err
 	}
 	if err := inspector.checkLinkTargets(pdf); err != nil {
 		return err
 	}
-	return inspector.rasterize(pdf, filepath.Join(tmpDir, locale+"-page"), min(pages, 8))
+	prefix := filepath.Join(tmpDir, locale+"-page")
+	return rasterizeEditorialSamples(pdf, prefix, pages, inspector)
 }
 
-func validatePDFTOC(pdf, textPath string, inspector pdfInspector) error {
-	if _, err := inspector.run("pdftotext", "-layout", "-f", "1", "-l", "3", pdf, textPath); err != nil {
+func rasterizeEditorialSamples(pdf, prefix string, pages int, inspector pdfInspector) error {
+	if err := inspector.rasterize(pdf, prefix, 1, min(pages, 8)); err != nil {
+		return err
+	}
+	if pages > 12 {
+		mid := pages / 2
+		if err := inspector.rasterize(pdf, prefix+"-mid", mid, mid); err != nil {
+			return err
+		}
+	}
+	if pages > 8 {
+		return inspector.rasterize(pdf, prefix+"-tail", max(9, pages-1), pages)
+	}
+	return nil
+}
+
+func validatePDFTOC(pdf, textPath string, lastPage int, inspector pdfInspector) error {
+	if _, err := inspector.run("pdftotext", "-layout", "-f", "1", "-l", strconv.Itoa(lastPage), pdf, textPath); err != nil {
 		return err
 	}
 	text, err := os.ReadFile(textPath) //nolint:gosec // G304: temporary path created by this process.
@@ -85,8 +103,8 @@ func validatePDFPublicContent(pdf, textPath string, pageCount int, version strin
 	return validateBookIndexReferences(pdf, text, pageCount, version)
 }
 
-func validatePDFLinks(pdf, outputPrefix string, inspector pdfInspector) error {
-	links, err := inspector.countLinks(pdf, outputPrefix)
+func validatePDFLinks(pdf, outputPrefix string, lastPage int, inspector pdfInspector) error {
+	links, err := inspector.countLinks(pdf, outputPrefix, lastPage)
 	if err != nil {
 		return err
 	}

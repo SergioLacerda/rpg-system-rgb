@@ -54,7 +54,8 @@ ensure() { # <name> <local source, or empty to download>
   cp "${source}" "${target}"
 }
 
-for locale in en pt-br; do
+locales="${PDF_LOCALES:-en pt-br}"
+for locale in ${locales}; do
   versioned="${basename}-${version}-${locale}.pdf"
   ensure "${versioned}" ""
   ensure "${basename}-latest-${locale}.pdf" "${public_dir}/${versioned}"
