@@ -253,3 +253,27 @@ Supersedes the exact versions listed in section 2; the pinning policy stands.
 - All-pages raster comparison against the published v2.0 PDFs: 107 pages in
   both locales before and after; minor line and page-break reflow on a few
   pages.
+
+## Amendment (2027-01-01): Release Metadata And Regression Harness Retired
+
+Supersedes the provenance sentence of section 2, the automated regression gate
+of sections 2 and 3, and the SBOM and provenance items of section 6 (issue #64).
+
+- **SBOM removed.** It listed only release files and their hashes, which the
+  release manifest, `SHA256SUMS` and the `.sha256` files already carry.
+- **Provenance JSON removed.** `release publish` re-stamped it from the current
+  machine even when the PDFs had not been rebuilt, and `release verify` accepted
+  altered values. The PDF itself is the record: its colophon and metadata, set
+  at render time, name the source commit, date, kit and WeasyPrint version.
+  The kit digest stays in `tools/illusionist-kit.env` at that commit. Pango,
+  HarfBuzz and fontconfig versions are no longer recorded.
+- **Regression command removed.** Its text check failed on the cover line that
+  joins date and commit, so it could not compare builds of different commits,
+  and its default invocation compared a directory with itself. A renderer
+  upgrade is now accepted by an all-pages visual comparison reviewed by the
+  owner and recorded in an amendment here.
+- **CLI.** `release` keeps `publish`, `verify`, `skill-manifest` and
+  `skill-check`. `manifest` and `check` were steps of `publish` and `verify`.
+- **Published files.** The v2.0 SBOM and provenance are deleted: the provenance
+  recorded a dirty worktree and a tag that did not exist. The v0.2 files stay
+  as history.

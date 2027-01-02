@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -72,5 +73,30 @@ func TestFatalWritesMessageAndExits(t *testing.T) {
 	}
 	if strings.TrimSpace(output.String()) != "boom" {
 		t.Fatalf("stderr got %q want boom", output.String())
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) {
+	return 0, errors.New("write failed")
+}
+
+func TestFatalExitsOnWriteError(t *testing.T) {
+	originalStderr := stderr
+	originalExit := exitProcess
+	t.Cleanup(func() {
+		stderr = originalStderr
+		exitProcess = originalExit
+	})
+
+	var exitCode int
+	stderr = failingWriter{}
+	exitProcess = func(code int) { exitCode = code }
+
+	fatal("boom")
+
+	if exitCode != 1 {
+		t.Fatalf("exit code got %d want 1", exitCode)
 	}
 }

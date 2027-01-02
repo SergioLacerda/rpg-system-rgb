@@ -3,8 +3,6 @@ package tooling
 import (
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 
 	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
@@ -208,7 +206,7 @@ func validateIndexUnitClassification(repoRoot string, unit SemanticIndexUnit, au
 	if unit.Title == "" {
 		return fmt.Errorf("%s: title must be non-empty", unit.ID)
 	}
-	return validateIndexPath(repoRoot, unit.SourcePath, unit.ID, "source_path")
+	return requireRepoPath(repoRoot, unit.SourcePath, unit.ID, "source_path")
 }
 
 func validateIndexUnitProjections(repoRoot string, unit SemanticIndexUnit, projectionSurfaces map[string]bool) error {
@@ -219,7 +217,7 @@ func validateIndexUnitProjections(repoRoot string, unit SemanticIndexUnit, proje
 		if !projectionSurfaces[surface] {
 			return fmt.Errorf("%s: unknown projection surface `%s`", unit.ID, surface)
 		}
-		if err := validateIndexPath(repoRoot, path, unit.ID, "projection_paths."+surface); err != nil {
+		if err := requireRepoPath(repoRoot, path, unit.ID, "projection_paths."+surface); err != nil {
 			return err
 		}
 	}
@@ -299,7 +297,7 @@ func validateIndexDecisionRefs(repoRoot, unitID string, refsValue any) error {
 		if !ok {
 			return fmt.Errorf("%s: provenance.decision_refs[%d] must be a string", unitID, index)
 		}
-		if err := validateIndexPath(repoRoot, ref, unitID, fmt.Sprintf("provenance.decision_refs[%d]", index)); err != nil {
+		if err := requireRepoPath(repoRoot, ref, unitID, fmt.Sprintf("provenance.decision_refs[%d]", index)); err != nil {
 			return err
 		}
 	}
@@ -332,23 +330,6 @@ func validateIndexRelationships(unit SemanticIndexUnit, unitIDs map[string]bool)
 	}
 	if unit.SourceUnit != "" && !unitIDs[unit.SourceUnit] {
 		return fmt.Errorf("%s: source_unit points to unknown unit `%s`", unit.ID, unit.SourceUnit)
-	}
-	return nil
-}
-
-func validateIndexPath(repoRoot, pathValue, unitID, field string) error {
-	if pathValue == "" {
-		return fmt.Errorf("%s: %s must be non-empty", unitID, field)
-	}
-	if filepath.IsAbs(pathValue) {
-		return fmt.Errorf("%s: %s must be repository-relative", unitID, field)
-	}
-	if pathValue == ".git" || pathValue == ".git/" {
-		return fmt.Errorf("%s: %s must not point at git internals", unitID, field)
-	}
-	fullPath := filepath.Join(repoRoot, filepath.FromSlash(pathValue))
-	if _, err := os.Stat(fullPath); err != nil {
-		return fmt.Errorf("%s: %s does not exist: %s", unitID, field, pathValue)
 	}
 	return nil
 }

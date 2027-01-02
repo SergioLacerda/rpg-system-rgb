@@ -29,13 +29,15 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: make public-artifact-check
+      # The PDF editorial gate runs once, in docs-pdf.
+      - run: make docs-check release-skill-check
         env:
           GH_TOKEN: ${{ secrets.ILLUSIONIST_RELEASE_TOKEN }}
+          PDF_RELEASE_TOKEN: ${{ github.token }}
       - name: Validate the Illusionist site against RGB documents
         run: |
           mkdir -p "${RUNNER_TEMP}/rgb-artifacts/pdfs" "${RUNNER_TEMP}/rgb-artifacts/skills"
+          cp -R build/downloads/. "${RUNNER_TEMP}/rgb-artifacts/skills/"
           bash scripts/ci/compose-site.sh "${RUNNER_TEMP}/rgb-site" "${RUNNER_TEMP}/rgb-artifacts"
         env:
           GH_TOKEN: ${{ secrets.ILLUSIONIST_RELEASE_TOKEN }}
@@ -49,6 +51,8 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: make pdf-editorial-check
+        env:
+          PDF_RELEASE_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-pdfs
@@ -66,15 +70,14 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - run: make skill-package
       - run: make release-skill-check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-skills
           path: |
-            generated/downloads/*.zip
-            generated/downloads/*-skill-manifest.json
-            generated/downloads/*-SHA256SUMS
+            build/downloads/*.zip
+            build/downloads/*-skill-manifest.json
+            build/downloads/*-SHA256SUMS
           retention-days: 7
 
   generated-drift:

@@ -51,25 +51,23 @@ LIBRARY_DIR ?= $(BUILD_DIR)/site
 PDF_BASENAME ?= rgb-system-core-v2
 PDF_LOCALE ?= pt-br
 PDF_PUBLIC_DIR ?= $(GENERATED_DIR)/downloads
-PDF_REGRESSION_CANDIDATE_DIR ?= $(PDF_PUBLIC_DIR)
-RELEASE_MANIFEST ?= $(PDF_PUBLIC_DIR)/$(PDF_BASENAME)-release-manifest.json
-RELEASE_CHECKSUMS ?= $(PDF_PUBLIC_DIR)/SHA256SUMS
-RELEASE_SBOM ?= $(PDF_PUBLIC_DIR)/$(PDF_BASENAME)-$(PDF_VERSION)-sbom.spdx.json
-RELEASE_PROVENANCE ?= $(PDF_PUBLIC_DIR)/$(PDF_BASENAME)-$(PDF_VERSION)-provenance.json
 PDF_SRC ?=
 PDF_SRC_EN ?=
 PDF_SRC_PT_BR ?=
 PDF_VERSION ?= v2.0
+PDF_RELEASE_TAG ?= pdf-core-$(PDF_VERSION)
+# Skill packages are rebuilt from source, so they are disposable (ADR-023).
+SKILL_PUBLIC_DIR ?= $(BUILD_DIR)/downloads
 SKILL_SOURCE_DIR ?= skills/specialist
 SKILL_NAME ?= rgb-specialist
-SKILL_VERSION ?= v1.0.0
-SKILL_MANIFEST ?= $(PDF_PUBLIC_DIR)/$(SKILL_NAME)-skill-manifest.json
-SKILL_CHECKSUMS ?= $(PDF_PUBLIC_DIR)/$(SKILL_NAME)-SHA256SUMS
+SKILL_VERSION ?= v1.1.0
+SKILL_MANIFEST ?= $(SKILL_PUBLIC_DIR)/$(SKILL_NAME)-skill-manifest.json
+SKILL_CHECKSUMS ?= $(SKILL_PUBLIC_DIR)/$(SKILL_NAME)-SHA256SUMS
 MAKER_SKILL_SOURCE_DIR ?= skills/maker
 MAKER_SKILL_NAME ?= rgb-maker
-MAKER_SKILL_VERSION ?= v1.0.0
-MAKER_SKILL_MANIFEST ?= $(PDF_PUBLIC_DIR)/$(MAKER_SKILL_NAME)-skill-manifest.json
-MAKER_SKILL_CHECKSUMS ?= $(PDF_PUBLIC_DIR)/$(MAKER_SKILL_NAME)-SHA256SUMS
+MAKER_SKILL_VERSION ?= v1.1.0
+MAKER_SKILL_MANIFEST ?= $(SKILL_PUBLIC_DIR)/$(MAKER_SKILL_NAME)-skill-manifest.json
+MAKER_SKILL_CHECKSUMS ?= $(SKILL_PUBLIC_DIR)/$(MAKER_SKILL_NAME)-SHA256SUMS
 COMPONENTS_COVER_THRESHOLD ?= 90
 BUNDLES_COVER_THRESHOLD ?= 90
 CORE_COVER_THRESHOLD ?= 90
@@ -83,7 +81,7 @@ CLI_COVER_THRESHOLD ?= 90
 TOOLING_CLI_COVER_THRESHOLD ?= 90
 SKILLPKG_COVER_THRESHOLD ?= 90
 
-.PHONY: help install clean-cache review-structure public-artifact-check check-go check-hygiene check-fast check release-check FORCE
+.PHONY: help install install-tools doctor clean-cache review-structure public-artifact-check check-go check-hygiene check-fast check release-check FORCE
 
 .DEFAULT_GOAL := help
 
@@ -97,7 +95,17 @@ help: FORCE ## List available targets
 	  /^[a-zA-Z0-9_.-]+:.*?## / { printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2 }' \
 	  $(MAKEFILE_LIST)
 
-install: tools-install FORCE ## Install pinned local validation tools
+install: FORCE ## Build all Go packages and download module dependencies
+	$(GOENV) $(GO) build ./...
+
+install-tools: tools-install FORCE ## Install pinned local validation tools
+
+doctor: FORCE ## Check required local tools and caches
+	@echo "doctor: checking rpg-system-rgb environment (Go $(GO_VERSION))"
+	@$(GO) version
+	@command -v golangci-lint >/dev/null 2>&1 && golangci-lint version || echo "WARN: golangci-lint not on PATH (fallback: $(GOLANGCI))"
+	@test -x "$(ACTIONLINT)" && "$(ACTIONLINT)" -version || echo "info: actionlint not installed yet (run 'make install-tools')"
+	@test -x "$(SHELLCHECK)" && "$(SHELLCHECK)" --version | head -n 2 || echo "info: shellcheck not installed yet (run 'make install-tools')"
 
 clean-cache: FORCE ## Remove local execution caches for this project
 	rm -rf tmp/rpg-system-rgb

@@ -50,9 +50,9 @@ func ApplyDamage(target *Character, input DamageInput) (DamageResult, error) {
 		target.RemoveState(StateShielded)
 	}
 	if target.Resources.CurrentHealth == 0 {
-		_ = target.AddState(StateDowned)
+		_ = target.AddState(StateDowned) //nolint:errcheck // best-effort state tag; state may already be applied
 	} else if healthDamage > 0 {
-		_ = target.AddState(StateInjured)
+		_ = target.AddState(StateInjured) //nolint:errcheck // best-effort state tag; state may already be applied
 	}
 
 	return DamageResult{

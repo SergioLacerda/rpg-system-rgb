@@ -47,6 +47,12 @@ func TestGenerateSkillSnapshotFormat(t *testing.T) {
 	}
 
 	want := skillSnapshotHeader +
+		"## Contents\n\n" +
+		"- `docs/core/en/topic-a.md`\n" +
+		"- `docs/core/pt/topic-a.md`\n" +
+		"- `docs/core/en/topic-b.md`\n" +
+		"- `docs/core/pt/topic-b.md`\n" +
+		"\n---\n\n" +
 		"<!-- Source: docs/core/en/topic-a.md -->\n\n" +
 		"# Topic A (EN)\n\nBody.\n" +
 		"\n---\n\n" +

@@ -1,11 +1,10 @@
 package tooling
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 const expectedContractsSchema = "rgb-docs-consumer-contracts/0.1"
@@ -30,13 +29,6 @@ type consumerContract struct {
 	Outputs                   []string `json:"outputs"`
 	ValidationChecks          []string `json:"validation_checks"`
 	SourceRefs                []string `json:"source_refs"`
-}
-
-type contractSourceIndex struct {
-	AuthorityTypes     []string `json:"authority_types"`
-	SourceStatuses     []string `json:"source_statuses"`
-	ProjectionSurfaces []string `json:"projection_surfaces"`
-	ComponentConsumers []string `json:"component_consumers"`
 }
 
 // ValidateConsumerContracts validates docs/core/semantic/consumer-contracts.v0.1.json
@@ -91,23 +83,14 @@ func ValidateConsumerContracts(contractsFile, indexFile string) error {
 
 // loadConsumerContractsAndIndex reads and parses the consumer-contracts file
 // and its parent source index.
-func loadConsumerContractsAndIndex(contractsFile, indexFile string) (consumerContractsFile, contractSourceIndex, error) {
-	contractsBytes, err := os.ReadFile(contractsFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return consumerContractsFile{}, contractSourceIndex{}, err
-	}
-	indexBytes, err := os.ReadFile(indexFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return consumerContractsFile{}, contractSourceIndex{}, err
-	}
-
+func loadConsumerContractsAndIndex(contractsFile, indexFile string) (consumerContractsFile, components.SemanticIndex, error) {
 	var contracts consumerContractsFile
-	if err := json.Unmarshal(contractsBytes, &contracts); err != nil {
-		return consumerContractsFile{}, contractSourceIndex{}, fmt.Errorf("invalid contracts JSON: %w", err)
+	if err := components.ReadJSON(contractsFile, &contracts); err != nil {
+		return consumerContractsFile{}, components.SemanticIndex{}, err
 	}
-	var index contractSourceIndex
-	if err := json.Unmarshal(indexBytes, &index); err != nil {
-		return consumerContractsFile{}, contractSourceIndex{}, fmt.Errorf("invalid source index JSON: %w", err)
+	index, err := components.LoadSemanticIndex(indexFile)
+	if err != nil {
+		return consumerContractsFile{}, components.SemanticIndex{}, err
 	}
 	return contracts, index, nil
 }
@@ -215,7 +198,7 @@ func validateContractSourceRefs(repoRoot string, contract consumerContract) erro
 		return err
 	}
 	for index, ref := range contract.SourceRefs {
-		if err := validateRepoPath(repoRoot, ref, contract.ID, fmt.Sprintf("source_refs[%d]", index)); err != nil {
+		if err := requireRepoPath(repoRoot, ref, contract.ID, fmt.Sprintf("source_refs[%d]", index)); err != nil {
 			return err
 		}
 	}
@@ -242,17 +225,6 @@ func validateNonEmptyStrings(contractID, field string, values []string) error {
 		if value == "" {
 			return fmt.Errorf("%s: %s[%d] must be non-empty", contractID, field, index)
 		}
-	}
-	return nil
-}
-
-func validateRepoPath(repoRoot, pathValue, contractID, field string) error {
-	if filepath.IsAbs(pathValue) {
-		return fmt.Errorf("%s: %s must be repository-relative", contractID, field)
-	}
-	fullPath := filepath.Join(repoRoot, filepath.FromSlash(pathValue))
-	if _, err := os.Stat(fullPath); err != nil {
-		return fmt.Errorf("%s: %s does not exist: %s", contractID, field, pathValue)
 	}
 	return nil
 }

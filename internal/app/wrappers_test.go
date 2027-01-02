@@ -18,18 +18,6 @@ func TestFacadeMethodsSurfaceComponentErrors(t *testing.T) {
 	if err := CheckPublication(PublicationCheckOptions{LibraryDir: filepath.Join(root, "library"), PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
 		t.Fatal("expected CheckPublication to fail without artifacts")
 	}
-	if err := WriteReleaseArtifactManifest(ReleaseArtifactPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
-		t.Fatal("expected WriteReleaseArtifactManifest to fail without PDF artifacts")
-	}
-	if err := CheckReleaseArtifacts(ReleaseArtifactPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
-		t.Fatal("expected CheckReleaseArtifacts to fail without release artifacts")
-	}
-	if err := WriteReleaseSupplyChain(SupplyChainPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
-		t.Fatal("expected WriteReleaseSupplyChain to fail without required paths")
-	}
-	if err := CheckReleaseSupplyChain(SupplyChainPaths{PublicDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
-		t.Fatal("expected CheckReleaseSupplyChain to fail without required paths")
-	}
 	cfg := DefaultPDFReleaseConfig()
 	cfg.PublicDir = filepath.Join(root, "downloads")
 	if err := PublishPDFRelease(cfg); err == nil {
@@ -37,9 +25,6 @@ func TestFacadeMethodsSurfaceComponentErrors(t *testing.T) {
 	}
 	if err := VerifyPDFRelease(cfg); err == nil {
 		t.Fatal("expected VerifyPDFRelease to fail without release PDFs")
-	}
-	if err := CheckPDFRegression(PDFRegressionPaths{BaselineDir: filepath.Join(root, "downloads"), CandidateDir: filepath.Join(root, "downloads"), Basename: "rgb", Version: "v1"}); err == nil {
-		t.Fatal("expected CheckPDFRegression to fail without release PDFs or PDF tools")
 	}
 	if err := PackageSkill(SkillOptions{SourceDir: filepath.Join(root, "missing-skill"), OutDir: filepath.Join(root, "downloads"), Name: "rgb-specialist", Version: "v1"}); err == nil {
 		t.Fatal("expected PackageSkill to fail without a skill source directory")

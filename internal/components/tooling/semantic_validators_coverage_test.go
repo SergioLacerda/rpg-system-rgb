@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 func TestDescriptor(t *testing.T) {
@@ -566,12 +568,12 @@ func validGenerationProjection() generationProjection {
 
 func TestReadGeneratedJSONErrors(t *testing.T) {
 	dir := t.TempDir()
-	if err := readGeneratedJSON(filepath.Join(dir, "missing.json"), &generatedValidationManifest{}); err == nil {
+	if err := components.ReadJSON(filepath.Join(dir, "missing.json"), &generatedValidationManifest{}); err == nil {
 		t.Fatal("expected missing JSON to fail")
 	}
 	path := filepath.Join(dir, "bad.json")
 	writeValidationFile(t, path, "{")
-	if err := readGeneratedJSON(path, &generatedValidationManifest{}); err == nil {
+	if err := components.ReadJSON(path, &generatedValidationManifest{}); err == nil {
 		t.Fatal("expected invalid JSON to fail")
 	}
 }

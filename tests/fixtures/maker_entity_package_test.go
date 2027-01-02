@@ -60,7 +60,6 @@ func parseMakerEntityPackageFixture(t *testing.T) []makerEntityPackageFixture {
 	return packages
 }
 
-// mirrors: .analysis/pending/20260802-skill-contract-deterministic-validation-analysis.md
 // TestMakerEntityPackageFieldsStaySeparate proves, for the fixture backing
 // skills/maker/examples/harbor-quartermaster.md, that no field name
 // appears in more than one of explicit_fact_fields,

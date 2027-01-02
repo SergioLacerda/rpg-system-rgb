@@ -11,7 +11,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
@@ -65,14 +64,18 @@ func validatePackageOptions(options Options) error {
 	return nil
 }
 
-func writeZip(sourceDir, entryRoot, dest string) error {
+func closeFileWithErr(file *os.File, err *error) {
+	if closeErr := file.Close(); closeErr != nil && *err == nil {
+		*err = closeErr
+	}
+}
+
+func writeZip(sourceDir, entryRoot, dest string) (err error) {
 	file, err := os.Create(dest) //nolint:gosec // G304: destination path is provided by the Make target.
 	if err != nil {
 		return err
 	}
-	defer func() {
-		_ = file.Close()
-	}()
+	defer closeFileWithErr(file, &err)
 
 	writer := zip.NewWriter(file)
 	walkErr := filepath.WalkDir(sourceDir, func(path string, entry fs.DirEntry, err error) error {
@@ -89,7 +92,9 @@ func writeZip(sourceDir, entryRoot, dest string) error {
 		return addZipFile(writer, path, filepath.ToSlash(filepath.Join(entryRoot, rel)))
 	})
 	if walkErr != nil {
-		_ = writer.Close()
+		if closeErr := writer.Close(); closeErr != nil {
+			return fmt.Errorf("%w (zip close: %v)", walkErr, closeErr)
+		}
 		return walkErr
 	}
 	return writer.Close()
@@ -109,37 +114,13 @@ func addZipFile(writer *zip.Writer, sourcePath, zipPath string) error {
 	return err
 }
 
-var packagedSkillEngineeringHeading = regexp.MustCompile(`(?i)^(#{1,6}\s*)?(architecture decisions|decis(?:õ|o)es de arquitetura|relationship to prior adrs)\s*$`)
-
 func sanitizePackagedSkillContent(zipPath string, content []byte) []byte {
 	switch strings.ToLower(filepath.Ext(zipPath)) {
 	case ".md", ".yaml", ".yml", ".txt":
+		return []byte(components.SanitizePublicMarkdown(string(content)))
 	default:
 		return content
 	}
-	var out []string
-	skipSection := false
-	for _, raw := range strings.Split(string(content), "\n") {
-		line := strings.TrimSpace(raw)
-		if strings.HasPrefix(line, "#") {
-			skipSection = packagedSkillEngineeringHeading.MatchString(line)
-		}
-		if skipSection || containsADRReference(line) {
-			continue
-		}
-		out = append(out, raw)
-	}
-	return []byte(strings.TrimRight(strings.Join(out, "\n"), "\n") + "\n")
-}
-
-func containsADRReference(text string) bool {
-	lower := strings.ToLower(text)
-	return strings.Contains(lower, "docs/adr/") ||
-		strings.Contains(lower, "../adr/") ||
-		strings.Contains(lower, "../../adr/") ||
-		strings.Contains(lower, "/adr/") ||
-		strings.Contains(lower, "adr-") ||
-		strings.Contains(lower, "adrs")
 }
 
 func copyFile(source, dest string) error {

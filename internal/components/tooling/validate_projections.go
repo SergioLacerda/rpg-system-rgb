@@ -1,11 +1,11 @@
 package tooling
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 const expectedProjectionSchema = "rgb-docs-projection-manifest/0.1"
@@ -29,17 +29,6 @@ type projection struct {
 	Provenance          map[string]any `json:"provenance"`
 	RequiredDisclosures []string       `json:"required_disclosures"`
 	GenerationGate      []string       `json:"generation_gate"`
-}
-
-type projectionSourceIndex struct {
-	SourceStatuses     []string         `json:"source_statuses"`
-	ProjectionSurfaces []string         `json:"projection_surfaces"`
-	ComponentConsumers []string         `json:"component_consumers"`
-	Units              []projectionUnit `json:"units"`
-}
-
-type projectionUnit struct {
-	ID string `json:"id"`
 }
 
 type projectionContractsFile struct {
@@ -84,45 +73,32 @@ func ValidateProjectionManifest(manifestFile, indexFile, contractsFile string) e
 
 // loadProjectionInputs reads and parses the projection manifest, its parent
 // source index, and the consumer contracts file.
-func loadProjectionInputs(manifestFile, indexFile, contractsFile string) (projectionManifest, projectionSourceIndex, projectionContractsFile, error) {
-	manifestBytes, err := os.ReadFile(manifestFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, err
-	}
-	indexBytes, err := os.ReadFile(indexFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, err
-	}
-	contractsBytes, err := os.ReadFile(contractsFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, err
-	}
-
+func loadProjectionInputs(manifestFile, indexFile, contractsFile string) (projectionManifest, components.SemanticIndex, projectionContractsFile, error) {
 	var manifest projectionManifest
-	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, fmt.Errorf("invalid manifest JSON: %w", err)
+	if err := components.ReadJSON(manifestFile, &manifest); err != nil {
+		return projectionManifest{}, components.SemanticIndex{}, projectionContractsFile{}, err
 	}
-	var index projectionSourceIndex
-	if err := json.Unmarshal(indexBytes, &index); err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, fmt.Errorf("invalid source index JSON: %w", err)
+	index, err := components.LoadSemanticIndex(indexFile)
+	if err != nil {
+		return projectionManifest{}, components.SemanticIndex{}, projectionContractsFile{}, err
 	}
 	var contracts projectionContractsFile
-	if err := json.Unmarshal(contractsBytes, &contracts); err != nil {
-		return projectionManifest{}, projectionSourceIndex{}, projectionContractsFile{}, fmt.Errorf("invalid consumer contracts JSON: %w", err)
+	if err := components.ReadJSON(contractsFile, &contracts); err != nil {
+		return projectionManifest{}, components.SemanticIndex{}, projectionContractsFile{}, err
 	}
 	return manifest, index, contracts, nil
 }
 
 // buildProjectionLookups builds the allowed-value sets and ID-keyed lookup
 // maps used to validate every projection entry.
-func buildProjectionLookups(index projectionSourceIndex, contracts projectionContractsFile) (
-	statuses, surfaces, components map[string]bool,
+func buildProjectionLookups(index components.SemanticIndex, contracts projectionContractsFile) (
+	statuses, surfaces, consumers map[string]bool,
 	unitIDs map[string]bool,
 	allowedSurfacesByOwner map[string]map[string]bool,
 ) {
 	statuses = stringSet(index.SourceStatuses)
 	surfaces = stringSet(index.ProjectionSurfaces)
-	components = stringSet(index.ComponentConsumers)
+	consumers = stringSet(index.ComponentConsumers)
 	unitIDs = map[string]bool{}
 	for _, unit := range index.Units {
 		unitIDs[unit.ID] = true
@@ -131,7 +107,7 @@ func buildProjectionLookups(index projectionSourceIndex, contracts projectionCon
 	for _, contract := range contracts.Contracts {
 		allowedSurfacesByOwner[contract.Component] = stringSet(contract.AllowedProjectionSurfaces)
 	}
-	return statuses, surfaces, components, unitIDs, allowedSurfacesByOwner
+	return statuses, surfaces, consumers, unitIDs, allowedSurfacesByOwner
 }
 
 func validateProjectionManifestTopLevel(manifest projectionManifest, repoRoot, indexFile, contractsFile string) error {
@@ -284,12 +260,8 @@ func validateProjectionDecisionRefs(repoRoot, projectionID string, refsValue any
 		if !ok {
 			return fmt.Errorf("%s: provenance.decision_refs[%d] must be a string", projectionID, index)
 		}
-		if filepath.IsAbs(ref) {
-			return fmt.Errorf("%s: provenance.decision_refs[%d] must be repository-relative", projectionID, index)
-		}
-		fullPath := filepath.Join(repoRoot, filepath.FromSlash(ref))
-		if _, err := os.Stat(fullPath); err != nil {
-			return fmt.Errorf("%s: provenance.decision_refs[%d] does not exist: %s", projectionID, index, ref)
+		if err := requireRepoPath(repoRoot, ref, projectionID, fmt.Sprintf("provenance.decision_refs[%d]", index)); err != nil {
+			return err
 		}
 	}
 	return nil

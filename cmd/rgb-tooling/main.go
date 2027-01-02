@@ -44,7 +44,9 @@ func run(args []string) error {
 }
 
 func fatal(message string) {
-	_, _ = fmt.Fprintln(stderr, message)
+	if _, err := fmt.Fprintln(stderr, message); err != nil {
+		exitProcess(1)
+	}
 	exitProcess(1)
 }
 

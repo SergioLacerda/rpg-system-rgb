@@ -4,6 +4,16 @@ All notable project-level changes should be recorded here.
 
 ## Unreleased
 
+- Release binaries left git. **Breaking:** release PDFs are fetched from the
+  GitHub Release `pdf-core-<version>` (`make pdf-fetch`), skill packages are
+  built into `build/downloads` (also the new default of `rgb docs skill --out`),
+  and the v0.1 and v0.2 downloads and `rgb-system-core-v2-manifest.json` were
+  removed from the site. Skill packages are now `v1.1.0`. See ADR-023.
+- Reduced the release tooling (#64). **Breaking:** removed `rgb release
+  manifest|check|supply-chain|supply-chain-check|pdf-regression-check`, the
+  matching make targets, and the SBOM and provenance files of v2.0. `release
+  publish` and `release verify` cover the manifest and checksums; commit, kit
+  and renderer are in each PDF's colophon. See the ADR-022 amendment.
 - Added `rgb encounter run --file <encounter.json>` (Experimental), which runs
 a JSON-scripted encounter through the rules engine and prints each resolution,
 the final character states and the objective outcome, as text or as JSON with

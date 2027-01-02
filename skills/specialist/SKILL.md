@@ -1,16 +1,13 @@
 ---
 name: rgb-specialist
-description: Explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples from canonical sources.
+description: Explain, classify (Press/Reposition/Sustain), compare, trace, or validate RGB System rules, abilities, R/G/B vectors, or worked examples from canonical sources. Skip for raw story-note organization (use rgb-maker), GM narration, or character control.
 ---
 
 # RGB Specialist Skill
 
 Answers questions about the RGB System from canonical sources only, tracing
 every normative claim back to a semantic ID and Markdown source path.
-Conforms to `consumer.specialist.v0_1` (`docs/core/semantic/consumer-contracts.v0.1.json`),
-mirrored for quick lookup in [`config.yaml`](config.yaml) (the JSON file
-wins if they disagree). Rule authority governance lives in
-`docs/adr/adr-002-rgb-core-v2-design-control.md`.
+Conforms to `consumer.specialist.v0_1` (mirrored in [`config.yaml`](config.yaml)).
 
 ## Procedure Dispatch
 
@@ -42,14 +39,13 @@ Route each request by branch to the matching procedure:
   apply without a declared precedence, surface all candidates or dispatch to
   [`procedures/identify-ambiguity.md`](procedures/identify-ambiguity.md)
   rather than picking one silently.
-- **`authority-scoped`**: Consult only allowed authority types
+- **`authority-scoped`**: Cite only allowed root authority types
   (`canonical_markdown_bridge`, `canonical_semantic`, `translation`,
-  `projection`, `design_record`). Use `generated_artifact` files (such as
-  `generated/ai-context/core-specialist-pack.json`) solely as a compiled
-  lookup index into canonical units, never as a cited root authority. Stay
-  purely analytical: report only verified canonical rules, classifications, and
-  citations, leaving session narration, character play, and table rulings to
-  the human.
+  `projection`, `design_record`). Treat `generated_artifact` files (such as
+  `generated/ai-context/core-specialist-pack.json`) strictly as compiled lookup
+  indexes into canonical units. Stay purely analytical: report verified
+  canonical rules, classifications, and citations, leaving session narration,
+  character play, and table rulings to the human.
 
 ## Grounding Source Precedence
 
@@ -63,6 +59,23 @@ Consult sources in this order and cite the canonical layer reached:
 3. [`references/rgb-system.md`](references/rgb-system.md) — bundled fallback
    snapshot (ADR-014) when running standalone outside the monorepo, or when
    tiers 1–2 do not resolve the question; cite its section heading.
+
+## Response
+
+- Lead with the direct answer, followed by the cited semantic ID(s), Markdown
+  `source_path` (or bundled snapshot section heading), and any non-canonical or
+  localized flags (`draft`, `stale`, `needs_review`, `localized`, `generated`).
+- Allowed output states: **Verified canonical answer**, **Ambiguous / split**
+  (candidate units listed), or **`"no canonical rule found for <topic>"`**.
+
+## Completion Check
+
+- Every normative statement cites an allowed root authority (`canonical_*`,
+  `translation`, `projection`, or `design_record`) with status flags disclosed,
+  or stops with `"no canonical rule found for <topic>"`.
+- Unresolved unit tensions or ambiguities are surfaced rather than silently
+  chosen.
+- Output remains strictly analytical (rules, classifications, and citations).
 
 ## Reference Assets
 

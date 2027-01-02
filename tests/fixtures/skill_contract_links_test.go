@@ -11,7 +11,6 @@ import (
 
 var markdownLinkTarget = regexp.MustCompile(`\[[^\]]*\]\(([^)]+)\)`)
 
-// mirrors: .analysis/pending/20260802-skill-contract-deterministic-validation-analysis.md
 // TestSkillContractLinksResolve walks every skills/**/*.md file and checks
 // that every relative Markdown link target actually exists on disk. This
 // is the structural check the 20260802-refined-packages-closure-audit

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 // SkillSnapshotConfig declares how to build a bundled, self-contained
@@ -41,6 +43,7 @@ const skillSnapshotHeader = "# RGB System — Canonical Rules (bundled snapshot)
 func GenerateSkillSnapshot(repoRoot string, cfg SkillSnapshotConfig) error {
 	var buf strings.Builder
 	buf.WriteString(skillSnapshotHeader)
+	appendSkillSnapshotContents(&buf, cfg)
 
 	first := true
 	for _, input := range cfg.Inputs {
@@ -57,6 +60,16 @@ func GenerateSkillSnapshot(repoRoot string, cfg SkillSnapshotConfig) error {
 	}
 
 	return writeSkillSnapshot(repoRoot, cfg.OutputPath, buf.String())
+}
+
+func appendSkillSnapshotContents(buf *strings.Builder, cfg SkillSnapshotConfig) {
+	buf.WriteString("## Contents\n\n")
+	for _, input := range cfg.Inputs {
+		for _, locale := range cfg.Locales {
+			fmt.Fprintf(buf, "- `docs/core/%s/%s`\n", locale, input)
+		}
+	}
+	buf.WriteString("\n---\n\n")
 }
 
 // appendSkillSnapshotSection reads docs/core/<locale>/<input> (relative to
@@ -91,25 +104,9 @@ func writeSkillSnapshot(repoRoot, outputPath, body string) error {
 }
 
 var skillSnapshotMarkdownLink = regexp.MustCompile(`\[([^\]]*)\]\(([^)]+)\)`)
-var skillSnapshotEngineeringHeading = regexp.MustCompile(`(?i)^(architecture decisions|decis(?:õ|o)es de arquitetura)$`)
 
 func stripPublicEngineeringMarkdown(content string) string {
-	var out []string
-	skipSection := false
-	for _, raw := range strings.Split(content, "\n") {
-		line := strings.TrimSpace(raw)
-		if strings.HasPrefix(line, "## ") {
-			heading := strings.TrimSpace(strings.TrimPrefix(line, "## "))
-			skipSection = skillSnapshotEngineeringHeading.MatchString(heading)
-		} else if strings.HasPrefix(line, "#") {
-			skipSection = false
-		}
-		if skipSection || skillSnapshotContainsADRReference(line) {
-			continue
-		}
-		out = append(out, raw)
-	}
-	return strings.TrimRight(strings.Join(out, "\n"), "\n") + "\n"
+	return components.SanitizePublicMarkdown(content)
 }
 
 // stripRelativeMarkdownLinks replaces `[label](relative/path.md)` with
@@ -126,7 +123,7 @@ func stripRelativeMarkdownLinks(content string) string {
 	return skillSnapshotMarkdownLink.ReplaceAllStringFunc(content, func(match string) string {
 		groups := skillSnapshotMarkdownLink.FindStringSubmatch(match)
 		label, target := groups[1], groups[2]
-		if skillSnapshotContainsADRReference(target) {
+		if components.ContainsADRReference(target) {
 			return label
 		}
 		if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "mailto:") {
@@ -134,13 +131,4 @@ func stripRelativeMarkdownLinks(content string) string {
 		}
 		return label
 	})
-}
-
-func skillSnapshotContainsADRReference(text string) bool {
-	lower := strings.ToLower(text)
-	return strings.Contains(lower, "docs/adr/") ||
-		strings.Contains(lower, "../adr/") ||
-		strings.Contains(lower, "../../adr/") ||
-		strings.Contains(lower, "/adr/") ||
-		strings.Contains(lower, "adr-")
 }

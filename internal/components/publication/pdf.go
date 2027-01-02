@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 // PDFOptions configures PDF publication without the retired renderer runtime.
@@ -61,7 +63,7 @@ func readValidatedPDF(source string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(content) < 5 || string(content[:5]) != "%PDF-" {
+	if !components.HasPDFHeader(content) {
 		return nil, fmt.Errorf("%s is not a PDF", source)
 	}
 	return content, nil

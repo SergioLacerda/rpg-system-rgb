@@ -187,7 +187,7 @@ func applyHit(actor, target *Character, action Action) error {
 		}
 	}
 	if action.TargetStateChange != "" {
-		_ = target.AddState(action.TargetStateChange)
+		_ = target.AddState(action.TargetStateChange) //nolint:errcheck // best-effort state tag from action
 	}
 	return nil
 }

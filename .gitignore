@@ -8,6 +8,8 @@ coverage/
 *.out
 *.coverprofile
 generated/client/
+# Release PDFs are fetched from a GitHub Release (ADR-023).
+generated/downloads/*.pdf
 .pdfbuild/
 tools/pdfbuild/.venv/
 tools/pdfbuild/out/
@@ -16,7 +18,8 @@ __pycache__/
 .sdd
 .providence
 .agents
-.impeccable/
+.impeccable/*
+!.impeccable/config.json
 
 #Seeds
 .claude

@@ -9,7 +9,11 @@ import (
 // and fails if any target is not an internal anchor (#...), https://, or
 // mailto: URI (rejecting file:// and relative link targets).
 func CheckPDFLinkTargets(pdf string) error {
-	output, err := runCommand("pdfinfo", "-url", pdf)
+	return defaultPDFInspector().checkLinkTargets(pdf)
+}
+
+func (p pdfInspector) checkLinkTargets(pdf string) error {
+	output, err := p.run("pdfinfo", "-url", pdf)
 	if err != nil {
 		return err
 	}
