@@ -2,7 +2,6 @@ package skillpkg
 
 import (
 	"archive/zip"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -73,7 +72,7 @@ func CheckManifest(paths ManifestPaths) error {
 		return err
 	}
 	var manifest skillManifest
-	if err := readManifestJSON(paths.Manifest, &manifest); err != nil {
+	if err := components.ReadJSON(paths.Manifest, &manifest); err != nil {
 		return err
 	}
 	if err := validateManifestHeader(manifest, paths); err != nil {
@@ -140,7 +139,7 @@ func validateSkillArchivePublicContent(path string) (err error) {
 func containsSkillEngineeringContent(content string) bool {
 	for _, raw := range strings.Split(content, "\n") {
 		line := strings.TrimSpace(raw)
-		if containsADRReference(line) || packagedSkillEngineeringHeading.MatchString(line) {
+		if components.ContainsADRReference(line) || components.IsPublicEngineeringHeading(line) {
 			return true
 		}
 	}
@@ -181,12 +180,4 @@ func validateManifestPaths(paths ManifestPaths) error {
 		return errors.New("public-dir, name, version, manifest, and checksums are required")
 	}
 	return nil
-}
-
-func readManifestJSON(path string, target any) error {
-	content, err := os.ReadFile(path) //nolint:gosec // G304: manifest path is provided by the Make target.
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(content, target)
 }

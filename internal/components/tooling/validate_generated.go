@@ -1,11 +1,11 @@
 package tooling
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 type generatedValidationManifest struct {
@@ -44,7 +44,7 @@ func ValidateGeneratedProjections(manifestFile string) error {
 	}
 
 	var manifest generatedValidationManifest
-	if err := readGeneratedJSON(manifestFile, &manifest); err != nil {
+	if err := components.ReadJSON(manifestFile, &manifest); err != nil {
 		return err
 	}
 	if len(manifest.Projections) == 0 {
@@ -53,7 +53,7 @@ func ValidateGeneratedProjections(manifestFile string) error {
 	for _, proj := range manifest.Projections {
 		outputPath := filepath.Join(repoRoot, filepath.FromSlash(proj.OutputPath))
 		var output generatedValidationOutput
-		if err := readGeneratedJSON(outputPath, &output); err != nil {
+		if err := components.ReadJSON(outputPath, &output); err != nil {
 			return err
 		}
 		if err := validateGeneratedProjectionOutput(proj, output); err != nil {
@@ -102,17 +102,6 @@ func validateGeneratedProjectionShape(proj generatedValidationManifestProjection
 	}
 	if len(output.Units) != len(proj.SourceUnits) {
 		return fmt.Errorf("%s: units count mismatch", proj.OutputPath)
-	}
-	return nil
-}
-
-func readGeneratedJSON(path string, target any) error {
-	bytes, err := os.ReadFile(path) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return err
-	}
-	if err := json.Unmarshal(bytes, target); err != nil {
-		return fmt.Errorf("%s: invalid JSON: %w", path, err)
 	}
 	return nil
 }

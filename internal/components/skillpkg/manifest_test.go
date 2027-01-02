@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 func writeTestZip(t *testing.T, path, content string) {
@@ -291,14 +293,14 @@ func TestCheckManifestRejectsMissingArtifactEntry(t *testing.T) {
 func TestReadManifestJSONFailsForMissingAndInvalidContent(t *testing.T) {
 	dir := t.TempDir()
 	var manifest skillManifest
-	if err := readManifestJSON(filepath.Join(dir, "missing.json"), &manifest); err == nil {
-		t.Fatal("expected readManifestJSON to fail for a missing file")
+	if err := components.ReadJSON(filepath.Join(dir, "missing.json"), &manifest); err == nil {
+		t.Fatal("expected ReadJSON to fail for a missing file")
 	}
 
 	invalid := filepath.Join(dir, "invalid.json")
 	writeTestFile(t, invalid, "not json")
-	if err := readManifestJSON(invalid, &manifest); err == nil {
-		t.Fatal("expected readManifestJSON to fail for invalid JSON")
+	if err := components.ReadJSON(invalid, &manifest); err == nil {
+		t.Fatal("expected ReadJSON to fail for invalid JSON")
 	}
 }
 
@@ -356,6 +358,14 @@ func TestCheckManifestRequiresAllPaths(t *testing.T) {
 	}
 	if err := CheckManifest(paths); err == nil {
 		t.Fatal("expected CheckManifest to fail when checksums file is missing")
+	}
+}
+
+func TestSanitizePackagedSkillContentKeepsBinaryFiles(t *testing.T) {
+	raw := []byte("ADR-001 binary bytes")
+	got := sanitizePackagedSkillContent("assets/diagram.png", raw)
+	if string(got) != string(raw) {
+		t.Fatalf("expected binary file content untouched, got %q", string(got))
 	}
 }
 

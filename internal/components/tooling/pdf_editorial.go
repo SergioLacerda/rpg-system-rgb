@@ -9,26 +9,15 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-)
 
-var publicEngineeringMarkers = []string{
-	"docs/adr/",
-	"../adr/",
-	"../../adr/",
-	"/adr/",
-	"adr-",
-	"adrs",
-	"architecture decisions",
-	"decisões de arquitetura",
-	"decisoes de arquitetura",
-	"relationship to prior adrs",
-}
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
+)
 
 var chapterOpenerRE = regexp.MustCompile(`^(CHAPTER|CAPÍTULO)\s+[0-9]+$`)
 var indexPageNumberRE = regexp.MustCompile(`\b\d+\b`)
 var alphaRE = regexp.MustCompile(`[[:alpha:]]`)
 
-func validateReleaseArtifactEditorial(paths ReleaseArtifactPaths) (err error) {
+func validateReleaseArtifactEditorialWithInspector(paths ReleaseArtifactPaths, inspector pdfInspector) (err error) {
 	tmpDir, err := os.MkdirTemp("", "rgb-pdf-check-*")
 	if err != nil {
 		return err
@@ -40,36 +29,36 @@ func validateReleaseArtifactEditorial(paths ReleaseArtifactPaths) (err error) {
 	}()
 
 	for _, locale := range []string{"en", "pt-br"} {
-		if err := validateLocaleEditorialPages(paths, tmpDir, locale); err != nil {
+		if err := validateLocaleEditorialPages(paths, tmpDir, locale, inspector); err != nil {
 			return err
 		}
 	}
 	return validateRasterizedPages(tmpDir)
 }
 
-func validateLocaleEditorialPages(paths ReleaseArtifactPaths, tmpDir, locale string) error {
+func validateLocaleEditorialPages(paths ReleaseArtifactPaths, tmpDir, locale string, inspector pdfInspector) error {
 	pdf := filepath.Join(paths.PublicDir, fmt.Sprintf("%s-%s-%s.pdf", paths.Basename, paths.Version, locale))
-	if err := validatePDFTOC(pdf, filepath.Join(tmpDir, locale+".txt")); err != nil {
+	if err := validatePDFTOC(pdf, filepath.Join(tmpDir, locale+".txt"), inspector); err != nil {
 		return err
 	}
-	pages, err := pdfPageCount(pdf)
+	pages, err := inspector.pageCount(pdf)
 	if err != nil {
 		return err
 	}
-	if err := validatePDFPublicContent(pdf, filepath.Join(tmpDir, locale+"-public.txt"), pages, paths.Version); err != nil {
+	if err := validatePDFPublicContent(pdf, filepath.Join(tmpDir, locale+"-public.txt"), pages, paths.Version, inspector); err != nil {
 		return err
 	}
-	if err := validatePDFLinks(pdf, filepath.Join(tmpDir, locale+"-links")); err != nil {
+	if err := validatePDFLinks(pdf, filepath.Join(tmpDir, locale+"-links"), inspector); err != nil {
 		return err
 	}
-	if err := CheckPDFLinkTargets(pdf); err != nil {
+	if err := inspector.checkLinkTargets(pdf); err != nil {
 		return err
 	}
-	return rasterizePDF(pdf, filepath.Join(tmpDir, locale+"-page"), min(pages, 8))
+	return inspector.rasterize(pdf, filepath.Join(tmpDir, locale+"-page"), min(pages, 8))
 }
 
-func validatePDFTOC(pdf, textPath string) error {
-	if _, err := runCommand("pdftotext", "-layout", "-f", "1", "-l", "3", pdf, textPath); err != nil {
+func validatePDFTOC(pdf, textPath string, inspector pdfInspector) error {
+	if _, err := inspector.run("pdftotext", "-layout", "-f", "1", "-l", "3", pdf, textPath); err != nil {
 		return err
 	}
 	text, err := os.ReadFile(textPath) //nolint:gosec // G304: temporary path created by this process.
@@ -82,8 +71,8 @@ func validatePDFTOC(pdf, textPath string) error {
 	return nil
 }
 
-func validatePDFPublicContent(pdf, textPath string, pageCount int, version string) error {
-	text, err := extractPDFText(pdf, textPath)
+func validatePDFPublicContent(pdf, textPath string, pageCount int, version string, inspector pdfInspector) error {
+	text, err := inspector.extractText(pdf, textPath)
 	if err != nil {
 		return err
 	}
@@ -96,8 +85,8 @@ func validatePDFPublicContent(pdf, textPath string, pageCount int, version strin
 	return validateBookIndexReferences(pdf, text, pageCount, version)
 }
 
-func validatePDFLinks(pdf, outputPrefix string) error {
-	links, err := countPDFLinks(pdf, outputPrefix)
+func validatePDFLinks(pdf, outputPrefix string, inspector pdfInspector) error {
+	links, err := inspector.countLinks(pdf, outputPrefix)
 	if err != nil {
 		return err
 	}
@@ -108,13 +97,7 @@ func validatePDFLinks(pdf, outputPrefix string) error {
 }
 
 func containsPublicEngineeringReference(text string) bool {
-	lower := strings.ToLower(text)
-	for _, marker := range publicEngineeringMarkers {
-		if strings.Contains(lower, marker) {
-			return true
-		}
-	}
-	return false
+	return components.ContainsPublicEngineeringReference(text)
 }
 
 func validateChapterOpenersRecto(pdf, text string) error {

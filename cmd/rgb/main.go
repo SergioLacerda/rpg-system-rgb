@@ -106,7 +106,7 @@ func parseSkillFlags(args []string) (app.SkillOptions, error) {
 	flags := flag.NewFlagSet("docs skill", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&options.SourceDir, "source", "", "skill package source directory")
-	flags.StringVar(&options.OutDir, "out", "generated/downloads", "public downloads directory")
+	flags.StringVar(&options.OutDir, "out", "build/downloads", "skill packages directory")
 	flags.StringVar(&options.Name, "name", "", "skill package name")
 	flags.StringVar(&options.Version, "version", "", "skill package version")
 	if err := flags.Parse(args); err != nil {

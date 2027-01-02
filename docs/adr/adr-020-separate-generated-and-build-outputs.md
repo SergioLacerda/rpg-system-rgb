@@ -3,7 +3,9 @@
 ## Status
 
 Accepted. Amended by [ADR-021](adr-021-consume-illusionist-site-kit.md) for
-the site and Library build owner.
+the site and Library build owner. Amended by
+[ADR-023](adr-023-release-binaries-leave-git.md): skill packages and release PDFs
+are no longer tracked.
 
 Amends decisions 1 and 2 of
 [ADR-018](adr-018-remove-in-repo-landing-and-relocate-publication-staging.md),

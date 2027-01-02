@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 type generationManifest struct {
@@ -23,27 +25,6 @@ type generationProjection struct {
 	Provenance          map[string]any `json:"provenance"`
 	RequiredDisclosures []string       `json:"required_disclosures"`
 	GenerationGate      []string       `json:"generation_gate"`
-}
-
-type generationIndex struct {
-	Units []generationIndexUnit `json:"units"`
-}
-
-type generationIndexUnit struct {
-	ID              string              `json:"id"`
-	Kind            string              `json:"kind"`
-	Locale          string              `json:"locale"`
-	AuthorityType   string              `json:"authority_type"`
-	SourceStatus    string              `json:"source_status"`
-	Title           string              `json:"title"`
-	SourcePath      string              `json:"source_path"`
-	ProjectionPaths map[string]string   `json:"projection_paths"`
-	Relationships   map[string][]string `json:"relationships"`
-	Index           struct {
-		Tags             []string `json:"tags"`
-		RetrievalSummary string   `json:"retrieval_summary"`
-	} `json:"index"`
-	Provenance map[string]any `json:"provenance"`
 }
 
 type generationSource struct {
@@ -119,26 +100,26 @@ func Generate(repoRoot, manifestFile, indexFile, sourceFile string) error {
 
 // loadGenerationInputs reads and parses the projection manifest, semantic
 // index, and semantic source files.
-func loadGenerationInputs(manifestFile, indexFile, sourceFile string) (generationManifest, generationIndex, generationSource, error) {
+func loadGenerationInputs(manifestFile, indexFile, sourceFile string) (generationManifest, components.SemanticIndex, generationSource, error) {
 	var manifest generationManifest
-	if err := readJSON(manifestFile, &manifest); err != nil {
-		return generationManifest{}, generationIndex{}, generationSource{}, err
+	if err := components.ReadJSON(manifestFile, &manifest); err != nil {
+		return generationManifest{}, components.SemanticIndex{}, generationSource{}, err
 	}
-	var index generationIndex
-	if err := readJSON(indexFile, &index); err != nil {
-		return generationManifest{}, generationIndex{}, generationSource{}, err
+	index, err := components.LoadSemanticIndex(indexFile)
+	if err != nil {
+		return generationManifest{}, components.SemanticIndex{}, generationSource{}, err
 	}
 	var source generationSource
-	if err := readJSON(sourceFile, &source); err != nil {
-		return generationManifest{}, generationIndex{}, generationSource{}, err
+	if err := components.ReadJSON(sourceFile, &source); err != nil {
+		return generationManifest{}, components.SemanticIndex{}, generationSource{}, err
 	}
 	return manifest, index, source, nil
 }
 
 // buildGenerationLookups builds ID-keyed lookup maps for the index and
 // source units referenced by projections.
-func buildGenerationLookups(index generationIndex, source generationSource) (map[string]generationIndexUnit, map[string]generationSourceUnit) {
-	indexUnits := map[string]generationIndexUnit{}
+func buildGenerationLookups(index components.SemanticIndex, source generationSource) (map[string]components.SemanticIndexUnit, map[string]generationSourceUnit) {
+	indexUnits := map[string]components.SemanticIndexUnit{}
 	for _, unit := range index.Units {
 		indexUnits[unit.ID] = unit
 	}
@@ -156,7 +137,7 @@ func buildAndWriteProjection(
 	repoRoot string,
 	proj generationProjection,
 	indexFile, sourceFile string,
-	indexUnits map[string]generationIndexUnit,
+	indexUnits map[string]components.SemanticIndexUnit,
 	sourceUnits map[string]generationSourceUnit,
 ) error {
 	output := generatedProjection{
@@ -216,7 +197,7 @@ func GenerateDefault(repoRoot string) error {
 	})
 }
 
-func projectUnit(indexUnit generationIndexUnit, sourceUnit generationSourceUnit) generatedProjectionUnit {
+func projectUnit(indexUnit components.SemanticIndexUnit, sourceUnit generationSourceUnit) generatedProjectionUnit {
 	unit := generatedProjectionUnit{
 		ID:               indexUnit.ID,
 		Kind:             indexUnit.Kind,
@@ -237,17 +218,6 @@ func projectUnit(indexUnit generationIndexUnit, sourceUnit generationSourceUnit)
 		unit.Provenance = sourceUnit.Provenance
 	}
 	return unit
-}
-
-func readJSON(path string, target any) error {
-	bytes, err := os.ReadFile(path) //nolint:gosec // G304: path is a caller-supplied source file, by design for this generator
-	if err != nil {
-		return err
-	}
-	if err := json.Unmarshal(bytes, target); err != nil {
-		return fmt.Errorf("%s: invalid JSON: %w", path, err)
-	}
-	return nil
 }
 
 func writeGeneratedProjection(path string, projection generatedProjection) error {

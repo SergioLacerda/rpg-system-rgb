@@ -35,7 +35,7 @@ func ValidateProjectPaths(repoRoot string) error {
 		"generated",
 	}
 	for _, dir := range requiredDirs {
-		if !pathDirExists(filepath.Join(repoRoot, filepath.FromSlash(dir))) {
+		if !dirExists(filepath.Join(repoRoot, filepath.FromSlash(dir))) {
 			return fmt.Errorf("required directory missing: %s", dir)
 		}
 	}
@@ -47,7 +47,7 @@ func ValidateProjectPaths(repoRoot string) error {
 		"docs/semantic",
 	}
 	for _, dir := range forbiddenDirs {
-		if pathExists(filepath.Join(repoRoot, filepath.FromSlash(dir))) {
+		if _, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(dir))); err == nil {
 			return fmt.Errorf("forbidden legacy directory exists: %s", dir)
 		}
 	}
@@ -117,14 +117,4 @@ func rejectRuntimeRefsInFile(path string) error {
 		}
 	}
 	return nil
-}
-
-func pathExists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
-}
-
-func pathDirExists(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && info.IsDir()
 }

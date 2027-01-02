@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 // CheckOptions configures publication artifact validation.
@@ -19,20 +21,24 @@ func Check(options CheckOptions) error {
 	if options.LibraryDir == "" || options.PublicDir == "" || options.Basename == "" || options.Version == "" {
 		return fmt.Errorf("library, public-dir, basename, and version are required")
 	}
-	for _, path := range []string{
-		filepath.Join(options.LibraryDir, "index.html"),
-		filepath.Join(options.LibraryDir, "en", "library", "index.html"),
-		filepath.Join(options.LibraryDir, "library", "index.html"),
-		filepath.Join(options.PublicDir, fmt.Sprintf("%s-latest-en.pdf", options.Basename)),
-		filepath.Join(options.PublicDir, fmt.Sprintf("%s-%s-en.pdf", options.Basename, options.Version)),
-		filepath.Join(options.PublicDir, fmt.Sprintf("%s-latest-pt-br.pdf", options.Basename)),
-		filepath.Join(options.PublicDir, fmt.Sprintf("%s-%s-pt-br.pdf", options.Basename, options.Version)),
-	} {
+	for _, path := range expectedCheckTargets(options) {
 		if err := requireFile(path); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func expectedCheckTargets(options CheckOptions) []string {
+	targets := []string{
+		filepath.Join(options.LibraryDir, "index.html"),
+		filepath.Join(options.LibraryDir, "en", "library", "index.html"),
+		filepath.Join(options.LibraryDir, "library", "index.html"),
+	}
+	for _, name := range components.ExpectedPDFFiles(options.Basename, options.Version) {
+		targets = append(targets, filepath.Join(options.PublicDir, name))
+	}
+	return targets
 }
 
 func requireFile(path string) error {

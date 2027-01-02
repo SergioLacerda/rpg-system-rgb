@@ -196,15 +196,7 @@ func TestCheckReleaseArtifactsWithFakePDFTools(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	originalLookPath := lookPath
-	t.Cleanup(func() { lookPath = originalLookPath })
-	lookPath = func(name string) (string, error) {
-		return "/fake/bin/" + name, nil
-	}
-
-	originalRunner := runExternalCommand
-	t.Cleanup(func() { runExternalCommand = originalRunner })
-	runExternalCommand = func(name string, args ...string) ([]byte, error) {
+	insp := newFakePDFInspector(func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
 			if len(args) > 0 && args[0] == "-url" {
@@ -235,9 +227,9 @@ func TestCheckReleaseArtifactsWithFakePDFTools(t *testing.T) {
 		default:
 			return nil, fmt.Errorf("unexpected command %s", name)
 		}
-	}
+	})
 
-	if err := CheckReleaseArtifacts(paths); err != nil {
+	if err := checkReleaseArtifactsWithInspector(paths, insp); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -246,15 +238,14 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 	if err := CheckReleaseArtifacts(ReleaseArtifactPaths{}); err == nil {
 		t.Fatal("expected invalid paths to fail before tool lookup")
 	}
-	originalLookPath := lookPath
-	t.Cleanup(func() { lookPath = originalLookPath })
-	lookPath = func(name string) (string, error) {
-		return "", fmt.Errorf("missing %s", name)
+	missingToolInsp := pdfInspector{
+		lookPath: func(name string) (string, error) {
+			return "", fmt.Errorf("missing %s", name)
+		},
 	}
-	if err := CheckReleaseArtifacts(ReleaseArtifactPaths{PublicDir: t.TempDir(), Basename: "rgb", Version: "v1", Manifest: "manifest.json", Checksums: "SHA256SUMS"}); err == nil {
+	if err := checkReleaseArtifactsWithInspector(ReleaseArtifactPaths{PublicDir: t.TempDir(), Basename: "rgb", Version: "v1", Manifest: "manifest.json", Checksums: "SHA256SUMS"}, missingToolInsp); err == nil {
 		t.Fatal("expected missing PDF tool to fail")
 	}
-	lookPath = originalLookPath
 
 	dir := t.TempDir()
 	paths := ReleaseArtifactPaths{
@@ -264,9 +255,7 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 		Manifest:  filepath.Join(dir, "manifest.json"),
 		Checksums: filepath.Join(dir, "SHA256SUMS"),
 	}
-	originalRunner := runExternalCommand
-	t.Cleanup(func() { runExternalCommand = originalRunner })
-	runExternalCommand = func(name string, args ...string) ([]byte, error) {
+	metaInsp := newFakePDFInspector(func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdfinfo":
 			if len(args) > 0 && args[0] == "-url" {
@@ -278,8 +267,8 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 		default:
 			return nil, fmt.Errorf("unexpected command %s", name)
 		}
-	}
-	if err := validateReleaseArtifactMetadata(paths); err == nil {
+	})
+	if err := validateReleaseArtifactMetadata(paths, metaInsp); err == nil {
 		t.Fatal("expected missing release metadata to fail")
 	}
 
@@ -291,11 +280,11 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 	if err := WriteReleaseArtifactManifest(paths); err != nil {
 		t.Fatal(err)
 	}
-	if err := validateReleaseArtifactMetadata(paths); err != nil {
+	if err := validateReleaseArtifactMetadata(paths, metaInsp); err != nil {
 		t.Fatal(err)
 	}
 
-	runExternalCommand = func(name string, args ...string) ([]byte, error) {
+	insp := newFakePDFInspector(func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdftotext":
 			return nil, os.WriteFile(args[len(args)-1], []byte("1\n2\n3\n"), 0o644)
@@ -310,19 +299,17 @@ func TestCheckReleaseArtifactsFailureStages(t *testing.T) {
 		default:
 			return nil, fmt.Errorf("unexpected command %s", name)
 		}
-	}
-	if err := validateReleaseArtifactEditorial(paths); err == nil {
+	})
+	if err := validateReleaseArtifactEditorialWithInspector(paths, insp); err == nil {
 		t.Fatal("expected missing rasterized pages to fail")
 	}
-	if err := validatePDFArtifact(filepath.Join(dir, fmt.Sprintf("%s-%s-en.pdf", paths.Basename, paths.Version))); err == nil {
+	if err := validatePDFArtifact(filepath.Join(dir, fmt.Sprintf("%s-%s-en.pdf", paths.Basename, paths.Version)), insp); err == nil {
 		t.Fatal("expected too few PDF pages to fail")
 	}
 }
 
 func TestEditorialHelpersRejectBadFakeToolOutput(t *testing.T) {
-	originalRunner := runExternalCommand
-	t.Cleanup(func() { runExternalCommand = originalRunner })
-	runExternalCommand = func(name string, args ...string) ([]byte, error) {
+	insp := newFakePDFInspector(func(name string, args ...string) ([]byte, error) {
 		switch name {
 		case "pdftotext":
 			for _, arg := range args {
@@ -340,30 +327,30 @@ func TestEditorialHelpersRejectBadFakeToolOutput(t *testing.T) {
 		default:
 			return nil, fmt.Errorf("unexpected command %s", name)
 		}
-	}
+	})
 	dir := t.TempDir()
 	pdf := filepath.Join(dir, "doc.pdf")
 	writeTestPDF(t, pdf, strings.Repeat("doc", 400))
-	if err := validatePDFTOC(pdf, filepath.Join(dir, "toc.txt")); err == nil {
+	if err := validatePDFTOC(pdf, filepath.Join(dir, "toc.txt"), insp); err == nil {
 		t.Fatal("expected page-zero TOC to fail")
 	}
-	pageCount, err := pdfPageCount(pdf)
+	pageCount, err := insp.pageCount(pdf)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := validatePDFPublicContent(pdf, filepath.Join(dir, "public.txt"), pageCount, "v2.0"); err == nil {
+	if err := validatePDFPublicContent(pdf, filepath.Join(dir, "public.txt"), pageCount, "v2.0", insp); err == nil {
 		t.Fatal("expected public PDF content with ADR marker to fail")
 	}
-	if err := validatePDFLinks(pdf, filepath.Join(dir, "links")); err == nil {
+	if err := validatePDFLinks(pdf, filepath.Join(dir, "links"), insp); err == nil {
 		t.Fatal("expected missing links to fail")
 	}
-	if err := rasterizePDF(pdf, filepath.Join(dir, "page"), 2); err == nil {
+	if err := insp.rasterize(pdf, filepath.Join(dir, "page"), 2); err == nil {
 		t.Fatal("expected rasterize command failure")
 	}
-	if _, err := pdfPageCount(pdf); err != nil {
+	if _, err := insp.pageCount(pdf); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runCommand("pdftoppm"); err == nil {
+	if _, err := defaultPDFInspector().run("pdftoppm"); err == nil {
 		t.Fatal("expected runCommand to wrap command failure")
 	}
 }

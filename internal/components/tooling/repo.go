@@ -67,3 +67,20 @@ func stringSet(values []string) map[string]bool {
 	}
 	return result
 }
+
+func requireRepoPath(repoRoot, pathValue, owner, field string) error {
+	if pathValue == "" {
+		return fmt.Errorf("%s: %s must be non-empty", owner, field)
+	}
+	if filepath.IsAbs(pathValue) {
+		return fmt.Errorf("%s: %s must be repository-relative", owner, field)
+	}
+	if pathValue == ".git" || pathValue == ".git/" {
+		return fmt.Errorf("%s: %s must not point at git internals", owner, field)
+	}
+	fullPath := filepath.Join(repoRoot, filepath.FromSlash(pathValue))
+	if _, err := os.Stat(fullPath); err != nil {
+		return fmt.Errorf("%s: %s does not exist: %s", owner, field, pathValue)
+	}
+	return nil
+}

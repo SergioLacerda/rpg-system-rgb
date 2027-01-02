@@ -88,21 +88,25 @@ func writeVersionChecksum(publicDir, name, version, line string) error {
 // CheckReleaseArtifacts validates the expected public PDF files, manifest,
 // checksums, TOC links, and rasterized pages through Go-owned checks.
 func CheckReleaseArtifacts(paths ReleaseArtifactPaths) error {
+	return checkReleaseArtifactsWithInspector(paths, defaultPDFInspector())
+}
+
+func checkReleaseArtifactsWithInspector(paths ReleaseArtifactPaths, inspector pdfInspector) error {
 	if err := validateReleasePaths(paths); err != nil {
 		return err
 	}
-	if err := validateRequiredPDFTools(); err != nil {
+	if err := inspector.validateRequiredTools(); err != nil {
 		return err
 	}
-	if err := validateReleaseArtifactMetadata(paths); err != nil {
+	if err := validateReleaseArtifactMetadata(paths, inspector); err != nil {
 		return err
 	}
-	return validateReleaseArtifactEditorial(paths)
+	return validateReleaseArtifactEditorialWithInspector(paths, inspector)
 }
 
-func validateReleaseArtifactMetadata(paths ReleaseArtifactPaths) error {
+func validateReleaseArtifactMetadata(paths ReleaseArtifactPaths, inspector pdfInspector) error {
 	for _, locale := range []string{"en", "pt-br"} {
-		if err := validateLocaleReleaseArtifacts(paths, locale); err != nil {
+		if err := validateLocaleReleaseArtifacts(paths, locale, inspector); err != nil {
 			return err
 		}
 	}
@@ -112,10 +116,10 @@ func validateReleaseArtifactMetadata(paths ReleaseArtifactPaths) error {
 	return components.VerifyChecksumFile(paths.Checksums, paths.PublicDir)
 }
 
-func validateLocaleReleaseArtifacts(paths ReleaseArtifactPaths, locale string) error {
+func validateLocaleReleaseArtifacts(paths ReleaseArtifactPaths, locale string, inspector pdfInspector) error {
 	for _, channel := range []string{"latest", paths.Version} {
 		pdf := filepath.Join(paths.PublicDir, fmt.Sprintf("%s-%s-%s.pdf", paths.Basename, channel, locale))
-		if err := validatePDFArtifact(pdf); err != nil {
+		if err := validatePDFArtifact(pdf, inspector); err != nil {
 			return err
 		}
 	}
@@ -136,26 +140,21 @@ func validateReleasePaths(paths ReleaseArtifactPaths) error {
 }
 
 func expectedReleaseArtifactFiles(basename, version string) []string {
-	return []string{
-		fmt.Sprintf("%s-latest-en.pdf", basename),
-		fmt.Sprintf("%s-%s-en.pdf", basename, version),
-		fmt.Sprintf("%s-latest-pt-br.pdf", basename),
-		fmt.Sprintf("%s-%s-pt-br.pdf", basename, version),
-	}
+	return components.ExpectedPDFFiles(basename, version)
 }
 
-func validatePDFArtifact(pdf string) error {
+func validatePDFArtifact(pdf string, inspector pdfInspector) error {
 	if err := validatePDFHeader(pdf); err != nil {
 		return err
 	}
-	output, err := runCommand("pdfinfo", pdf)
+	output, err := inspector.run("pdfinfo", pdf)
 	if err != nil {
 		return err
 	}
 	if err := validatePDFMetadata(pdf, output); err != nil {
 		return err
 	}
-	fonts, err := runCommand("pdffonts", pdf)
+	fonts, err := inspector.run("pdffonts", pdf)
 	if err != nil {
 		return err
 	}
@@ -177,7 +176,7 @@ func validatePDFHeader(pdf string) error {
 	if err != nil {
 		return err
 	}
-	if len(content) < 5 || string(content[:5]) != "%PDF-" {
+	if !components.HasPDFHeader(content) {
 		return fmt.Errorf("::error::%s does not start with a PDF header", pdf)
 	}
 	return nil
@@ -231,7 +230,7 @@ func validateEqualFiles(latest, versioned, locale string) error {
 
 func validateManifest(paths ReleaseArtifactPaths) error {
 	var manifest releaseArtifactManifest
-	if err := readGeneratedJSON(paths.Manifest, &manifest); err != nil {
+	if err := components.ReadJSON(paths.Manifest, &manifest); err != nil {
 		return err
 	}
 	if err := validateManifestHeader(manifest, paths); err != nil {

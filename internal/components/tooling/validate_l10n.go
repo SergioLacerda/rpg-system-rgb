@@ -1,12 +1,12 @@
 package tooling
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path/filepath"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 const expectedL10nSchema = "rgb-docs-l10n/0.1"
@@ -63,13 +63,9 @@ func ValidateDocsL10nManifest(manifestFile string) error {
 
 // loadL10nManifest reads and parses the l10n manifest file.
 func loadL10nManifest(manifestFile string) (l10nManifest, error) {
-	bytes, err := os.ReadFile(manifestFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return l10nManifest{}, err
-	}
 	var manifest l10nManifest
-	if err := json.Unmarshal(bytes, &manifest); err != nil {
-		return l10nManifest{}, fmt.Errorf("invalid JSON: %w", err)
+	if err := components.ReadJSON(manifestFile, &manifest); err != nil {
+		return l10nManifest{}, err
 	}
 	return manifest, nil
 }
@@ -161,7 +157,7 @@ func validateL10nSourcePath(repoRoot string, document l10nDocument, sources map[
 	if !hasSlashPrefix(document.Source, "docs/core/en/") || filepath.Ext(document.Source) != ".md" {
 		return fmt.Errorf("%s: source must be a Markdown path under docs/core/en", document.Source)
 	}
-	return validateExistingRepoPath(repoRoot, document.Source, document.Source, "source")
+	return requireRepoPath(repoRoot, document.Source, document.Source, "source")
 }
 
 // validateL10nSourceMetadata validates the document's locale, authority
@@ -195,7 +191,7 @@ func validateL10nDocumentLocalized(repoRoot string, document l10nDocument) error
 		if !hasSlashPrefix(document.Localized, "docs/core/PT-br/") || filepath.Ext(document.Localized) != ".md" {
 			return fmt.Errorf("%s: localized must be a Markdown path under docs/core/PT-br", document.Source)
 		}
-		if err := validateExistingRepoPath(repoRoot, document.Localized, document.Source, "localized"); err != nil {
+		if err := requireRepoPath(repoRoot, document.Localized, document.Source, "localized"); err != nil {
 			return err
 		}
 	}
@@ -220,17 +216,6 @@ func validateL10nSourceCoverage(repoRoot string, sources map[string]bool) error 
 		}
 		return nil
 	})
-}
-
-func validateExistingRepoPath(repoRoot, pathValue, source, field string) error {
-	if filepath.IsAbs(pathValue) {
-		return fmt.Errorf("%s: %s must be repository-relative", source, field)
-	}
-	fullPath := filepath.Join(repoRoot, filepath.FromSlash(pathValue))
-	if _, err := os.Stat(fullPath); err != nil {
-		return fmt.Errorf("%s: %s does not exist: %s", source, field, pathValue)
-	}
-	return nil
 }
 
 func containsString(values []string, target string) bool {

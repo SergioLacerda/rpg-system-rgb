@@ -122,3 +122,28 @@ func sha256Hex(content []byte) string {
 	sum := sha256.Sum256(content)
 	return hex.EncodeToString(sum[:])
 }
+
+// ReadJSON reads and decodes a JSON file into target.
+func ReadJSON(path string, target any) error {
+	content, err := os.ReadFile(path) //nolint:gosec // G304: path is supplied by validated repo/release callers.
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(content, target)
+}
+
+// ExpectedPDFFiles returns the canonical latest and versioned PDF filenames
+// for both supported locales (en, pt-br).
+func ExpectedPDFFiles(basename, version string) []string {
+	return []string{
+		fmt.Sprintf("%s-latest-en.pdf", basename),
+		fmt.Sprintf("%s-%s-en.pdf", basename, version),
+		fmt.Sprintf("%s-latest-pt-br.pdf", basename),
+		fmt.Sprintf("%s-%s-pt-br.pdf", basename, version),
+	}
+}
+
+// HasPDFHeader reports whether content starts with the %PDF- magic header.
+func HasPDFHeader(content []byte) bool {
+	return len(content) >= 5 && string(content[:5]) == "%PDF-"
+}

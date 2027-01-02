@@ -1,12 +1,13 @@
 package tooling
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 const expectedSemanticSourceSchema = "rgb-docs-semantic-source/0.1"
@@ -46,12 +47,6 @@ type localizedTerm struct {
 	PTBR string `json:"pt_br"`
 }
 
-type sourceIndexForSourceValidation struct {
-	Units []struct {
-		ID string `json:"id"`
-	} `json:"units"`
-}
-
 // ValidateSemanticSource validates a promoted semantic source file (e.g.
 // docs/core/semantic/source/core-v2-rules.v0.1.json) against its parent
 // index, migrated from scripts/validate_semantic_source.go.
@@ -88,23 +83,14 @@ func ValidateSemanticSource(sourceFile, indexFile string) error {
 
 // loadSemanticSourceAndIndex reads and parses the semantic source file and
 // its parent source index.
-func loadSemanticSourceAndIndex(sourceFile, indexFile string) (semanticSourceFile, sourceIndexForSourceValidation, error) {
-	sourceBytes, err := os.ReadFile(sourceFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return semanticSourceFile{}, sourceIndexForSourceValidation{}, err
-	}
-	indexBytes, err := os.ReadFile(indexFile) //nolint:gosec // G304: path is a caller-supplied validation target, by design
-	if err != nil {
-		return semanticSourceFile{}, sourceIndexForSourceValidation{}, err
-	}
-
+func loadSemanticSourceAndIndex(sourceFile, indexFile string) (semanticSourceFile, components.SemanticIndex, error) {
 	var source semanticSourceFile
-	if err := json.Unmarshal(sourceBytes, &source); err != nil {
-		return semanticSourceFile{}, sourceIndexForSourceValidation{}, fmt.Errorf("invalid source JSON: %w", err)
+	if err := components.ReadJSON(sourceFile, &source); err != nil {
+		return semanticSourceFile{}, components.SemanticIndex{}, err
 	}
-	var index sourceIndexForSourceValidation
-	if err := json.Unmarshal(indexBytes, &index); err != nil {
-		return semanticSourceFile{}, sourceIndexForSourceValidation{}, fmt.Errorf("invalid index JSON: %w", err)
+	index, err := components.LoadSemanticIndex(indexFile)
+	if err != nil {
+		return semanticSourceFile{}, components.SemanticIndex{}, err
 	}
 	return source, index, nil
 }
@@ -182,7 +168,7 @@ func validateSemanticSourceProjectionPaths(repoRoot string, unit semanticSourceU
 		return fmt.Errorf("%s: projection_paths must be non-empty", unit.ID)
 	}
 	for surface, pathValue := range unit.ProjectionPaths {
-		if err := validateExistingSemanticSourcePath(repoRoot, unit.ID, "projection_paths."+surface, pathValue); err != nil {
+		if err := requireRepoPath(repoRoot, pathValue, unit.ID, "projection_paths."+surface); err != nil {
 			return err
 		}
 	}
@@ -260,7 +246,7 @@ func validateSemanticSourceDecisionRefs(repoRoot, unitID string, refsValue any) 
 		if !ok {
 			return fmt.Errorf("%s: provenance.decision_refs[%d] must be a string", unitID, index)
 		}
-		if err := validateExistingSemanticSourcePath(repoRoot, unitID, fmt.Sprintf("provenance.decision_refs[%d]", index), ref); err != nil {
+		if err := requireRepoPath(repoRoot, ref, unitID, fmt.Sprintf("provenance.decision_refs[%d]", index)); err != nil {
 			return err
 		}
 	}
@@ -296,20 +282,6 @@ func validateRequiredTerms(unitID, content string, terms []localizedTerm) error 
 		if !strings.Contains(content, term.PTBR) {
 			return fmt.Errorf("%s: PT-br projection missing expected term `%s`", unitID, term.PTBR)
 		}
-	}
-	return nil
-}
-
-func validateExistingSemanticSourcePath(repoRoot, unitID, field, pathValue string) error {
-	if pathValue == "" {
-		return fmt.Errorf("%s: %s must be non-empty", unitID, field)
-	}
-	if filepath.IsAbs(pathValue) {
-		return fmt.Errorf("%s: %s must be repository-relative", unitID, field)
-	}
-	fullPath := filepath.Join(repoRoot, filepath.FromSlash(pathValue))
-	if _, err := os.Stat(fullPath); err != nil {
-		return fmt.Errorf("%s: %s does not exist: %s", unitID, field, pathValue)
 	}
 	return nil
 }

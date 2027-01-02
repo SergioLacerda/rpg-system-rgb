@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/SergioLacerda/rpg-system-rgb/internal/components"
 )
 
 // sourceFixture bundles a valid semanticSourceFile and its supporting
@@ -32,10 +34,8 @@ func newValidSourceFixture(t *testing.T) sourceFixture {
 	mustWriteFile(t, filepath.Join(scratch, "docs", "core", "PT-br", "core", "topic.md"), "# Tópico\n\nConteúdo em português.\n")
 
 	indexFile := filepath.Join(scratch, "docs", "core", "semantic", "index.json")
-	mustWriteJSON(t, indexFile, sourceIndexForSourceValidation{
-		Units: []struct {
-			ID string `json:"id"`
-		}{{ID: "U-001"}},
+	mustWriteJSON(t, indexFile, components.SemanticIndex{
+		Units: []components.SemanticIndexUnit{{ID: "U-001"}},
 	})
 
 	sourceFile := filepath.Join(scratch, "docs", "core", "semantic", "source", "core-v2-rules.v0.1.json")
@@ -169,7 +169,7 @@ func TestValidateSemanticSourceRejectsFileOutsideRepoRoot(t *testing.T) {
 	sourceFile := filepath.Join(orphan, "source.json")
 	indexFile := filepath.Join(orphan, "index.json")
 	mustWriteJSON(t, sourceFile, semanticSourceFile{})
-	mustWriteJSON(t, indexFile, sourceIndexForSourceValidation{})
+	mustWriteJSON(t, indexFile, components.SemanticIndex{})
 
 	if err := ValidateSemanticSource(sourceFile, indexFile); err == nil {
 		t.Fatal("expected error when the source file has no resolvable repository root")
@@ -246,10 +246,8 @@ func TestValidateSemanticSourceUnitIdentityFields(t *testing.T) {
 
 func TestValidateSemanticSourceDuplicateUnitID(t *testing.T) {
 	fixture := newValidSourceFixture(t)
-	mustWriteJSON(t, fixture.indexFile, sourceIndexForSourceValidation{
-		Units: []struct {
-			ID string `json:"id"`
-		}{{ID: "U-001"}},
+	mustWriteJSON(t, fixture.indexFile, components.SemanticIndex{
+		Units: []components.SemanticIndexUnit{{ID: "U-001"}},
 	})
 	fixture.source.Units = append(fixture.source.Units, fixture.source.Units[0])
 	fixture.write(t)
