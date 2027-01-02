@@ -1,7 +1,4 @@
-#Runtime
-/tmp/
-.strategist/.compiled/
-.strategist
+tmp/
 build/
 coverage/
 *.exe
@@ -14,17 +11,7 @@ generated/downloads/*.pdf
 tools/pdfbuild/.venv/
 tools/pdfbuild/out/
 __pycache__/
-.analysis
-.sdd
-.providence
-.agents
-.impeccable/
 
-#Seeds
-.claude
-.gemini
-.codex
-.ia
 .github/*
 !.github/dependabot.yml
 !.github/ISSUE_TEMPLATE/
@@ -32,7 +19,64 @@ __pycache__/
 !.github/pull_request_template.md
 !.github/workflows/
 .vscode
+.cursor
+
+# ==============================================================================
+# Secrets & Local Environment
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ==============================================================================
+# AI Runtimes, Seeds & Local Entrypoints
+# ==============================================================================
+# Runtimes & workspaces
+.agents/
+.ai/
+.analysis/
+.antigravity/
+.claude/
+.codex/
+.cortex/
+.devin/
+.forge/
+.gemini/
+.ia/
+.impeccable/
+.providence/
+.sdd/
+.strategist/
+
+# Local agent entrypoints
 AGENTS.md
 CLAUDE.md
 GEMINI.md
-.cursor
+
+# Quartermaster: temporary output and AI runtimes
+.aider*
+.amazonq/
+.augment/
+.cline/
+.clinerules
+.continue/
+.crush/
+.factory/
+.goose/
+.goosehints
+.junie/
+.kilocode/
+.kiro/
+.opencode/
+.openhands/
+.qwen/
+.roo/
+.roomodes
+.serena/
+.superpowers/
+.trae/
+.windsurf/
+.windsurfrules
+.cursorrules
